@@ -1,0 +1,17 @@
+# Emergency Card response headers (read by Cloudflare, not served as a page)
+# 1) Offline script, config and manifest: always check for a new version
+/sw.js
+  Cache-Control: no-cache
+/config.js
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache
+
+# 2) Basic security headers for the whole site
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# 3) Keep workers.dev test and preview addresses out of search engines
+https://:version.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex

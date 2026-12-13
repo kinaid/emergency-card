@@ -1,0 +1,11 @@
+// Emergency Card: Cloudflare Workers static assets configuration.
+// Static files only, no Worker code. Keep this file next to index.html.
+{
+  "name": "emergency-card",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./"
+  },
+  "workers_dev": true,
+  "preview_urls": true
+}

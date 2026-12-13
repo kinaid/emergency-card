@@ -1,0 +1,7 @@
+# Not uploaded as website files (same format as .gitignore)
+.git
+.github
+wrangler.jsonc
+.assetsignore
+README.md
+LICENSE
