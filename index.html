@@ -1080,10 +1080,10 @@ var _CFG=window.EC_CFG||{};
 var FEEDBACK_GOOGLE = _CFG.google||"";    
 var FEEDBACK_TENCENT = _CFG.tencent||"";  
 var GOOGLE_PREFILL_ENTRY = _CFG.googleEntry||"";
-var VERSION = "MVP v0.16.0";
+var VERSION = "MVP v0.16.1";
 var VERIFIED_ON = "2026-11-17";   
 var SITE_URL = "https://sos.kinaid.org/";
-var CONTENT_VER = "C3";
+var CONTENT_VER = "C4";
 var STALE_DAYS = 180;              
 
 var C = {
@@ -1262,8 +1262,8 @@ var CARDS=[
   ["患者自带的心绞痛药物（如硝酸甘油），可协助其按医嘱使用。","If they carry their own angina medicine (e.g. GTN), help them take it as prescribed."],
   ["守在旁边观察。若失去反应且没有正常呼吸：立即心肺复苏。","Stay and watch. If they become unresponsive and stop breathing normally: start CPR."]],
  dont:[["不要自己开车去医院。","Do not drive yourself to hospital."],["对阿司匹林过敏者、16 岁以下不要给阿司匹林。","No aspirin if allergic or under 16."]],src:[146,147,12,19,207,209,210]},
-{id:"stroke",i:"🧠",pend:"pendN15",tm:1,zh:"中风（脑卒中）",en:"Stroke",szh:"脸歪、手臂无力、说话不清",sen:"Face droop, arm weakness, slurred speech",
- when:["FAST 快速识别：任何一项异常都要立即呼救。","Use FAST: any single sign means call now."],
+{id:"stroke",i:"🧠",pend:"pendN16",tm:1,zh:"中风（脑卒中）",en:"Stroke",szh:"脸歪、手臂无力、说话不清",sen:"Face droop, arm weakness, slurred speech",
+ when:["FAST 快速识别：任何一项异常都要立即呼救。突然头晕、站不稳或突然摔倒，或单眼、双眼突然看不清或看不见，也要立即拨打 {N}。","Use FAST: any single sign means call now. Also call {N} now for sudden dizziness, unsteadiness or a sudden fall, or sudden blurred vision or loss of sight in one or both eyes."],
  steps:[["F 脸：让他微笑，是否一侧下垂？","F — Face: ask them to smile. Has one side dropped?"],
   ["A 手臂：双臂平举，是否一侧抬不起或下落？","A — Arms: can they raise both arms and keep them there?"],
   ["S 言语：说话是否含糊、答非所问？","S — Speech: is it slurred or confused?"],
@@ -1271,9 +1271,9 @@ var CARDS=[
   ["让患者保持舒适、有支撑，安抚并持续观察反应。","Keep them comfortable and supported, reassure them, keep checking their response."]],
  dont:[["不要给任何吃的、喝的或药物——可能吞咽困难。","Give nothing to eat or drink — they may not be able to swallow."],
   ["症状自行缓解也必须就医（可能是短暂性脑缺血发作）。","Even if symptoms pass, it is still an emergency (possible TIA)."],
-  ["不要自己开车，也不要让别人开车送去医院——等救护车。","Do not drive yourself or have someone else drive them to hospital — wait for the ambulance."]],src:[12,19,218,219],
+  ["不要自己开车，也不要让别人开车送去医院——等救护车。","Do not drive yourself or have someone else drive them to hospital — wait for the ambulance."]],src:[12,19,218,219,221,206],
  vars:{
-  CN:{when:["“中风120”快速识别（国家卫健委宣传口诀）：任何一项突然出现，都要立刻拨打 {N}。","“Stroke 1-2-0” (China's national campaign): if any one sign appears suddenly, call {N} now."],
+  CN:{pend:"pendN15",when:["“中风120”快速识别（国家卫健委宣传口诀）：任何一项突然出现，都要立刻拨打 {N}。","“Stroke 1-2-0” (China's national campaign): if any one sign appears suddenly, call {N} now."],
    steps:[["1 看 1 张脸：让他笑一笑，脸是否左右不对称、嘴角歪斜？","1 — Look at the face: ask them to smile. Is it uneven, with one corner of the mouth drooping?"],
     ["2 查 2 只手臂：两只手臂同时平举，是否一侧无力、抬不起或往下掉？","2 — Check both arms: ask them to lift both together. Is one weak, unable to lift, or drifting down?"],
     ["0 聆（零）听说话：是否口齿不清、说不出话或听不懂？","0 — Listen to their speech: is it slurred, are they unable to speak, or not understanding?"],
@@ -1283,7 +1283,7 @@ var CARDS=[
     ["不要自己开车，也不要让家人开车送医——等救护车。","Do not drive or have family drive them to hospital — wait for the ambulance."],
     ["症状自行缓解也必须就医（可能是短暂性脑缺血发作）。","Even if symptoms pass, it is still an emergency (possible TIA)."]],
    src:[202,203,204,219,12]},
-  US:{when:["BE-FAST 快速识别（美国卒中协会、美国疾控中心）：任何一项突然出现，都要立即拨打 {N}，即使症状又消失了。","Use BE-FAST (American Stroke Association, US CDC): if any one sign appears suddenly, call {N} now — even if it goes away."],
+  US:{pend:"pendN15",when:["BE-FAST 快速识别（美国卒中协会、美国疾控中心）：任何一项突然出现，都要立即拨打 {N}，即使症状又消失了。","Use BE-FAST (American Stroke Association, US CDC): if any one sign appears suddenly, call {N} now — even if it goes away."],
    steps:[["B 平衡：是否突然站不稳、走路困难或头晕？","B — Balance: sudden loss of balance, trouble walking or dizziness?"],
     ["E 眼睛：是否突然看不清、看东西重影或一只眼看不见？","E — Eyes: sudden blurred or double vision, or loss of sight in one eye?"],
     ["F 脸：让他微笑，是否一侧下垂？","F — Face: ask them to smile. Does one side droop?"],
@@ -1497,8 +1497,8 @@ fName:["姓名","Name"],fBlood:["血型","Blood type"],fAll:["过敏","Allergies
 fbT:["反馈","Feedback"],fbQ:["这张卡片对你有用吗？哪里看不懂、哪里不对？","Was this card useful? What was unclear or wrong?"],
 fbPh:["写下你的意见…","Write your feedback…"],fbSend:["提交反馈","Send feedback"],fbG:["Google 表单","Google Form"],fbT2:["腾讯问卷（中国大陆可用）","Tencent Survey (works in mainland China)"],fbCtx:["填表时请照抄这一行","Please copy this line into the form"],fbNoPII:["请不要填写姓名、电话或病史。","Please do not include names, phone numbers or medical history."],fbDone:["反馈文字已复制，请粘贴发送给项目方。谢谢！","Feedback copied — please paste and send it to the project team. Thank you!"],
 srcAll:["信息来源","Sources"],srcFoldS:["依据（{n} 条来源）","Based on {n} source(s)"],srcFoldS1:["依据（1 条来源）","Based on 1 source"],srcBoxS:["查看来源与可信度（共 {n} 条，官方 {g} 条）","Sources and reliability ({n} sources, {g} official)"],srcBoxP:["每张急救卡、每个国家的号码都有出处；各国号码按 A / B / C 标可信度。","Every card and every country's numbers have a source; country numbers are graded A / B / C."],verified:["核实日期","Verified on"],
-disc:["本卡为公众急救科普与应急参考，不能替代专业医疗救治或急救培训。各国号码与规程可能变动，请以当地官方信息为准。本页面不收集、不上传你填写的任何信息（网站托管方 GitHub 会按其政策记录访问 IP）。",
-      "This card is public first-aid information for reference in an emergency. It does not replace professional medical care or first-aid training. Numbers and procedures can change — rely on local official information. This page does not collect or upload anything you enter (the host, GitHub, logs visitor IP addresses under its own policy)."],
+disc:["本卡为公众急救科普与应急参考，不能替代专业医疗救治或急救培训。各国号码与规程可能变动，请以当地官方信息为准。本页面不收集、不上传你填写的任何信息网站由 Cloudflare 托管，它会处理访问者的 IP 地址等请求数据，并可能做不使用 Cookie 的访问统计。",
+      "This card is public first-aid information for reference in an emergency. It does not replace professional medical care or first-aid training. Numbers and procedures can change — rely on local official information. This page does not collect or upload anything you enter. The site is hosted on Cloudflare, which processes request data such as visitor IP addresses and may collect visit statistics without using cookies."],
 pick:["选择国家或地区","Choose country or region"],useAuto:["恢复自动识别","Use automatic detection"],
 offline:["首次打开后通常可离线查看；浏览器清理缓存后需要联网重新打开一次。","Usually works offline after the first visit; if the browser clears its cache, open it once online again."],
 triK:["快速判断","Quick check"],
@@ -2063,7 +2063,7 @@ function viewMore(c){var h=aboutHtml(c);
   h+=bkHtml();
   h+='<h2 class="secH"><b>'+t("clrT")+'</b></h2><section class="card"><div>'+t("clrS")+'</div>'+
      '<button class="btn warn" id="clrBtn">'+t("clrBtn")+'</button></section>';
-  h+='<footer>'+t("disc1")+info('<p>'+t("disc")+' '+srcLine([51])+'</p><p>'+t("offline")+'</p>')+'<b>'+t("ver")+CO()+VERSION+' · '+t("contentVer")+CO()+CONTENT_VER+'</b></footer>';
+  h+='<footer>'+t("disc1")+info('<p>'+t("disc")+' '+srcLine([222,223])+'</p><p>'+t("offline")+'</p>')+'<b>'+t("ver")+CO()+VERSION+' · '+t("contentVer")+CO()+CONTENT_VER+'</b></footer>';
   return h}
 
 function renderMain(){
@@ -2514,7 +2514,7 @@ SRC[148]=["美国疾控中心 CDC：抽搐急救（超过 5 分钟、反复、�
 SRC[149]=["日本《身体不适时的指南》（日本医师会监修，大分县政府网站发布）：「救急車を呼んでください。」", "Japan guidebook for visitors who feel unwell (supervised by the Japan Medical Association, on Oita Prefecture's site): 救急車を呼んでください。", "https://www.pref.oita.jp/uploaded/attachment/1039445.pdf"];
 SRC[150]=["韩国京畿道政府网站：外国人安全教育教材（英文版）「구급차를 불러 주세요.」", "Gyeonggi Provincial Government (Korea): safety training book for foreigners (English edition): 구급차를 불러 주세요.", "https://ggsec.gg.go.kr/resources/files/%EC%99%B8%EA%B5%AD%EC%9D%B8%EC%9A%A9%20%EA%B5%90%EC%9E%AC_%EC%98%81%EC%96%B4%ED%8C%90_a15c742f-5f11-4166-92ca-55428ec72cb6.pdf"];
 var SRCK={"1":"gov","2":"gov","3":"gov","4":"gov","5":"other","6":"other","7":"gov","8":"other","9":"gov","10":"gov","11":"other","12":"gov","13":"gov","14":"gov","15":"pro","16":"gov","17":"gov","18":"other","19":"pro","20":"other","21":"other","22":"pro","23":"gov","24":"other","25":"gov","26":"gov","27":"gov","28":"gov","29":"gov","30":"gov","31":"gov","32":"other","33":"gov","34":"gov","35":"gov","36":"gov","37":"other","38":"gov","39":"gov","40":"gov","41":"gov","42":"gov","43":"gov","44":"gov","45":"gov","46":"gov","47":"other","48":"tech","49":"tech","50":"tech","51":"tech","52":"other","53":"other","54":"other","55":"other","56":"other","57":"other","58":"other","59":"other","60":"other","61":"other","62":"other","63":"other","64":"other","65":"other","66":"other","67":"other","68":"other","69":"other","70":"other","71":"gov","72":"gov","73":"gov","74":"gov","75":"gov","76":"gov","77":"gov","78":"gov","79":"gov","80":"gov","81":"gov","82":"gov","83":"gov","84":"gov","85":"gov","86":"other","87":"tech","88":"tech","89":"tech","90":"gov","91":"gov","92":"gov","93":"pro","94":"pro","95":"gov","96":"gov","97":"tech","98":"gov","99":"gov","100":"gov","101":"pro","102":"pro","103":"gov","104":"tech","105":"gov","106":"gov","107":"pro","108":"gov","109":"pro","110":"gov","111":"pro","112":"gov","113":"gov","114":"guide","115":"pro","116":"gov","117":"gov","118":"gov","119":"gov","120":"tech","121":"other","122":"tech","123":"tech","124":"guide","125":"pro","126":"pro","127":"gov","128":"pro","129":"gov","130":"pro","131":"guide","132":"gov","133":"gov","134":"gov","135":"gov","136":"gov","137":"gov","138":"gov","139":"gov","140":"gov","141":"gov","142":"gov","143":"gov","144":"guide","145":"guide","146":"gov","147":"gov","148":"gov","149":"gov","150":"gov"};
-var SRC_OFF=[5, 6, 11, 15, 18, 20, 21, 24, 37, 47, 52, 53, 54, 55];
+var SRC_OFF=[5, 6, 11, 15, 18, 20, 21, 24, 37, 47, 51, 52, 53, 54, 55];
 SRC[192]=["加拿大皇家骑警：联系努纳武特 RCMP（努纳武特没有 911）","RCMP: Contact the Nunavut RCMP (no 911 service in Nunavut)","https://rcmp.ca/en/nunavut/corporate-information/contact-nunavut-rcmp"];
 SRC[193]=["努纳维克警察局：紧急呼叫中心（努纳维克没有 911）","Nunavik Police Service: Emergency Call Centre (no 911 in Nunavik)","https://www.nunavikpolice.ca/en/about/call-centre/"];
 SRCK["192"]="gov";SRCK["193"]="gov";
@@ -2722,6 +2722,7 @@ clrS:["删除本机保存的全部档案（含家人）、发病时间记录、�
 };
 for(var _k6 in T6)T[_k6]=T6[_k6];
 var T7={
+pendN16:["待签审：本卡在 v0.15.0 和 v0.16.1 有新增或改动的措辞，尚未经医师审核；接线员的指示优先。","Pending review: wording added or changed in v0.15.0 and v0.16.1 has not yet been checked by a physician. The call handler's instructions come first."],
 pendN15:["待签审：本卡在 v0.15.0 有新增或改动的措辞，尚未经医师审核；接线员的指示优先。","Pending review: wording added or changed in v0.15.0 has not yet been checked by a physician. The call handler's instructions come first."],
 tmStrokeBtn:["记录发病时间 / 最后一次看到他正常","Record when it started / last seen well"],
 sy1:["在哪里：详细地址（小区、楼栋、门牌），或附近的地标、路口；说清救护车从哪个门、哪条路进来","Where: the exact address (building, entrance, flat number) or a nearby landmark or junction — and which gate or road the ambulance should use"],
@@ -3808,7 +3809,10 @@ SRC[217]=["德国联邦法定医疗保险医师协会 KBV：116117 医生值班�
 SRC[218]=["美国国立神经疾病与卒中研究所 NINDS：中风症状（记下开始时间；不要自己开车或让人开车送医）","US NINDS: Stroke signs and symptoms (note when they start; do not drive or have someone drive them)","https://www.ninds.nih.gov/health-information/stroke/signs-and-symptoms"];
 SRC[219]=["美国联合委员会 The Joint Commission：“最后一次正常时间”与发病时间的区别","The Joint Commission: Time last known well vs symptom onset","https://jointcommission.org/standards/standard-faqs/advanced-dsc---comprehensive-stroke/performance-measurement-dspm/000001612"];
 SRC[220]=["NHS：什么时候打 999（危及生命打 999；拿不准时可先问 NHS 111）","NHS: When to call 999 (999 for life-threatening emergencies; if unsure, get help from NHS 111)","https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-call-999/"];
-(function(){var k={194:"gov",195:"gov",196:"gov",197:"gov",198:"gov",199:"pro",200:"other",201:"other",202:"gov",203:"gov",204:"gov",205:"pro",206:"gov",207:"pro",209:"gov",210:"gov",211:"gov",212:"gov",213:"gov",214:"gov",215:"gov",216:"gov",217:"gov",218:"gov",219:"pro",220:"gov"};for(var i in k)SRCK[i]=k[i]})();
+SRC[221]=["英国卒中协会 Stroke Association：卒中的症状（突然视物模糊或失明；突然头晕、站不稳或跌倒）","Stroke Association: Stroke symptoms (sudden blurred vision or sight loss; sudden dizziness, unsteadiness or a fall)","https://www.stroke.org.uk/stroke/symptoms"];
+SRC[222]=["Cloudflare 隐私政策（访问客户网站的访客数据，含 IP 地址）","Cloudflare Privacy Policy (data about visitors to customers’ sites, including IP addresses)","https://www.cloudflare.com/privacypolicy/"];
+SRC[223]=["Cloudflare Web Analytics：不使用 Cookie 或 localStorage","Cloudflare Web Analytics: no cookies or localStorage","https://www.cloudflare.com/web-analytics/"];
+(function(){var k={194:"gov",195:"gov",196:"gov",197:"gov",198:"gov",199:"pro",200:"other",201:"other",202:"gov",203:"gov",204:"gov",205:"pro",206:"gov",207:"pro",209:"gov",210:"gov",211:"gov",212:"gov",213:"gov",214:"gov",215:"gov",216:"gov",217:"gov",218:"gov",219:"pro",220:"gov",221:"pro",222:"other",223:"other"};for(var i in k)SRCK[i]=k[i]})();
 
 render();
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){try{navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}}
