@@ -1,5 +1,5 @@
 /* Emergency Card offline cache. Change the version number below on every release. */
-var V = "ec-v0.16.1";
+var V = "ec-v0.16.2";
 var FILES = ["./", "config.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "qr-wechat.png"];
 
 self.addEventListener("install", function (e) {

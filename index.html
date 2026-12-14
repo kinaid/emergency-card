@@ -1080,10 +1080,10 @@ var _CFG=window.EC_CFG||{};
 var FEEDBACK_GOOGLE = _CFG.google||"";    
 var FEEDBACK_TENCENT = _CFG.tencent||"";  
 var GOOGLE_PREFILL_ENTRY = _CFG.googleEntry||"";
-var VERSION = "MVP v0.16.1";
+var VERSION = "MVP v0.16.2";
 var VERIFIED_ON = "2026-11-17";   
 var SITE_URL = "https://sos.kinaid.org/";
-var CONTENT_VER = "C4";
+var CONTENT_VER = "C5";
 var STALE_DAYS = 180;              
 
 var C = {
@@ -1116,11 +1116,17 @@ KR:{f:"🇰🇷",zh:"韩国",en:"South Korea",lvl:"A",v:"2026-11-24",amb:"119",
          ["不会韩语可直接说英语，多地消防本部为 119 提供三方口译。","If you do not speak Korean, speak English — many fire headquarters connect 119 callers to a three-way interpreter."],
          ["1339 现为疾病管理厅传染病咨询热线，急救请拨 119。","1339 is now an infectious-disease helpline; for emergencies call 119."]],src:[33,34,137]},
 TH:{f:"🇹🇭",zh:"泰国",en:"Thailand",lvl:"A",v:"2026-11-24",amb:"1669",
-  nums:[["191","报警","Police"],["199","火警 / 救援","Fire / rescue"],["1155","旅游警察（英语）","Tourist Police (English)"]],
+  nums:[["191","报警","Police"],["199","火警 / 救援","Fire / rescue"],["1155","旅游警察（英语、中文）","Tourist Police (English, Chinese)"]],
   notes:[["医疗急救全国统一拨 1669。","Call 1669 nationwide for medical emergencies."],
          ["1155 旅游警察可讲英语，但不能派救护车——需要救护车请直接拨 1669。","Tourist Police (1155) speak English but cannot dispatch an ambulance — call 1669 directly."],
          ["191 接线员不一定会英语；沟通困难时请身边的泰国人或酒店前台协助。","191 operators may not speak English; ask a local or hotel staff to help."]],
-  src:[138,139,7,8]},
+  src:[138,139,230,7,8]},
+KH:{f:"🇰🇭",zh:"柬埔寨",en:"Cambodia",lvl:"A",v:"2026-12-14",amb:"119",
+  nums:[["117","报警","Police"],["118","火警","Fire"],["0312012345","外国人求助热线（国家警察总署）","Foreigner helpline (National Police)"]],
+  notes:[["柬埔寨是三个独立号码：117 警察、118 消防、119 救护车。","Cambodia uses three separate numbers: 117 police, 118 fire, 119 ambulance."],
+         ["澳大利亚政府提示：119 用于金边；在金边以外（例如暹粒）要直接联系医院——马上打最近医院的电话或直接去医院，也可以同时试 119。医疗服务都收费，常要先付现金。","The Australian Government says 119 is for Phnom Penh; outside Phnom Penh (e.g. Siem Reap) contact a hospital directly — call or go to the nearest hospital at once, and you may also try 119. All medical services charge, often cash up front."],
+         ["接线员可能不会英语。外国人求助热线 031 201 2345（国家警察，24 小时，英语或高棉语）；美国国务院页面还列出 031 601 2345。","Operators may not speak English. Foreigner helpline 031 201 2345 (National Police, 24 hours, English or Khmer); the US State Department also lists 031 601 2345."]],
+  src:[224,225,226,227,228,229,231]},
 SG:{f:"🇸🇬",zh:"新加坡",en:"Singapore",lvl:"A",amb:"995",
   nums:[["999","报警","Police"],["995","火警","Fire"],["70995","紧急短信（无法通话时）","Emergency SMS (if unable to call)"]],
   notes:[["995 仅用于危及生命的紧急情况；紧急个案送院不收费。","995 is for life-threatening emergencies only; SCDF does not charge for emergency cases."],
@@ -1173,13 +1179,13 @@ XX:{f:"🌐",zh:"其他地区 / 未识别",en:"Other / not detected",lvl:"B",v:"
   notes:[["未能识别所在国家。请点上方按钮手动选择。","Country not detected. Tap the button above to choose it."],
          ["112 在很多国家的手机上可接通当地紧急服务，但并非所有国家都可靠（例如中国大陆、泰国不适用）。","112 reaches local emergency services from mobiles in many countries, but not reliably everywhere (e.g. not mainland China or Thailand)."]],src:[136,132]}
 };
-var ORDER=["CN","HK","MO","TW","JP","KR","TH","SG","MY","VN","ID","PH","IN","AE","GB","IE","FR","DE","IT","ES","CH","EU","US","CA","AU","NZ","XX"];
+var ORDER=["CN","HK","MO","TW","JP","KR","TH","KH","SG","MY","VN","ID","PH","IN","AE","GB","IE","FR","DE","IT","ES","CH","EU","US","CA","AU","NZ","XX"];
 
 var TZ={};
 function tz(code,list){list.split(" ").forEach(function(z){TZ[z]=code})}
 tz("CN","Asia/Shanghai Asia/Urumqi Asia/Chongqing Asia/Harbin Asia/Kashgar Asia/Chungking PRC");
 tz("HK","Asia/Hong_Kong Hongkong");tz("MO","Asia/Macau Asia/Macao");tz("TW","Asia/Taipei");
-tz("JP","Asia/Tokyo Japan");tz("KR","Asia/Seoul");tz("TH","Asia/Bangkok");tz("SG","Asia/Singapore Singapore");
+tz("JP","Asia/Tokyo Japan");tz("KR","Asia/Seoul");tz("TH","Asia/Bangkok");tz("KH","Asia/Phnom_Penh");tz("SG","Asia/Singapore Singapore");
 tz("MY","Asia/Kuala_Lumpur Asia/Kuching");tz("VN","Asia/Ho_Chi_Minh Asia/Saigon");
 tz("ID","Asia/Jakarta Asia/Makassar Asia/Jayapura Asia/Pontianak");tz("PH","Asia/Manila");
 tz("IN","Asia/Kolkata Asia/Calcutta");tz("AE","Asia/Dubai");
@@ -3813,6 +3819,15 @@ SRC[221]=["英国卒中协会 Stroke Association：卒中的症状（突然视�
 SRC[222]=["Cloudflare 隐私政策（访问客户网站的访客数据，含 IP 地址）","Cloudflare Privacy Policy (data about visitors to customers’ sites, including IP addresses)","https://www.cloudflare.com/privacypolicy/"];
 SRC[223]=["Cloudflare Web Analytics：不使用 Cookie 或 localStorage","Cloudflare Web Analytics: no cookies or localStorage","https://www.cloudflare.com/web-analytics/"];
 (function(){var k={194:"gov",195:"gov",196:"gov",197:"gov",198:"gov",199:"pro",200:"other",201:"other",202:"gov",203:"gov",204:"gov",205:"pro",206:"gov",207:"pro",209:"gov",210:"gov",211:"gov",212:"gov",213:"gov",214:"gov",215:"gov",216:"gov",217:"gov",218:"gov",219:"pro",220:"gov",221:"pro",222:"other",223:"other"};for(var i in k)SRCK[i]=k[i]})();
+SRC[224]=["英国政府 GOV.UK 柬埔寨旅行建议·求助（警察 117、消防 118、救护车 119）","GOV.UK travel advice, Cambodia — getting help (police 117, fire 118, ambulance 119)","https://www.gov.uk/foreign-travel-advice/cambodia/getting-help"];
+SRC[225]=["美国国务院 柬埔寨旅行建议（警察 117、救护车 119、外国人求助热线 031-201-2345 / 031-601-2345）","US Department of State, Cambodia travel advisory (police 117, ambulance 119, foreigner hotline 031-201-2345 / 031-601-2345)","https://travel.state.gov/en/international-travel/travel-advisories/cambodia.html"];
+SRC[226]=["柬埔寨电信监管局 TRC：紧急号码（117 警察、118 消防、119 救护车）","Telecommunication Regulator of Cambodia: emergency numbers (117 police, 118 fire, 119 ambulance)","https://www.trc.gov.kh/en/resources/emergency-numbers"];
+SRC[227]=["澳大利亚政府 Smartraveller — 柬埔寨（金边拨 119；金边以外直接联系医院）","Australian Government Smartraveller: Cambodia (119 in Phnom Penh; outside Phnom Penh contact a hospital directly)","https://www.smartraveller.gov.au/destinations/asia/cambodia"];
+SRC[228]=["澳大利亚驻柬埔寨使馆：报案与求助（私立医院可能有救护车，所有服务收费）","Australian Embassy Cambodia: getting help (private hospitals may have ambulances; all services charge)","https://cambodia.embassy.gov.au/penh/COFAT.html"];
+SRC[229]=["日本驻柬埔寨使馆：国家警察外国人专用热线 031-201-2345（24 小时，英语或高棉语）","Embassy of Japan in Cambodia: National Police foreigner hotline 031-201-2345 (24 hours, English or Khmer)","https://www.kh.emb-japan.go.jp/security/anzen/2017/20170421.pdf"];
+SRC[230]=["新华网 2025-10-22：泰国官员介绍 1155 旅游警察热线配备中文客服","Xinhua, 22 Oct 2025: Thai official says Tourist Police hotline 1155 has Chinese-speaking staff","https://www.news.cn/world/20251022/78e5943d81fd4c0481f0bbb1d18e840e/c.html"];
+SRC[231]=["柬埔寨旅游部 24 小时求助号码公告（2026-08-31，金边邮报经亚洲新闻网转载）","Cambodia Ministry of Tourism 24-hour help numbers (31 Aug 2026; Phnom Penh Post via Asia News Network)","https://asianews.network/cambodia-tourism-ministry-reissues-24-hour-emergency-hotline-guidance-for-tourists/"];
+(function(){var k={224:"gov",225:"gov",226:"gov",227:"gov",228:"gov",229:"gov",230:"other",231:"other"};for(var i in k)SRCK[i]=k[i]})();
 
 render();
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){try{navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}}
