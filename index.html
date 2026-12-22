@@ -11,8 +11,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1D4ED8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1E3A8A" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F4F6F9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B0F17" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://sos.kinaid.org/">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -20,11 +20,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="急救卡">
-<meta name="description" content="急救卡 Emergency Card — 按所在国家自动切换急救电话与急救步骤（中文 / English）">
+<meta name="description" content="急救卡 Emergency Card — 按所在国家自动切换急救电话、急救步骤和语言 · local numbers, first-aid steps and language">
 <title>急救卡 Emergency Card</title>
 <script>
 (function(){try{var m=localStorage.getItem("ec_theme");if(m==="light"||m==="dark")document.documentElement.setAttribute("data-theme",m)}catch(e){}})();
 (function(){try{localStorage.removeItem("ec_look")}catch(e){}})();
+if(!window.__EC_FULL)document.documentElement.classList.add("cmp");
 </script>
 <style>
 :root{
@@ -437,6 +438,18 @@ html.hugetext .ibtn{padding:0 8px}
 @media (max-width:350px){.pb .pbl{font-size:calc(26px * var(--fs))}.pb .pbn{font-size:calc(68px * var(--fs))}}
 @media (max-width:350px){.tri h1{font-size:calc(26px * var(--fs))}.big{font-size:calc(20px * var(--fs))}.stepTxt{font-size:calc(24px * var(--fs))}.call .num{font-size:calc(30px * var(--fs))}.seg span{padding:0 9px}.rblock{width:96px}.rblock .rv{font-size:calc(32px * var(--fs))}.place{font-size:calc(22px * var(--fs))}.tab{font-size:calc(15px * var(--fs))}.lname{font-size:calc(20px * var(--fs))}.lflag{font-size:calc(28px * var(--fs))}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* v0.19.0: location button + candidate grid */
+.lrow .gps{min-width:44px;padding:0;justify-content:center;margin-left:0!important}
+.lg .lrow{gap:6px;flex-wrap:nowrap}.lg .linfo{flex-basis:5.5em}.lg .lrow .tbtn{padding:0 4px}
+html.bigtext .lg .lrow{flex-wrap:wrap}
+.gps[disabled],.gbt[disabled]{opacity:.5}
+.srcl{font-size:calc(13px * var(--fs));line-height:1.25;margin-top:2px;overflow-wrap:anywhere}
+.srcl+.ucfrow{margin-top:6px}
+.ucfrow .btn.gbt,.ucfrow #cfYes{flex:1 1 40%;min-width:0;width:auto;padding:4px 8px;white-space:normal;text-align:center;font-size:calc(16px * var(--fs));line-height:1.25}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(98px,1fr));gap:8px;margin-top:8px}
+.cgrid .btn{margin:0;min-height:48px;padding:4px 6px;flex-direction:column;justify-content:center;gap:0;text-align:center;font-size:calc(15px * var(--fs));line-height:1.25;word-break:keep-all;overflow-wrap:anywhere}
+.cgrid .btn b{font-variant-numeric:tabular-nums;color:var(--crimson);white-space:nowrap}
+html.bigtext .cgrid{grid-template-columns:1fr}
 @media print{header.top,nav.bnav,.dock,.btn,.ibtn,.shead,#fb{display:none!important}body{background:#fff;padding:0}}
 
 .rkgrid{display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px}
@@ -1053,6 +1066,298 @@ html.maxtext .steps li,html.maxtext .say li{flex-direction:column;gap:8px}
 .nojs a{display:block;margin:10px 0;padding:12px;border-radius:10px;background:#B91C1C;color:#FFFFFF;font-size:22px;font-weight:800;text-decoration:none;text-align:center}
 .nojs p{margin:6px 0}
 </style>
+<style id="d17">
+/* ===== v0.17.0 design layer: calm clinical. Colours only mean something: red = call / life-threatening, amber = unconfirmed, green = official source. No logic or medical text changed. ===== */
+@media screen{
+:root{
+  --k-canvas:#F4F6F9; --k-card:#FFFFFF; --k-sub:#EEF1F5; --k-line:#E3E7ED; --k-line2:#C5CCD6;
+  --k-text:#0E1726; --k-text2:#384354; --k-mute:#566173;
+  --k-brand:#1D4ED8; --k-brand-press:#1E40AF; --k-brand-tint:#EAF0FF; --k-brand-text:#1D4ED8;
+  --k-red:#D92D20; --k-red-press:#B42318; --k-red-text:#B42318; --k-red-tint:#FEF3F2; --k-red-line:#FECDCA;
+  --k-amb-text:#93370D; --k-amb-tint:#FFFAEB; --k-amb-line:#FEDF89;
+  --k-grn-text:#067647; --k-grn-tint:#ECFDF3; --k-grn-line:#ABEFC6;
+  --k-ink:#0E1726; --k-on-ink:#FFFFFF;
+  --k-sh1:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.06);
+  --k-sh-red:0 10px 24px -10px rgba(217,45,32,.55);
+  --k-hdr:rgba(255,255,255,.92);
+  --t-rose:#C01048; --t-rose-bg:#FFF1F3; --t-sky:#026AA2; --t-sky-bg:#F0F9FF; --t-vio:#6927DA; --t-vio-bg:#F4F3FF;
+  --t-red:#B42318; --t-red-bg:#FEF3F2; --t-amb:#B54708; --t-amb-bg:#FFFAEB; --t-org:#C4320A; --t-org-bg:#FFF6ED;
+  --t-teal:#107569; --t-teal-bg:#F0FDF9;
+  --r:12px; --radius-lg:16px; --radius-md:12px; --radius-sm:8px;
+}
+:root[data-theme="dark"]{
+  --k-canvas:#0B0F17; --k-card:#151B26; --k-sub:#1D2533; --k-line:#262F3E; --k-line2:#3A4558;
+  --k-text:#F2F4F7; --k-text2:#D0D5DD; --k-mute:#A3ADBD;
+  --k-brand:#2D5BE3; --k-brand-press:#1D4ED8; --k-brand-tint:rgba(77,124,254,.16); --k-brand-text:#8EB2FF;
+  --k-red:#D92D20; --k-red-press:#B42318; --k-red-text:#FDA29B; --k-red-tint:rgba(240,68,56,.14); --k-red-line:rgba(240,68,56,.4);
+  --k-amb-text:#FEC84B; --k-amb-tint:rgba(247,144,9,.13); --k-amb-line:rgba(247,144,9,.42);
+  --k-grn-text:#75E0A7; --k-grn-tint:rgba(23,178,106,.13); --k-grn-line:rgba(23,178,106,.4);
+  --k-ink:#F2F4F7; --k-on-ink:#0B0F17;
+  --k-sh1:0 1px 2px rgba(0,0,0,.4); --k-sh-red:0 10px 24px -12px rgba(0,0,0,.8);
+  --k-hdr:rgba(11,15,23,.9);
+  --t-rose:#FDA4AF; --t-rose-bg:rgba(244,63,94,.15); --t-sky:#7CD4FD; --t-sky-bg:rgba(14,165,233,.15); --t-vio:#BDB4FE; --t-vio-bg:rgba(124,58,237,.18);
+  --t-red:#FDA29B; --t-red-bg:rgba(240,68,56,.15); --t-amb:#FEC84B; --t-amb-bg:rgba(247,144,9,.15); --t-org:#FEB273; --t-org-bg:rgba(239,104,32,.15);
+  --t-teal:#5FE9D0; --t-teal-bg:rgba(21,183,158,.15);
+}
+}
+@media screen and (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --k-canvas:#0B0F17; --k-card:#151B26; --k-sub:#1D2533; --k-line:#262F3E; --k-line2:#3A4558;
+  --k-text:#F2F4F7; --k-text2:#D0D5DD; --k-mute:#A3ADBD;
+  --k-brand:#2D5BE3; --k-brand-press:#1D4ED8; --k-brand-tint:rgba(77,124,254,.16); --k-brand-text:#8EB2FF;
+  --k-red:#D92D20; --k-red-press:#B42318; --k-red-text:#FDA29B; --k-red-tint:rgba(240,68,56,.14); --k-red-line:rgba(240,68,56,.4);
+  --k-amb-text:#FEC84B; --k-amb-tint:rgba(247,144,9,.13); --k-amb-line:rgba(247,144,9,.42);
+  --k-grn-text:#75E0A7; --k-grn-tint:rgba(23,178,106,.13); --k-grn-line:rgba(23,178,106,.4);
+  --k-ink:#F2F4F7; --k-on-ink:#0B0F17;
+  --k-sh1:0 1px 2px rgba(0,0,0,.4); --k-sh-red:0 10px 24px -12px rgba(0,0,0,.8);
+  --k-hdr:rgba(11,15,23,.9);
+  --t-rose:#FDA4AF; --t-rose-bg:rgba(244,63,94,.15); --t-sky:#7CD4FD; --t-sky-bg:rgba(14,165,233,.15); --t-vio:#BDB4FE; --t-vio-bg:rgba(124,58,237,.18);
+  --t-red:#FDA29B; --t-red-bg:rgba(240,68,56,.15); --t-amb:#FEC84B; --t-amb-bg:rgba(247,144,9,.15); --t-org:#FEB273; --t-org-bg:rgba(239,104,32,.15);
+  --t-teal:#5FE9D0; --t-teal-bg:rgba(21,183,158,.15);
+}}
+@media screen{
+/* map old tokens onto the new palette */
+:root,:root[data-theme="dark"]{
+  --bg-canvas:var(--k-canvas); --bg-card:var(--k-card); --bg-subtle:var(--k-sub); --border-card:var(--k-line); --border-strong:var(--k-line2);
+  --text-primary:var(--k-text); --text-secondary:var(--k-text2); --text-muted:var(--k-mute);
+  --brand:var(--k-brand); --brand-press:var(--k-brand-press); --brand-tint:var(--k-brand-tint); --brand-text:var(--k-brand-text); --link:var(--k-brand-text);
+  --crimson:var(--k-red-text); --crimson-fill:var(--k-red); --crimson-press:var(--k-red-press); --crimson-soft:var(--k-red-tint); --crimson-border:var(--k-red-line);
+  --red-flat:var(--k-red);
+  --amber:var(--k-amb-text); --amber-soft:var(--k-amb-tint); --amber-border:var(--k-amb-line); --amber-bar:var(--k-amb-line);
+  --emerald:var(--k-grn-text); --emerald-soft:var(--k-grn-tint); --emerald-border:var(--k-grn-line);
+  --cv-bg:var(--k-canvas); --cv-end:var(--k-canvas); --hdr:var(--k-hdr); --tabbar:var(--k-card);
+  --step-b:none; --step-r:none; --step-g:none;
+}
+body{letter-spacing:0}
+html,body,.sheet{background:var(--k-canvas)!important}
+.dock{background:linear-gradient(color-mix(in srgb,var(--k-canvas) 0%,transparent),var(--k-canvas) 14px)!important}
+
+/* header */
+header.top,.shead{background:var(--k-hdr)!important;color:var(--k-text)!important;border-bottom:1px solid var(--k-line)!important;
+  -webkit-backdrop-filter:saturate(1.6) blur(14px)!important;backdrop-filter:saturate(1.6) blur(14px)!important}
+header.top .brand{color:var(--k-text)!important;font-weight:800;letter-spacing:.01em}
+.logo rect{rx:9px}
+header.top .ibtn,.shead .back,.shead .ibtn,.shead .chip:not([aria-pressed="true"]){background:var(--k-sub)!important;border:0!important;color:var(--k-text)!important;border-radius:12px!important;font-weight:700}
+header.top .ibtn:active,.shead .back:active,.shead .chip:active{background:var(--k-line)!important}
+.shead .chip[aria-pressed="true"]{border:0!important;background:var(--k-red)!important;color:#FFFFFF!important}
+header.top :focus-visible,.shead :focus-visible{outline-color:var(--k-brand)}
+
+/* surfaces */
+.card,.list,.extra,.metro,details.dd,.steps li,.stepcard{background:var(--k-card)!important;border:1px solid var(--k-line)!important;border-radius:16px!important;box-shadow:var(--k-sh1)!important}
+.card.crit{border:1px solid var(--k-line)!important;border-top:1px solid var(--k-line)!important;box-shadow:var(--k-sh1)!important}
+details.dd,.dont{border-left:4px solid var(--k-red)!important}
+details.pp{border-left:4px solid var(--k-brand)!important}
+.lcard.unconf{border:1px solid var(--k-line)!important;border-left:1px solid var(--k-line)!important}
+.note,.when,.ucfrow{background:var(--k-amb-tint)!important;border:1px solid var(--k-amb-line)!important;border-left:1px solid var(--k-amb-line)!important;border-radius:12px!important;color:var(--k-text)}
+.ucfrow{color:var(--k-amb-text)!important}
+.note .ic{color:var(--k-amb-text)}
+.mrun{border-radius:12px}
+
+/* type */
+.place,.lname{font-weight:800;letter-spacing:-.01em}
+.tri h1{font-weight:800;letter-spacing:-.01em;line-height:1.2}
+.sheet h1{font-weight:800;letter-spacing:-.01em}
+.secH{color:var(--k-mute);font-weight:700;letter-spacing:.02em}
+.secH b{font-weight:800;letter-spacing:-.01em}
+.kick{font-weight:700;letter-spacing:.02em}
+.badge{font-weight:700;border-radius:99px;padding:1px 10px 1px 8px}
+
+/* buttons */
+.btn:not(.ghost):not(.warn):not(.red):not(.grn),.snav .nx,.bchoice[aria-pressed="true"],.chip2[aria-pressed="true"]{
+  background:var(--k-brand)!important;color:#FFFFFF!important;border:0!important;box-shadow:none!important;border-radius:12px!important;font-weight:700}
+.chip2[aria-pressed="true"]{border-radius:99px!important}
+.btn.red,.big.no,.rblock:not(.empty),.cat[data-cat="life"][aria-pressed="true"],.btn.warn[data-armed="1"],.chip[aria-pressed="true"]{
+  background:var(--k-red)!important;color:#FFFFFF!important;border:0!important;box-shadow:none!important;border-radius:12px}
+.btn.grn,#cfYes{background:#067647!important;color:#FFFFFF!important;border:0!important;box-shadow:none!important;border-radius:12px!important;font-weight:700}
+.btn.ghost,.snav .pv{background:var(--k-card)!important;border:1px solid var(--k-line2)!important;color:var(--k-text)!important;box-shadow:none!important;border-radius:12px!important}
+.btn.warn{background:var(--k-card);border:1px solid var(--k-red-line);color:var(--k-red-text);border-radius:12px}
+.btn:active,.snav .nx:active,.tile:active,.qa:active,.helpbtn:active,.big:active,.call:active,a.rblock:active{transform:scale(.985)!important}
+.btn:not(.ghost):not(.warn):not(.red):not(.grn):active,.snav .nx:active{background:var(--k-brand-press)!important}
+.btn.red:active,.big.no:active,.tile.top:active,.call:active,a.rblock:active{background:var(--k-red-press)!important;box-shadow:none!important}
+.big.yes:active,.btn.ghost:active{background:var(--k-sub)!important}
+
+/* triage */
+.big{border-radius:14px!important;font-weight:800}
+.big.no{box-shadow:var(--k-sh-red)!important}
+.big.yes{background:var(--k-card)!important;border:1.5px solid var(--k-line2)!important;color:var(--k-text)!important;box-shadow:var(--k-sh1)!important}
+
+/* segmented / chips */
+.seg3 button,.seg2 button,.seg4 button,.rkc,.bchoice,.snav .pv{border-width:1px!important;border-color:var(--k-line2)!important;border-radius:12px!important}
+.seg3 button[aria-pressed="true"],.seg2 button[aria-pressed="true"],.seg4 button[aria-pressed="true"]{background:var(--k-brand-tint)!important;border:1.5px solid var(--k-brand)!important}
+.seg{background:var(--k-sub)!important;border:0!important;border-radius:12px!important}
+.seg span.on{background:var(--k-card)!important;border:0!important;box-shadow:var(--k-sh1)!important;border-radius:9px!important;color:var(--k-text)}
+.cat,.chip2{background:var(--k-card)!important;border:1px solid var(--k-line2)!important;border-radius:99px!important;font-weight:600;color:var(--k-text2)}
+.cat[aria-pressed="true"]:not([data-cat="life"]){background:var(--k-ink)!important;color:var(--k-on-ink)!important;border-color:var(--k-ink)!important;box-shadow:none!important;border-radius:99px!important}
+.cat[data-cat="life"][aria-pressed="true"]{border-radius:99px!important}
+.n,.loc,.urlbox,.brbox,.prv{background:var(--k-sub)!important;border:0!important;border-radius:12px!important}
+input,textarea{border-radius:10px!important}
+
+/* tiles: white cards, colour only in the icon chip */
+.tile:not(.top),.qa,.helpbtn{
+  --text-primary:var(--k-text); --text-muted:var(--k-mute); --link:var(--k-brand-text);
+  --crimson:var(--k-red-text); --emerald:var(--k-grn-text);
+  --amber:var(--k-amb-text); --amber-soft:var(--k-amb-tint); --amber-border:var(--k-amb-line);
+  background:var(--k-card)!important;color:var(--k-text)!important;border:1px solid var(--k-line)!important;border-radius:16px!important;box-shadow:var(--k-sh1)!important}
+.tile:not(.top) small,.helpbtn small{color:var(--k-mute)!important}
+.tile:not(.top) .chev,.qa .chev,.helpbtn .chev{color:var(--k-mute)!important}
+.tile:not(.top):active,.qa:active,.helpbtn:active{background:var(--k-sub)!important}
+.tile .sg,.qa .sg,.helpbtn .sg,.ttl .sg{border-radius:12px!important;box-shadow:none!important}
+:root :is(.tile:not(.top),.qa,.helpbtn) .sg{background:var(--t-red-bg)!important;color:var(--t-red)!important}
+:root:root [data-card="heart"] .sg,:root:root [data-card="icpr"] .sg{background:var(--t-rose-bg)!important;color:var(--t-rose)!important}
+:root:root [data-card="choke"] .sg,:root:root [data-card="ichoke"] .sg{background:var(--t-sky-bg)!important;color:var(--t-sky)!important}
+:root:root [data-card="stroke"] .sg,:root:root [data-card="seiz"] .sg,:root:root [data-card="unc"] .sg{background:var(--t-vio-bg)!important;color:var(--t-vio)!important}
+:root:root [data-card="bleed"] .sg{background:var(--t-red-bg)!important;color:var(--t-red)!important}
+:root:root [data-card="ana"] .sg{background:var(--t-amb-bg)!important;color:var(--t-amb)!important}
+:root:root [data-card="burn"] .sg,:root:root [data-card="heat"] .sg{background:var(--t-org-bg)!important;color:var(--t-org)!important}
+:root:root [data-card="poison"] .sg{background:var(--t-teal-bg)!important;color:var(--t-teal)!important}
+#nfGo .sg,#pxGo .sg{background:var(--t-sky-bg)!important;color:var(--t-sky)!important}
+#hospGo .sg{background:var(--t-teal-bg)!important;color:var(--t-teal)!important}
+#helpGo .sg{background:var(--t-vio-bg)!important;color:var(--t-vio)!important}
+#bcGo .sg{background:var(--t-org-bg)!important;color:var(--t-org)!important}
+.tile b,.qa b,.helpbtn b{font-weight:700;letter-spacing:-.005em}
+.tile:not(.top){gap:10px}
+.tile.top{background:var(--k-red)!important;color:#FFFFFF!important;border:0!important;border-radius:16px!important;box-shadow:var(--k-sh-red)!important}
+.tile.top .sg{background:rgba(255,255,255,.18)!important;color:#FFFFFF!important}
+.tile.top b{font-weight:800}
+
+/* emergency call dock */
+.call{background:var(--k-red)!important;border-radius:16px!important;box-shadow:var(--k-sh-red)!important;border:0!important}
+.call .ico{border-radius:12px!important;background:#FFFFFF!important;color:var(--k-red)!important}
+.call .num{font-weight:800}
+.ucf{background:var(--k-amb-tint)!important;border:1px solid var(--k-amb-line)!important;color:var(--k-amb-text)!important;border-radius:16px!important;box-shadow:none!important}
+body:not(.sheet-on) .dock .ucf{background:var(--k-card)!important}
+.rblock{border-radius:14px!important}
+
+/* tab bar */
+nav.bnav{background:var(--k-hdr)!important;-webkit-backdrop-filter:saturate(1.6) blur(14px)!important;backdrop-filter:saturate(1.6) blur(14px)!important;border-top:1px solid var(--k-line)!important}
+.tab{color:var(--k-mute)!important;font-weight:600;gap:4px}
+.tab .ic{box-sizing:content-box;padding:3px 16px;border-radius:99px;transition:background .15s}
+.tab[aria-current="page"],.tab.sos[aria-current="page"]{box-shadow:none!important;color:var(--k-text)!important;font-weight:700}
+.tab[aria-current="page"] .ic{background:var(--k-brand-tint);color:var(--k-brand-text)!important}
+.tab.sos .ic{color:var(--k-red-text)!important}
+.tab.sos[aria-current="page"] .ic{background:var(--k-red-tint);color:var(--k-red-text)!important}
+
+/* step dots and lists */
+.stepcard .sn,.prog i.d{background:var(--k-brand)}
+.opt{border-color:var(--k-line)}
+.cf .flag{border-color:var(--k-line)!important;box-shadow:var(--k-sh1)!important}
+.notes li:before{background:var(--k-grn-text);border-radius:99px}
+details.ifo{border-top-color:var(--k-line)}
+.pend{border-color:var(--k-amb-line);background:var(--k-amb-tint);color:var(--k-amb-text);font-weight:700}
+}
+@media screen{
+.ttl .sg,.ttl .sg.red{background:var(--t-red-bg)!important;color:var(--t-red)!important}
+.pendN{border:1px solid var(--k-amb-line)!important;background:var(--k-amb-tint);color:var(--k-amb-text)!important;border-radius:12px}
+}
+</style>
+<style id="d18">
+/* ===== v0.18.0 compact layer. Only active when COMPACT is true (html.cmp). ===== */
+html.cmp details.ifo:not(.how),html.cmp .src,html.cmp details.srcd,html.cmp .pnx{display:none!important}
+html.cmp details.ifo.how{margin-top:10px}
+.howp p{margin:0 0 6px}
+html.cmp .pendN.short,html.cmp:root .pendN.short{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:6px 0 0!important}
+.nlink{display:flex;align-items:center;justify-content:center;min-height:44px;margin:18px auto 8px;padding:0 14px;color:var(--text-muted);font-size:calc(15px * var(--fs));text-decoration:none;font-weight:600}
+.nlink:active{opacity:.6}
+.lstrip{padding:14px 16px}
+.lstrip .lsk{display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:var(--text-muted);font-size:calc(14px * var(--fs));font-weight:600}
+.lstrip .lsk .ic{flex:none}.lstrip .lsk span:not(.pend){flex:1 1 0;min-width:10em}
+.lstrip .lsl{margin:8px 0 0;font-size:calc(21px * var(--fs));font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.lstrip .lsr{margin-top:2px;color:var(--text-muted);font-size:calc(14px * var(--fs))}
+.lstrip .lse{margin:6px 0 0;font-size:calc(19px * var(--fs));font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.lstrip .lsgo{margin-top:12px}
+@media print{.nlink,.lstrip{display:none!important}}
+</style>
+<style id="d20">
+/* ===== v0.20.0: call first; local language with English underneath ===== */
+@media screen{
+.lsw{display:inline-flex;flex:none;gap:0;padding:3px;border-radius:12px;background:var(--k-sub);max-width:100%}
+header.top .lsw{margin-inline-start:auto}
+.lsw button{min-height:44px;min-width:46px;padding:0 11px;border-radius:9px;font-size:calc(16px * min(var(--fs),1.15));font-weight:700;color:var(--k-text2);white-space:nowrap}
+.lsw button[aria-pressed="true"]{background:var(--k-card);color:var(--k-text);box-shadow:var(--k-sh1)}
+.e2{display:block;margin-top:3px;font-size:.74em;font-weight:500;line-height:1.35;color:var(--k-mute);letter-spacing:0;unicode-bidi:isolate}
+[dir="rtl"] .e2{text-align:right}
+/* home */
+.hrow{display:flex;align-items:center;gap:10px;padding:10px 0 8px}
+.hrow .lflag{flex:none}
+.hin{flex:1;min-width:0}
+.hin .lname{font-size:calc(21px * var(--fs));line-height:1.2;overflow-wrap:anywhere}
+.hin .e2{margin-top:0;font-size:calc(14px * var(--fs))}
+.hrow .tbtn{flex:none;min-height:44px}
+.bigcall{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:184px;padding:10px 12px 14px;border-radius:22px;background:var(--k-red);color:#FFFFFF;text-decoration:none;text-align:center;box-shadow:var(--k-sh-red)}
+.bigcall:active{background:var(--k-red-press);transform:scale(.985)}
+.bigcall .bn{font-family:var(--font-num);font-size:min(104px,28vw);line-height:1;font-weight:800;letter-spacing:1px;font-variant-numeric:tabular-nums}
+.bigcall .bn.l4{font-size:min(98px,26vw)}
+.bigcall .bl{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px;font-size:calc(24px * var(--fs));line-height:1.25}
+.bigcall .bl svg{width:24px;height:24px;flex:none}
+.bigcall .e2{color:#FFFFFF;font-size:calc(17px * var(--fs));font-weight:600}
+.srcl{display:block;margin:10px 2px 0;font-size:calc(14px * var(--fs));line-height:1.4;color:var(--k-mute)}
+.srcl .ic{vertical-align:-3px;color:var(--k-grn-text)}
+.srcl .link{display:inline-flex;min-height:44px;margin:0;font-size:inherit}
+.ucbox{margin-top:12px;padding:12px;border-radius:16px;background:var(--k-amb-tint);border:1px solid var(--k-amb-line)}
+.uct{display:flex;gap:8px;font-size:calc(16px * var(--fs));font-weight:600;line-height:1.4;color:var(--k-amb-text)}
+.uct .ic{flex:none;margin-top:2px}.uct .e2{font-size:calc(14px * var(--fs));color:var(--k-amb-text)}
+.ucb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ucb .btn{height:auto;flex:1 1 0;min-width:138px;margin:0;min-height:52px;padding:7px 10px;font-size:calc(16px * var(--fs));line-height:1.25}
+.ucb .btn .e2{margin-top:1px;font-size:calc(13px * var(--fs))}.ucb #cfYes .e2{color:#FFFFFF}
+.ucb #cfYes,.ucb #gpsBtn{height:auto!important;max-height:none!important;align-self:stretch;padding-top:7px!important;padding-bottom:7px!important}
+.keyn,.trn{display:flex;gap:8px;margin-top:12px;padding:12px;border-radius:14px;background:var(--k-card);border:1px solid var(--k-line2);font-size:calc(16px * var(--fs));font-weight:600;line-height:1.4}
+.keyn .ic,.trn .ic{flex:none;margin-top:2px;color:var(--k-brand-text)}
+.keyn .e2{font-size:calc(14px * var(--fs))}
+.trn{padding:8px 12px;margin:10px 0 0;font-size:calc(14px * var(--fs));color:var(--k-text2);background:var(--k-sub);border:0}
+.trn .e2{font-size:calc(13px * var(--fs))}
+#geoRes{margin-top:12px}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.act{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:96px;padding:12px;border-radius:16px;background:var(--k-card);border:1px solid var(--k-line);box-shadow:var(--k-sh1);color:var(--k-text);text-align:start}
+.act:active{background:var(--k-sub);transform:scale(.985)}
+.act b{font-size:calc(19px * var(--fs));line-height:1.25;overflow-wrap:break-word;max-width:100%}
+.act small,.act .e2{font-size:calc(14px * var(--fs));font-weight:500;line-height:1.3;color:var(--k-mute);margin-top:0}
+.act .sg{width:32px;height:32px;margin-bottom:4px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;background:var(--k-brand-tint);color:var(--k-brand-text)}
+.act .sg .ic{width:19px;height:19px}
+#stGo .sg{background:var(--t-red-bg)!important;color:var(--t-red)!important}
+.act.wide{flex-direction:row;align-items:center;gap:12px;width:100%;min-height:64px;margin-top:10px}
+.act.wide .sg{margin:0;flex:none}.awt{flex:1;min-width:0}.act.wide .chev{flex:none;color:var(--k-mute)}
+.acts.fit1{gap:8px}
+.acts.fit1 .act{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-content:center;min-height:62px}
+.acts.fit1 .act .sg{grid-row:1/3;align-self:center;margin:0}
+body.bigseen .dock{display:none}
+body.bigseen{padding-bottom:calc(var(--nav-h) + 20px + env(safe-area-inset-bottom))}
+/* after the call */
+.afs{display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;color:var(--k-mute);font-size:calc(16px * var(--fs));line-height:1.35}.afs .ic{flex:none;margin-top:2px}
+.afs .e2{font-size:calc(14px * var(--fs));margin-top:0}
+.sheet h1.afh{margin:10px 0 14px;font-size:calc(28px * var(--fs));line-height:1.2}
+.afh .e2{font-size:calc(17px * var(--fs));margin-top:4px}
+.aopt{display:block;width:100%;margin:0 0 10px;padding:14px 16px;min-height:88px;border-radius:18px;text-align:start;background:var(--k-card);color:var(--k-text);border:2px solid var(--k-line2);box-shadow:var(--k-sh1)}
+.aopt b{display:block;font-size:calc(22px * var(--fs));line-height:1.25;font-weight:800}
+.aopt .e2{font-size:calc(16px * var(--fs));font-weight:600;color:var(--k-text2);margin-top:2px}
+.aopt small{display:block;margin-top:5px;font-size:calc(15px * var(--fs));line-height:1.35;color:var(--k-mute)}
+.aopt.crit{background:var(--k-ink);color:var(--k-on-ink);border-color:var(--k-ink)}
+.aopt.crit .e2,.aopt.crit small{color:var(--k-on-ink)}
+.aopt:active{transform:scale(.985)}
+/* cards */
+.stepcard .fig{margin:8px 0 4px}
+.stepTxt .e2{margin-top:10px;padding-top:10px;border-top:1px solid var(--k-line);font-size:.68em;font-weight:500;color:var(--k-text2)}
+.stepTxt .e2 b,.steps .e2 b{font-weight:800}
+.ttl h1 .e2{font-size:.62em;margin-top:2px}
+.steps .e2,.when .e2,.dont .e2,.dd .e2,.extra .e2,.say .e2,.notes .e2{font-size:calc(15px * var(--fs));color:var(--k-text2);font-weight:500}
+.tile .e2{font-size:calc(14px * var(--fs));margin-top:1px}.tile.top .e2{color:#FFFFFF}
+#ecProbe{left:0!important;top:-9999px!important}
+/* letter spacing breaks joined scripts */
+html:is(:lang(km),:lang(th),:lang(hi),:lang(ar),:lang(ja),:lang(ko)) body *{letter-spacing:0!important}
+html:is(:lang(km),:lang(th),:lang(hi)) :is(.act b,.aopt b,.stepTxt,.lname,.sheet h1,.bigcall .bl){line-height:1.45}
+.tab{min-width:0}.tab span{max-width:100%;text-align:center}
+html:not(:lang(zh)):not(:lang(en)) .tab span{font-size:calc(13px * var(--fs));line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+.trc{margin:6px 0 0}
+.shead .chip{min-height:44px;padding-left:10px;padding-right:10px;font-size:calc(15px * var(--fs))}
+.shead{gap:6px}
+.ttl .sg{flex:none}
+/* right-to-left (Arabic) */
+[dir="rtl"] body{text-align:right}
+[dir="rtl"] :is(p,li,small,b,h1,h2,summary,.note div){unicode-bidi:plaintext}
+[dir="rtl"] .chev,[dir="rtl"] .back>.ic,[dir="rtl"] .snav .ic,[dir="rtl"] .tbtn .ic.s{transform:scaleX(-1)}
+@media (max-width:399px){header.top .bar:has(.lsw button:nth-child(3)) #brand{display:none}}
+@media (max-width:340px){.lsw button{padding:0 9px;min-width:42px}.act{padding:10px}}
+}
+@media print{.e2{display:block}}
+</style>
 </head>
 <body>
 <noscript><div class="nojs" lang="zh-CN">
@@ -1064,8 +1369,7 @@ html.maxtext .steps li,html.maxtext .say li{flex-direction:column;gap:8px}
 </div></noscript>
 <header class="top"><div class="wrap bar">
   <div class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="#047857"/><path d="M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z" fill="#fff"/></svg><span id="brand"></span></div>
-  <button class="ibtn" id="thBtn"></button>
-  <button class="ibtn" id="langBtn" aria-label="Switch language / 切换语言"></button>
+  <div class="lsw" id="langSw" role="group" aria-label="Language / 语言"></div>
 </div></header>
 
 <main class="wrap" id="app"></main>
@@ -1080,11 +1384,18 @@ var _CFG=window.EC_CFG||{};
 var FEEDBACK_GOOGLE = _CFG.google||"";    
 var FEEDBACK_TENCENT = _CFG.tencent||"";  
 var GOOGLE_PREFILL_ENTRY = _CFG.googleEntry||"";
-var VERSION = "MVP v0.16.2";
+var VERSION = "MVP v0.20.0";
 var VERIFIED_ON = "2026-11-17";   
 var SITE_URL = "https://sos.kinaid.org/";
 var CONTENT_VER = "C5";
-var STALE_DAYS = 180;              
+var STALE_DAYS = 180;
+/* v0.18.0 switches. Set COMPACT=false to bring back every explanation, footnote and source on screen exactly as in v0.17.0.
+   Set SHOW_PEDS=true to bring back the two baby cards and the under-5 item. Nothing was deleted: only hidden. */
+var COMPACT = !window.__EC_FULL;
+var SHOW_PEDS = !!window.__EC_PEDS;   /* false = baby cards hidden (v0.18.0 default) */
+var PEDS_HIDE = {icpr:1, ichoke:1};          /* whole cards hidden when SHOW_PEDS is false */
+var PEDS_STEP = {quiet:[1]};                  /* step index hidden (quiet card: child under 5) */
+var PEDS_TITLE = {quiet:["容易被忽略的急症：老人 · 孕妇","Easy-to-miss emergencies: older people, pregnancy"]};              
 
 var C = {
 CN:{f:"🇨🇳",zh:"中国大陆",en:"Mainland China",lvl:"A",amb:"120",
@@ -1477,7 +1788,7 @@ hospG:["在 Google 地图中查看","Open in Google Maps"],hospA:["在苹果地�
 hospGcn:["Google 地图（大陆通常打不开）","Google Maps (usually blocked in mainland China)"],
 hospOff:["官方查询：{s}","Official finder: {s}"],hospNHS:["NHS 查找 A&E（英格兰）","NHS A&E finder (England)"],hospHD:["healthdirect 急诊科查询","healthdirect emergency department finder"],hospNavi:["厚生劳动省 医疗情报网（可选“节假日夜间”，有中文）","MHLW Medical Information Net (holiday/night search, English available)"],hospHA:["医院管理局 急症室服务（英文页）","Hospital Authority A&E services"],hospOld:["苹果地图打不开或没有搜索结果（较旧的 iOS）？试试旧版链接","Apple Maps didn’t open or found nothing (older iOS)? Try the legacy link"],
 hospNote:["地图结果由地图公司提供，仅供参考：不保证每家都有 24 小时急诊，也不保证接收这类病人（例如只收儿童或只收成人），距离可能是直线距离。","Results come from the map provider and are for reference only: they may not all have a 24-hour emergency department or accept this patient (some only see children or only adults), and distances may be straight-line."],
-hospPriv:["本页不读取、不上传你的位置；点按钮后，由地图 App 用它自己的定位来搜索。","This page does not read or upload your location; after you tap, the map app searches using its own location."],
+hospPriv:["找医院时本页不读取你的位置，由地图 App 用它自己的定位来搜索。只有你点“用定位确认国家”（或之前已允许定位）时，本页才在手机里用位置判断所在国家；位置不上传，坐标不保存。","When finding a hospital this page does not read your location; the map app searches using its own location. Only when you tap “Confirm country by location” (or have already allowed location) does this page use your position, on the phone, to work out the country; it is never uploaded and coordinates are not stored."],/* v0.19.0: privacy text updated for the location button */
 hospPrivCN:["点“高德地图”时，本页会请求一次位置（只用于把搜索中心发给高德，不保存、不上传给我们）；拒绝也能打开，只是可能不在你附近。","Tapping AMap asks for your location once (only to send the search centre to AMap; not saved or sent to us). If you decline it still opens, but may not centre on you."],
 hospLoc:["正在获取位置…","Getting location…"],hospNoLoc:["没拿到位置，已按高德自己的定位打开，请确认结果在你附近。","Couldn't get your location; opened AMap with its own positioning — check the results are near you."],
 brand:["急救卡","Emergency Card"],
@@ -1550,23 +1861,80 @@ srcOff:["另有 {n} 条旧来源已被官方来源替代，不再列出（编号
 sk_gov:["官方","Official"],sk_guide:["指南","Guideline"],sk_pro:["专业机构","Professional"],sk_tech:["技术文档","Tech docs"],sk_other:["其他（非官方）","Other (unofficial)"]
 };
 
-var lang=(function(){var q=/[?&]lang=(zh|en)/.exec(location.search);if(q)return q[1];
-  try{var s=localStorage.getItem("ec_lang");if(s)return s}catch(e){}
-  return /^zh/i.test(navigator.language||"")?"zh":"en"})();
+T.nlink=["ⓘ 说明与来源","ⓘ Notes and sources"];
+T.howT=["怎么做","How to"];
+T.lsK=["当地语言 + English · 给身边的人看","Local language + English · show people nearby"];
+T.lsBig=["全屏大字","Full screen"];
+T.lsK2=["English · 给身边的人看","English · show people nearby"];
+/* ===== v0.20.0 language layer =====
+   UIL = what the person chose: "auto" (default: the language of the country they are in), "en", "zh" or a language code.
+   lang stays "zh" or "en" (the two verified base texts). loc = local language shown on top of the base text ("" = none).
+   Translations live in l-<code>.js, keyed by a hash of the base sentence: if a base sentence changes, its old translation stops matching and the base text is shown. */
+var LGS={zht:["繁體中文","zh-Hant","繁體"],ja:["日本語","ja-JP"],ko:["한국어","ko-KR"],th:["ไทย","th-TH"],km:["ខ្មែរ","km-KH"],ms:["Bahasa Melayu","ms-MY","Melayu"],vi:["Tiếng Việt","vi-VN"],id:["Bahasa Indonesia","id-ID","Indonesia"],
+  fil:["Filipino","fil-PH"],hi:["हिन्दी","hi-IN"],ar:["العربية","ar-AE"],fr:["Français","fr-FR"],de:["Deutsch","de-DE"],it:["Italiano","it-IT"],es:["Español","es-ES"]};
+var LGO=["zht","ja","ko","th","km","ms","vi","id","fil","hi","ar","fr","de","it","es"];
+/* country -> languages, first = default. A second one is used first only when the phone itself is set to it (Switzerland, Canada, US). Not listed = English. */
+var LCC={CN:["zh"],HK:["zht"],MO:["zht"],TW:["zht"],JP:["ja"],KR:["ko"],TH:["th"],KH:["km"],MY:["ms"],VN:["vi"],ID:["id"],PH:["fil"],IN:["hi"],AE:["ar"],FR:["fr"],DE:["de"],IT:["it"],ES:["es"],CH:["de","fr","it"],CA:["en","fr"],US:["en","es"]};
+var LTZ={"Europe/Vienna":["de"],"Europe/Luxembourg":["fr","de"],"Europe/Brussels":["en","fr","de"]};
+var lang="en",loc="",LGQ=null;
+var UIL=(function(){var q=/[?&]lang=([a-z]{2,3})\b/.exec(location.search);if(q&&(q[1]==="zh"||q[1]==="en"||LGS[q[1]])){LGQ=q[1];return q[1]}
+  try{var s=localStorage.getItem("ec_ui");if(s==="zh"||s==="en"||LGS[s])return s}catch(e){}
+  return "auto"})();
 function store(k,v){try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
 function load(k){try{return localStorage.getItem(k)}catch(e){return null}}
 
 var DET=detect(),manual=null,confirmed=false;
+/* v0.19.0: location (GPS) state. GPSR = last location result kept on this phone as country code + time only (never coordinates).
+   KEEP = result key the user chose to override. fromLink = country came from a shared ?c= link (highest priority). */
+var GPSR=null,KEEP="",fromLink=false,userPicked=false,GPS_TTL=12*3600*1000;/* userPicked: a country was chosen by hand during this page load */
+var GEO={st:"idle",c:null,name:null,alts:[],t:0,err:0,sw:null,hint:null,dirty:false,cand:null,coarse:0,ok:false};
 (function(){var q=/[?&]c=([A-Za-z]{2})/.exec(location.search);
-  if(q&&C[q[1].toUpperCase()]){manual=q[1].toUpperCase();confirmed=true;return}
+  if(q&&C[q[1].toUpperCase()]){manual=q[1].toUpperCase();confirmed=true;fromLink=true;return}
   try{var g=JSON.parse(load("ec_geo")||"null");
-    if(g&&g.det===DET&&C[g.c]){confirmed=true;manual=(g.c!==DET)?g.c:null}}catch(e){}})();
-function cc(){return manual||DET}
-function saveGeo(){confirmed=true;store("ec_geo",JSON.stringify({det:DET,c:cc()}))}
+    if(g&&g.det===DET&&C[g.c]){confirmed=true;manual=(g.c!==DET)?g.c:null;
+      /* v0.19.0: old {det,c} values still work; new values also carry man (explicit manual choice), gps and keep */
+      if(typeof g.man==="string")manual=(g.man&&C[g.man])?g.man:null;
+      if(typeof g.keep==="string"&&g.keep)KEEP=g.keep;
+      var r=g.gps;
+      if(r&&C[r.c]&&typeof r.t==="number"&&Date.now()-r.t<=GPS_TTL&&r.t-Date.now()<=60000)
+        GPSR={c:r.c,name:(r.c==="XX"&&typeof r.name==="string"&&/^[A-Z]{2}$/.test(r.name))?r.name:null,t:r.t}}}catch(e){}})();
+/* v0.19.0: who wins = share link / manual choice, then a fresh location result, then the time zone */
+function cc(){return manual||(GPSR?GPSR.c:DET)}
+function autoC(){return GPSR?GPSR.c:DET}
+function rkey(r){return r.c==="XX"?"XX:"+(r.name||""):r.c}
+function curKey(){return manual?manual:GPSR?rkey(GPSR):DET}
+function saveGeo(){confirmed=true;var o={det:DET,c:manual||DET,man:manual||""};
+  if(GPSR)o.gps={c:GPSR.c,name:GPSR.name,t:GPSR.t};if(KEEP)o.keep=KEEP;
+  store("ec_geo",JSON.stringify(o))}
 
-function t(k){return T[k][lang==="zh"?0:1]}
-function L(p){return p[lang==="zh"?0:1]}
-function nm(c){return C[c][lang]}
+function localOf(c){var l=LCC[c]||(c==="EU"&&!manual&&LTZ[TZNAME])||["en"];if(l.length<2)return l[0];
+  var nl=[];try{nl=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||""])}catch(e){}
+  for(var i=0;i<nl.length;i++){var b=String(nl[i]).toLowerCase().split("-")[0];if(l.indexOf(b)>=0)return b}
+  return l[0]}
+function applyLang(){var k=UIL==="auto"?localOf(cc()):UIL;
+  if(k==="zh"||k==="en"){lang=k;loc=""}else{lang=k==="zht"?"zh":"en";loc=k;langLoad(k)}}
+var LGW={};
+function langLoad(k){if((self.EC_L&&self.EC_L[k])||LGW[k])return;LGW[k]=1;
+  try{var x=document.createElement("script");x.src="l-"+k+".js";x.async=true;
+    x.onload=function(){if(loc===k)langRefresh()};x.onerror=function(){LGW[k]=0;x.remove()};document.head.appendChild(x)}catch(e){LGW[k]=0}}
+/* the file arrived: redraw, but never while something is being typed */
+function langRefresh(){var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.nodeName)){GEO.dirty=true;return}
+  var y=$("sheet").scrollTop;render();$("sheet").scrollTop=y}
+window.addEventListener("online",function(){if(loc&&!(self.EC_L&&self.EC_L[loc]))langLoad(loc)});
+var HSC={};
+function hs(x){var h=HSC[x];if(h)return h;h=2166136261;for(var i=0;i<x.length;i++){h^=x.charCodeAt(i);h=Math.imul(h,16777619)}return HSC[x]=(h>>>0).toString(36)}
+function tr(x){if(!loc||!x)return x;var d=self.EC_L&&self.EC_L[loc];return d&&d.d[hs(x)]||x}
+function t(k){return tr(T[k][lang==="zh"?0:1])}
+function L(p){return tr(p[lang==="zh"?0:1])}
+/* English line under a local-language line; empty when the screen is plain Chinese or English, or when there is no translation (English is already shown) */
+function has2(p){if(!loc)return false;var b=p[lang==="zh"?0:1];return b!==p[1]&&!!(self.EC_L&&self.EC_L[loc])||tr(b)!==b}
+function E2(p,f){return has2(p)?'<span class="e2" lang="en" dir="ltr">'+(f?f(p[1]):esc(p[1]))+'</span>':""}
+function E2k(k,f){return E2(T[k],f)}
+function lcl(){return loc?LGS[loc][1]:lang==="zh"?"zh-CN":"en"}
+function nm(c){if(!loc||loc==="zht")return tr(C[c][lang]);
+  if(/^(XX|EU|HK|MO)$/.test(c))return tr(C[c].en);
+  if(c==="KH"&&loc==="km")return "កម្ពុជា";if(c==="PH"&&loc==="fil")return "Pilipinas";
+  return regionName(c)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(m){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]})}
 function tel(n){return "tel:"+encodeURIComponent(n)}
 function $(id){return document.getElementById(id)}
@@ -1578,11 +1946,15 @@ function srcA(i){return srcL(i)+(SRCK[i]==="other"?stag(i):"")}
 function srcFold(ids){return '<details class="srcd"><summary>'+(ids.length===1?t("srcFoldS1"):t("srcFoldS").replace("{n}",ids.length))+'</summary><div class="srcb">'+srcLine(ids)+'</div></details>'}
 function srcLine(ids){return ids.map(srcA).join(" · ")}
 function info(inner){return inner?'<details class="ifo"><summary>'+t("infoT")+'</summary><div class="ifb">'+inner+'</div></details>':""}
+function infoK(inner){return COMPACT&&inner?'<details class="ifo how"><summary>'+t("howT")+'</summary><div class="ifb">'+inner+'</div></details>':info(inner)}
+function pnx(s){return COMPACT?'<span class="pnx">'+s+'</span>':s}
+function nlink(k){return COMPACT?'<a class="nlink" href="notes.html#'+lang+'-'+k+'">'+t("nlink")+'</a>':""}
+function nkey(){var h=location.hash.slice(1);return h==="after"||h==="steps"?"home":h||"home"}
 function CO(){return lang==="zh"?"：":": "}
 function SEP(){return lang==="zh"?"，":", "}
 function PL(n){return lang==="zh"?"（"+n+"）":" ("+n+")"}
-function callBtn(c){var d=C[c];
-  return (confirmed?'':'<div class="callrow">')+'<a class="call" href="'+tel(d.amb)+'" aria-label="'+esc(t("callAmb")+"，"+nm(c)+"，"+digits(d.amb))+'"><span aria-hidden="true"><span class="lbl">'+t("callShort")+'</span><span class="num">'+esc(d.amb)+'</span></span><span class="ico" aria-hidden="true">'+phoneIco()+'</span></a>'+(confirmed?'':'<button class="ucf" id="ucfBtn" aria-label="'+esc(t("ucfA"))+'">'+I("alert","s")+'<span>'+t("ucf")+'</span></button></div>')}
+function callBtn(c){var d=C[c],uc=!confirmed||c==="XX";/* v0.19.0: the warning chip stays for "other / not detected" even after a location result names the territory */
+  return (uc?'<div class="callrow">':'')+'<a class="call" href="'+tel(d.amb)+'" aria-label="'+esc(t("callAmb")+"，"+nm(c)+"，"+digits(d.amb))+'"><span aria-hidden="true"><span class="lbl">'+t("callShort")+'</span><span class="num">'+esc(d.amb)+'</span></span><span class="ico" aria-hidden="true">'+phoneIco()+'</span></a>'+(uc?'<button class="ucf" id="ucfBtn" aria-label="'+esc(t("ucfA"))+'">'+I("alert","s")+'<span>'+t("ucf")+'</span></button></div>':'')}
 function emo(s){return '<span aria-hidden="true">'+s+'</span>'}
 
 var LOGO_SVG='<svg class="logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="#0B7B55"/><path d="M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z" fill="#fff"/></svg>';
@@ -1860,7 +2232,163 @@ T.mlGo=["好不好用？去反馈","Is it useful? Give feedback"];
 function verOf(c){return C[c].v||VERIFIED_ON}
 function staleDays(c){var ms=Date.parse(verOf(c)+"T00:00:00Z");if(isNaN(ms))return 0;var d=Math.floor((Date.now()-ms)/86400000);return d>STALE_DAYS?d:0}
 function staleNote(c){return staleDays(c)?'<div class="note" role="note">'+I("alert")+'<div>'+esc(t("stale").replace("{d}",verOf(c)).replace("{n}",STALE_DAYS))+'</div></div>':""}
-function tzLabel(){return TZNAME||t("tzNone")}
+/* v0.19.0: tzLabel shows Etc zones with the offset in normal sign, e.g. Etc/GMT-8 · UTC+8 */
+function isEtcTz(){return /^(Etc\/)?(GMT|UTC|UCT|Universal|Zulu|Greenwich)([+-]\d+)?$/i.test(TZNAME)||/^Etc\//.test(TZNAME)}
+function fmtUtc(m){var a=Math.abs(m),h=Math.floor(a/60),mm=a%60;return "UTC"+(m<0?"-":"+")+h+(mm?":"+(mm<10?"0":"")+mm:"")}
+function tzLabel(){if(!TZNAME)return t("tzNone");
+  /* names that already say UTC/GMT (offset 0) stay as they are */
+  if(/^(Etc\/)?(GMT|UTC|UCT|Universal|Zulu|Greenwich)(0|[+-]0)?$/i.test(TZNAME))return TZNAME;
+  if(isEtcTz()){try{return TZNAME+" · "+fmtUtc(-new Date().getTimezoneOffset())}catch(e){}}
+  return TZNAME}
+/* ===== v0.19.0 location layer ===== */
+/* v0.19.0 text. Every entry is ["中文","English"]. */
+T.geoBtn=["用定位确认国家","Confirm country by location"];
+T.geoWait=["正在定位…","Locating…"];
+T.geoNone=["定位不在任何国家范围内（可能在海上或数据缺失），仍按原来的方式显示","Your location is not inside any country (maybe at sea, or the map data is missing). The card still works as before."];
+T.geoDen=["没有定位权限，仍按手机时区判断。可以点“更换”手动选择。","Location permission was not given, so the card still uses the phone's time zone. Tap “Change” to choose a country yourself."];
+T.geoLoadErr=["定位数据文件没有加载成功（可能离线且尚未缓存），仍按手机时区判断。","The location map file did not load (maybe offline and not cached yet), so the card still uses the phone's time zone."];
+T.geoAmb=["你在 {A} 和 {B} 的边境附近，请点你现在所在的国家","You are near the border of {A} and {B}. Tap the country you are in now"];
+T.geoUnv=["112 · 未核实","112 · unverified"];
+T.geoSw=["已按定位切换到 {n}（之前：{o}）","Switched to {n} by location (was: {o})"];
+T.geoBack=["改回 {o}","Change back to {o}"];
+T.geoHint=["定位显示 {r}，你选择了 {o}","Location shows {r}; you chose {o}"];
+T.geoHintBtn=["改用 {r}","Switch to {r}"];
+T.geoXx=["定位显示你在 {n}。本卡没有{n}已核实的急救号码，下面的 112 不一定能打通——请向身边的人或酒店前台确认当地急救号码。","Your location shows you are in {n}. This card has no verified emergency numbers for {n}, so the 112 below may not connect. Ask someone nearby or the hotel front desk for the local emergency number."];
+T.geoCandT=["同一时区（{u}）可能的国家 · 点你所在的国家","Countries in this time zone ({u}) · tap where you are"];
+T.geoOther=["其他国家","Other country"];
+T.geoCoarse=["定位不够精确（误差约 {km} 公里），你可能在：","Location is not precise (about {km} km), you may be in:"];
+T.geoCoarse0=["定位不够精确，你可能在：","Location is not precise, you may be in:"];
+T.geoOk=["已按定位确认：{n}","Confirmed by location: {n}"];
+T.geoAgain=["重新定位","Locate again"];
+T.srcLink=["来自分享链接","From a shared link"];
+T.srcMan=["手动选择（自动识别：{x}）","Chosen manually (auto-detected: {x})"];
+T.srcGps=["按定位识别（{n} 分钟前）","Detected by location ({n} min ago)"];
+T.srcTz=["按手机时区识别（{z}）","Detected from device time zone ({z})"];
+
+/* territory code -> app code. Returns {c, name}; name keeps the real territory code when the card has no numbers for it */
+var EUG={};"NL BE AT PT SE DK FI AX GR PL CZ HU RO BG HR SI SK EE LV LT LU MT CY".split(" ").forEach(function(k){EUG[k]=1});
+function geoMap(x){
+  if(x!=="XX"&&x!=="EU"&&C[x])return {c:x,name:null};
+  if(x==="EA"||x==="IC")return {c:"ES",name:null};
+  if(EUG[x])return {c:"EU",name:null};
+  return {c:"XX",name:x}}
+function regionName(x){try{return new Intl.DisplayNames([lcl()],{type:"region"}).of(x)||x}catch(e){return C[x]?C[x].en:x}}
+function regionEn(k){if(k.indexOf("XX:")===0)k=k.slice(3);if(C[k])return C[k].en;try{return new Intl.DisplayNames(["en"],{type:"region"}).of(k)||k}catch(e){return k}}
+function dispKey(k){/* display name for a key like "TH" or "XX:LA" */
+  if(k.indexOf("XX:")===0&&k.length>3)return regionName(k.slice(3));
+  return C[k]?nm(k):k}
+function heroName(c){return(c==="XX"&&!manual&&GPSR&&GPSR.c==="XX"&&GPSR.name)?regionName(GPSR.name):nm(c)}
+function autoName(){if(GPSR)return(GPSR.c==="XX"&&GPSR.name)?regionName(GPSR.name):nm(GPSR.c);return DET==="XX"?t("autoNone"):nm(DET)}
+function xxNoteTxt(){
+  if(GPSR&&!manual&&GPSR.c==="XX"&&GPSR.name){var n=regionName(GPSR.name);return t("geoXx").replace(/\{n\}/g,n)}
+  return t("xxNote").replace("{z}",tzLabel())}
+function geoSrc(){
+  if(manual&&fromLink)return t("srcLink");
+  if(manual)return t("srcMan").replace("{x}",autoName());
+  if(GPSR){var n=Math.max(0,Math.round((Date.now()-GPSR.t)/60000));return t("srcGps").replace("{n}",n)}
+  return t("srcTz").replace("{z}",tzLabel())}
+
+/* centre point + 8 points on a circle (radius = accuracy clamped to 2-25 km) -> distinct app countries */
+function geoClassify(lat,lon,acc,coarse){
+  var B=self.EC_BORDERS,r=Math.min(25000,Math.max(2000,(acc>0?acc:0))),cl=Math.cos(lat*Math.PI/180),radii=[r],i,j,seen={},out=[],pts=[[lon,lat]];
+  /* v0.19.0: coarse fix (accuracy worse than 25 km or unknown): a second ring up to 150 km so neighbouring countries show up as choices */
+  if(coarse)radii.push((coarse>0&&acc>0)?Math.min(acc,150000):150000);
+  if(cl<0.05)cl=0.05;
+  for(j=0;j<radii.length;j++){var dla=radii[j]/111320,dlo=radii[j]/(111320*cl);
+    for(i=0;i<8;i++){var a=i*Math.PI/4;pts.push([lon+dlo*Math.cos(a),lat+dla*Math.sin(a)])}}
+  for(i=0;i<pts.length;i++){var lo=pts[i][0],la=pts[i][1];
+    if(la>90)la=90;if(la<-90)la=-90;if(lo>180)lo-=360;if(lo<-180)lo+=360;
+    var tc=B.code(lo,la);if(!tc)continue;
+    var m=geoMap(tc),k=rkey(m);if(!seen[k]){seen[k]=1;out.push({c:m.c,name:m.name,k:k})}}
+  return out}
+function geoLoad(cb){
+  if(self.EC_BORDERS){cb(true);return}
+  try{var s=document.createElement("script");s.src="borders.js";s.async=true;
+    s.onload=function(){cb(!!self.EC_BORDERS)};s.onerror=function(){cb(false)};document.head.appendChild(s)}catch(e){cb(false)}}
+/* re-draw without disturbing a card, sheet, form or step list the person may be using; the call bar is always updated */
+function geoRefresh(f){
+  var h=location.hash.slice(1);
+  if((tab==="home"||tab==="sos")&&(h===""||h==="sos")){
+    /* v0.19.0: a background redraw keeps keyboard / screen-reader focus on the same element (matched by id) when it still exists */
+    var fid="";try{fid=(document.activeElement&&document.activeElement.id)||""}catch(x){}
+    render();
+    if(fid){try{var fe=$(fid);if(fe)fe.focus({preventScroll:true})}catch(x){}}
+    if(f)geoShow();return}
+  GEO.dirty=true;try{$("dock").innerHTML=callBtn(cc())}catch(e){}}
+/* after a location run the person tapped: bring the result block into view and move focus to it (never for automatic runs) */
+function geoShow(){try{var e=$("geoRes");if(e&&e.firstChild){var y=e.getBoundingClientRect().top+(window.pageYOffset||0)-90;window.scrollTo(0,y>0?y:0);e.focus({preventScroll:true})}}catch(x){}}
+function geoStart(auto){
+  if(GEO.st==="wait")return;
+  GEO.st="wait";GEO.err=0;GEO.ok=false;geoRefresh(false);
+  function fail(code){GEO.st=auto?"idle":"err";GEO.err=code;geoRefresh(!auto)}
+  try{getPos(function(p){
+    geoLoad(function(ok){
+      if(!ok){fail(9);return}
+      try{var a=p.coords.accuracy,co=0;
+        /* v0.19.0: missing / NaN accuracy or worse than 25 km = coarse: never auto-apply, always ask */
+        if(typeof a!=="number"||isNaN(a))co=-1;else if(a>25000)co=Math.round(a/1000);
+        geoDone(geoClassify(p.coords.latitude,p.coords.longitude,a,co),auto,co)}catch(e){fail(9)}})
+  },fail)}catch(e){fail(2)}}
+function geoDone(list,auto,coarse){
+  if(!list.length){GEO.st=auto?"idle":"none";GEO.alts=[];GEO.coarse=0;geoRefresh(!auto);return}
+  if(list.length>1||coarse){GEO.st="amb";GEO.alts=list;GEO.coarse=coarse||0;geoRefresh(!auto);return}
+  geoSet(list[0],auto)}
+function geoSet(R,auto){
+  var rk=R.k,oc=cc(),ok=curKey(),oldTxt=(ok==="XX"&&GPSR&&GPSR.name&&!manual?"XX:"+GPSR.name:ok),/* v0.20.0: a key, named when drawn */hadNothing=(oc==="XX"&&!manual&&!(GPSR&&GPSR.c==="XX"));
+  var rec={c:R.c,name:R.name,t:Date.now(),fresh:true};
+  GEO.c=R.c;GEO.name=R.name;GEO.t=rec.t;GEO.alts=[];GEO.coarse=0;GEO.hint=null;GEO.sw=null;GEO.ok=false;GEO.st="ok";
+  if(ok===rk){manual=null;KEEP="";GPSR=rec;fromLink=false;GEO.ok=!auto;saveGeo();geoRefresh(!auto);return}
+  /* v0.19.0: the person already overrode this result, or chose a country by hand during this page load: only hint, never switch by itself */
+  if((manual&&KEEP===rk)||(auto&&userPicked)){if(!manual)manual=oc;KEEP=rk;GPSR=rec;GEO.hint={r:rk,o:oldTxt};saveGeo();geoRefresh(!auto);return}
+  if(!hadNothing)GEO.sw={o:oc,ot:oldTxt,n:rk};
+  manual=null;KEEP="";fromLink=false;GPSR=rec;saveGeo();geoRefresh(!auto)}
+
+/* home-screen blocks */
+function geoNote(ic,inner){return '<div class="note" role="status">'+I(ic)+'<div>'+inner+'</div></div>'}
+function joinNames(a){if(loc&&lang!=="zh"){try{return new Intl.ListFormat(lcl(),{type:"conjunction"}).format(a)}catch(e){return a.join(", ")}}
+  var sep=lang==="zh"?"、":", ",last=lang==="zh"?" 和 ":" and ";
+  return a.length<2?a.join(""):a.slice(0,-1).join(sep)+last+a[a.length-1]}
+function geoTop(){var h="";
+  if(GEO.sw&&GPSR&&!manual)h+=geoNote("info",esc(t("geoSw").replace("{n}",dispKey(GEO.sw.n)).replace("{o}",dispKey(GEO.sw.ot)))+E2k("geoSw",function(x){return esc(x.replace("{n}",regionEn(GEO.sw.n)).replace("{o}",regionEn(GEO.sw.ot)))})+
+    '<br><button class="link" id="gpsBack">'+esc(t("geoBack").replace("{o}",dispKey(GEO.sw.ot)))+'</button>');
+  if(GEO.hint&&manual&&GPSR){var rn=dispKey(GEO.hint.r);
+    h+=geoNote("info",esc(t("geoHint").replace("{r}",rn).replace("{o}",dispKey(GEO.hint.o)))+'<br><button class="link" id="gpsSw">'+esc(t("geoHintBtn").replace("{r}",rn))+'</button>')}
+  if(GEO.st==="none")h+=geoNote("info",esc(t("geoNone")));
+  if(GEO.ok&&GEO.st==="ok"&&!GEO.sw&&!GEO.hint)h+=geoNote("info",esc(t("geoOk").replace("{n}",autoName()))+E2k("geoOk",function(x){return esc(x.replace("{n}",regionEn(rkey(GPSR))))}));
+  if(GEO.st==="err"){
+    if(GEO.err===1)h+=geoNote("alert",esc(t("geoDen")));
+    else if(GEO.err===9)h+=geoNote("alert",esc(t("geoLoadErr")));
+    else h+='<div role="status">'+locErr(GEO.err)+'</div>'}
+  if(GEO.st==="amb"&&GEO.alts.length>(GEO.coarse?0:1)){
+    var names=GEO.alts.map(function(a){return dispKey(a.k)});
+    h+='<section class="card" role="status"><div>'+esc(GEO.coarse>0?t("geoCoarse").replace("{km}",GEO.coarse):GEO.coarse<0?t("geoCoarse0"):t("geoAmb").replace("{A}",joinNames(names.slice(0,-1))).replace("{B}",names[names.length-1]))+'</div>'+
+      '<div style="display:grid;gap:10px;margin-top:10px">'+GEO.alts.map(function(a,i){
+        var d=C[a.c];return '<button class="big yes" data-gps="'+esc(a.k)+'"><span>'+emo(d.f)+' '+esc(names[i])+'</span><small>'+esc(a.c==="XX"?t("geoUnv"):d.amb)+'</small></button>'}).join("")+'</div>'+
+      '<button class="link" id="chg2">'+I("pin","s")+t("geoOther")+'</button></section>'}
+  return h}
+/* countries whose zones currently have the same UTC offset as this phone; only for Etc/UTC-type zones that name no country */
+function zoneOff(z){try{
+  var d=new Date(),f=new Intl.DateTimeFormat("en-US",{timeZone:z,hourCycle:"h23",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric",second:"numeric"}),
+  ps=f.formatToParts(d),o={};for(var i=0;i<ps.length;i++)o[ps[i].type]=parseInt(ps[i].value,10);
+  if(isNaN(o.year)||isNaN(o.hour))return null;
+  return Math.round((Date.UTC(o.year,o.month-1,o.day,o.hour%24,o.minute,o.second)-Math.floor(d.getTime()/1000)*1000)/60000)}catch(e){return null}}
+function geoCandInit(){
+  if(GEO.cand||!isEtcTz())return;
+  var dev=-new Date().getTimezoneOffset(),by={};
+  Object.keys(TZ).forEach(function(z){(by[TZ[z]]=by[TZ[z]]||[]).push(z)});
+  by.AU=(by.AU||[]).concat("Australia/Perth Australia/Darwin Australia/Adelaide Australia/Brisbane Australia/Sydney Australia/Melbourne Australia/Hobart".split(" "));
+  var out=[];
+  ORDER.forEach(function(c){
+    if(c==="XX"||!by[c])return;
+    for(var i=0;i<by[c].length;i++){if(zoneOff(by[c][i])===dev){out.push(c);return}}});
+  GEO.cand={u:fmtUtc(dev),list:out}}
+function geoCand(c){
+  if(c!=="XX"||manual||GPSR||fromLink||GEO.st==="amb"||!GEO.cand||!GEO.cand.list.length)return "";
+  var L=GEO.cand.list.slice(0,9);
+  return '<section class="card"><div><b>'+esc(t("geoCandT").replace("{u}",GEO.cand.u))+'</b></div><div class="cgrid">'+
+    L.map(function(k){return '<button class="btn ghost" data-pick="'+k+'"><span>'+emo(C[k].f)+' '+esc(nm(k))+'</span><b>'+esc(C[k].amb)+'</b></button>'}).join("")+'</div>'+
+    '<button class="link" id="chg2">'+t("geoOther")+'</button></section>'}
+
 function isIOS(){return /iPhone|iPad|iPod/.test(navigator.userAgent||"")||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)}
 function isHW(){return /HUAWEI|HONOR|OpenHarmony|HarmonyOS|ArkWeb/i.test(navigator.userAgent||"")}
 function noTel(n){return /[*#]/.test(n)&&isIOS()}
@@ -1879,9 +2407,9 @@ var mq=null;try{mq=window.matchMedia("(prefers-color-scheme: dark)")}catch(e){}
 function isDark(){return theme==="dark"||(theme==="auto"&&!!(mq&&mq.matches))}
 function applyTheme(){
   var r=document.documentElement;if(theme==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",theme);
-  var col=isDark()?"#1E3A8A":"#1D4ED8";
+  var col=isDark()?"#0B0F17":"#F4F6F9";
   document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){
-    if(theme==="auto")m.setAttribute("content",/dark/.test(m.getAttribute("media")||"")?"#1E3A8A":"#1D4ED8");else m.setAttribute("content",col)});
+    if(theme==="auto")m.setAttribute("content",/dark/.test(m.getAttribute("media")||"")?"#0B0F17":"#F4F6F9");else m.setAttribute("content",col)});
   var b=$("thBtn");if(b){b.innerHTML=I(isDark()?"sun":"moon");b.setAttribute("aria-label",isDark()?t("thToL"):t("thToD"))}
   document.querySelectorAll("[data-th]").forEach(function(x){x.setAttribute("aria-pressed",x.dataset.th===theme?"true":"false")});
 }
@@ -1918,6 +2446,18 @@ function fitChrome(){try{var r=document.documentElement.style,h=document.querySe
 var TABS=[["home","","aid","tabHome"],["sos","sos","sos","tabSos"],["me","me","user","tabMe"],["more","more","dots","tabMore"]];
 var TABN={"":"home",sos:"sos",me:"me",more:"more"};
 var tab=TABN[location.hash.slice(1)]||"home";
+/* three buttons at most: local language, English, Chinese */
+function lswHtml(){var l=localOf(cc()),now=UIL==="auto"?l:UIL,a=[];
+  if(LGS[now]&&now!==l)a.push([now,LGS[now][2]||LGS[now][0],LGS[now][1]]);
+  else if(LGS[l])a.push([l,LGS[l][2]||LGS[l][0],LGS[l][1]]);
+  a.push(["en","EN","en"]);a.push(["zh",l==="zht"?"简体":"中文","zh-CN"]);
+  return a.map(function(x){return '<button data-ui="'+x[0]+'" lang="'+x[2]+'" aria-pressed="'+(x[0]===now)+'">'+x[1]+'</button>'}).join("")}
+function lgList(){var l=localOf(cc()),au=UIL==="auto",ln=LGS[l]?LGS[l][0]:l==="zh"?"简体中文":"English";
+  return '<div class="chips" role="group" aria-label="'+esc(t("lgT"))+'"><button class="chip2" data-ui="auto" aria-pressed="'+au+'">'+t("lgAuto")+' · '+ln+'</button>'+
+    [["en","English","en"],["zh","简体中文","zh-CN"]].concat(LGO.map(function(k){return [k,LGS[k][0],LGS[k][1]]})).map(function(x){return '<button class="chip2" data-ui="'+x[0]+'" lang="'+x[2]+'" aria-pressed="'+(UIL===x[0])+'">'+x[1]+'</button>'}).join("")+'</div>'}
+function setUI(k){UIL=(k===localOf(cc())||k==="auto")?"auto":k;LGQ=null;store("ec_ui",UIL==="auto"?null:UIL);
+  if(/[?&]lang=/.test(location.search))try{history.replaceState(null,"",location.pathname+location.search.replace(/([?&])lang=[a-z]+&?/,"$1").replace(/[?&]$/,"")+location.hash)}catch(e){}
+  render()}
 function navHtml(){return TABS.map(function(x){
   return '<button class="tab'+(x[0]==="sos"?" sos":"")+'" data-tab="'+x[1]+'"'+(tab===x[0]?' aria-current="page"':'')+'>'+I(x[2])+'<span>'+t(x[3])+'</span></button>'}).join("")}
 
@@ -1932,31 +2472,59 @@ function triHtml(){
   return '<div class="kick red">'+t("triK")+' <em>1/2</em></div><h1 id="triQ" tabindex="-1">'+t("tq1")+'</h1><p>'+t("tq1s")+'</p>'+
     '<div class="tri-b"><button class="big no" data-tri="1">'+t("t1n")+'</button><button class="big yes" data-tri="2">'+t("t1y")+'</button></div>';
 }
-function heroHtml(c){var d=C[c];
-  return '<section class="card lcard'+(confirmed?'':' unconf')+'" aria-label="'+esc(t("youAre")+CO()+nm(c))+'"><div class="lrow">'+
-    '<span class="lflag" aria-hidden="true">'+d.f+'</span>'+
-    '<div class="linfo"><div class="lname">'+esc(nm(c))+'</div>'+
-    '<div class="lmeta"><span class="badge '+d.lvl+'">'+I(d.lvl==="A"?"check":"info")+t("lvl"+d.lvl)+'</span><span class="mut">'+(manual?esc(t("manualAuto").replace("{c}",DET==="XX"?t("autoNone"):nm(DET))):esc(t("autoTz").replace("{z}",tzLabel())))+'</span></div>'+
-    (manual?'<button class="link" data-pick="" style="margin-top:0;min-height:44px">'+I("pin","s")+t("backAuto")+'</button>':'')+'</div>'+
-    '<button class="tbtn" id="chg" aria-label="'+esc(t("change")+CO()+t("pick"))+'">'+t("change")+I("chevR","s")+'</button>'+
-    '</div>'+(confirmed?'':'<div class="ucfrow">'+I("alert","s")+'<span>'+t(c==="XX"?"ucfHeroX":"ucfHero")+'</span>'+(c==="XX"?'':'<button class="btn" id="cfYes">'+t("ucfYes")+'</button>')+'</div>')+'</section>'}
-
+/* v0.20.0 home: country row, one very large call button, then what to check */
+function heroHtml(c){var d=C[c],hn=heroName(c),
+  gsh=!(GPSR&&GPSR.fresh&&!manual),wt=GEO.st==="wait",glab=t(wt?"geoWait":GPSR?"geoAgain":"geoBtn"),gat=wt?' disabled aria-busy="true"':'',
+  gIcon=(gsh&&confirmed)?'<button class="tbtn gps" id="gpsBtn" aria-label="'+esc(glab)+'" title="'+esc(glab)+'"'+gat+'>'+I("pin")+'</button>':'';
+  return '<section class="hrow" aria-label="'+esc(t("youAre")+CO()+hn)+'"><span class="lflag" aria-hidden="true">'+d.f+'</span>'+
+    '<div class="hin"><div class="lname">'+esc(hn)+'</div>'+(loc&&c!=="XX"&&hn!==d.en?'<span class="e2" lang="en" dir="ltr">'+esc(d.en)+'</span>':'')+'</div>'+gIcon+
+    '<button class="tbtn" id="chg" aria-label="'+esc(t("change")+CO()+t("pick"))+'">'+t("change")+I("chevR","s")+'</button></section>'}
+function bigCall(c){var d=C[c];return '<a class="bigcall" id="bigCall" href="'+tel(d.amb)+'" aria-label="'+esc(t("callAmb")+SEP()+nm(c)+SEP()+digits(d.amb))+'"><span class="bn'+(d.amb.length>3?' l4':'')+'" aria-hidden="true">'+esc(d.amb)+'</span><span class="bl" aria-hidden="true">'+phoneIco()+'<b>'+t("callShort")+'</b></span>'+E2k("callShort")+'</a>'}
+function confHtml(c){if(confirmed)return '<div class="mut srcl">'+(C[c].lvl==="A"?I("check","s")+t("lvlA")+' · ':'')+esc(geoSrc())+(manual?' <button class="link" data-pick="">'+t("backAuto")+'</button>':'')+'</div>';
+  var wt=GEO.st==="wait",x=c==="XX",k=x?"ucfHeroX":"ucfH",gsh=!(GPSR&&GPSR.fresh&&!manual);
+  return '<section class="ucbox" role="note"><div class="uct">'+I("alert","s")+'<div>'+t(k)+E2k(k)+'</div></div><div class="ucb">'+
+    (x||GEO.st==="amb"?'':'<button class="btn" id="cfYes"><span>'+t("ucfYes")+E2k("ucfYes")+'</span></button>')+
+    (gsh?'<button class="btn ghost gbt" id="gpsBtn"'+(wt?' disabled aria-busy="true"':'')+'>'+I("pin","s")+'<span>'+t(wt?"geoWait":GPSR?"geoAgain":"geoS")+E2k(wt?"geoWait":GPSR?"geoAgain":"geoS")+'</span></button>':'')+'</div></section>'}
+/* the one thing about this country's number that must be seen before calling (shortened from the country notes below it) */
+var KEYN={KH:["119 用于金边。在金边以外（例如暹粒），要直接联系医院。","119 is for Phnom Penh. Outside Phnom Penh (e.g. Siem Reap), contact a hospital directly."],
+  ID:["119 打不通或没人接时，可再试 112。","If 119 fails or nobody answers, try 112."],
+  IT:["没有开通统一 112 的地区，医疗急救拨 118。","In regions without the single 112 number, call 118 for medical emergencies."],
+  JP:["接通后先说明是「急救」而不是「火灾」。","First say it is a medical emergency, not a fire."]};
+function actHtml(id,ic,k,ks){var two=has2(T[k]);
+  return '<button class="act" id="'+id+'"><span class="sg" aria-hidden="true">'+I(ic)+'</span><b>'+t(k)+'</b>'+(two?E2k(k):'<small>'+t(ks)+'</small>')+'</button>'}
 function inWx(){return /MicroMessenger/i.test(navigator.userAgent||"")}
 function standalone(){try{return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true}catch(e){return false}}
 var dip=null;
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dip=e;var b=$("instBtn");if(b)b.hidden=false});
 window.addEventListener("appinstalled",function(){dip=null;var s=$("instSec");if(s)s.hidden=true});
 
-function viewHome(c){var h="";
-  h+=heroHtml(c);
-  if(c==="XX")h+='<div class="note" role="note">'+I("alert")+'<div>'+esc(t("xxNote").replace("{z}",tzLabel()))+'</div></div>';
+function viewHome(c){var h=heroHtml(c)+bigCall(c)+confHtml(c),gr=geoTop()+geoCand(c),kn=KEYN[c];
+  h+=gr?'<div id="geoRes" tabindex="-1">'+gr+'</div>':'';
+  if(c==="XX")h+='<div class="note" role="note">'+I("alert")+'<div>'+esc(xxNoteTxt())+'</div></div>';
   h+=staleNote(c);
-  h+='<section class="card crit tri" id="tri" aria-labelledby="triQ">'+triHtml()+'</section>';
-  h+='<div class="qa3">'+qaBtn("helperGo","phone","qaHelp")+qaBtn("nfGo","msg","nfBtn")+qaBtn("hospGo","pin","qaHosp")+'</div>';
-  h+='<div class="note slim" role="note">'+I("info","s")+'<div>'+t("betaS")+(c==="GB"?'<br>'+t("indep"):'')+'</div></div>';
-  h+='<h2 class="secH" id="cardsH" tabindex="-1"><b>'+t("cards")+'</b></h2>'+catHtml()+gridHtml();
+  if(kn)h+='<div class="keyn" role="note">'+I("info","s")+'<div>'+esc(L(kn))+E2(kn)+'</div></div>';
+  h+='<div class="acts">'+actHtml("stGo","aid","hStep","hStepS")+actHtml("helpGo","users","hPass","hPassS")+actHtml("nfGo","msg","nfBtn","hFamS")+actHtml("bcGo","siren","hNoSig","hNoSigS")+'</div>';
+  h+='<button class="act wide" id="hospGo"><span class="sg" aria-hidden="true">'+I("pin")+'</span><span class="awt"><b>'+t("qaHosp")+'</b>'+E2k("qaHosp")+'</span>'+I("chevR","chev")+'</button>';
+  if(!COMPACT)h+='<div class="note slim" role="note">'+I("info","s")+'<div>'+t("betaS")+(c==="GB"?'<br>'+t("indep"):'')+'</div></div>';
   return h}
-function tileHtml(k){return '<button class="tile'+(k.top?" top":"")+'" data-card="'+k.id+'">'+sign(k.id)+'<span><b>'+esc(k[lang])+'</b><small>'+esc(lang==="zh"?k.szh:k.sen)+'</small>'+(k.pend?'<em class="pend">'+t("pendT")+'</em>':'')+'</span>'+(k.top?I("chevR","chev"):"")+'</button>'}
+/* after the call: say how the person is now -> the right card */
+function openAfter(){
+  metroStop();hush();cur=null;
+  var c=cc();
+  function o(id,cls,k,ks){return '<button class="aopt '+cls+'" data-card="'+id+'"><b>'+t(k)+'</b>'+E2k(k)+'<small>'+t(ks)+'</small></button>'}
+  var h='<div class="shead"><button class="back" id="bk">'+I("chevL")+t("back")+'</button><span class="sp"></span><span class="pend">'+t("pendT")+'</span></div>'+
+    '<p class="afs">'+I("vol","s")+'<span>'+t("aftS")+E2k("aftS")+'</span></p><h1 id="sheetT" tabindex="-1" class="afh">'+t("aftT")+E2k("aftT")+'</h1>'+
+    o("cpr","crit","a1","a1s")+o("unc","","a2","a2s")+
+    '<button class="aopt" data-h="steps"><b>'+t("a3")+'</b>'+E2k("a3")+'<small>'+t("a3s")+'</small></button>'+
+    '<h2 class="secH"><b>'+t("say")+'</b></h2><section class="card">'+sayListHtml()+
+    '<div id="locOut" aria-live="polite"></div><button class="btn ghost" id="locBtn">'+I("pin")+t("locBtn")+'</button></section>'+
+    '<div class="acts">'+actHtml("nfGo","msg","nfBtn","hFamS")+actHtml("helpGo","users","hPass","hPassS")+'</div>';
+  showSheet(h,callBtn(c));awake(true)}
+function trNote(){return loc&&lang!=="zh"&&self.EC_L&&self.EC_L[loc]?'<div class="trn" role="note">'+I("info","s")+'<div>'+t("trP")+E2k("trP")+'</div></div>':""}
+function openSteps(){
+  metroStop();hush();cur=null;
+  showSheet('<div class="shead"><button class="back" id="bk">'+I("chevL")+t("back")+'</button></div><h1 id="sheetT" tabindex="-1" class="afh">'+t("stT")+E2k("stT")+'</h1>'+catHtml()+gridHtml(),callBtn(cc()));awake(false)}
+function tileHtml(k){return '<button class="tile'+(k.top?" top":"")+'" data-card="'+k.id+'">'+sign(k.id)+'<span><b>'+esc(L([k.zh,k.en]))+'</b>'+E2([k.zh,k.en])+'<small>'+esc(L([k.szh,k.sen]))+'</small>'+(k.pend?'<em class="pend">'+t("pendT")+'</em>':'')+'</span>'+(k.top?I("chevR","chev"):"")+'</button>'}
 
 var HOSP_Q={def:"emergency room hospital",GB:"A&E hospital",IE:"A&E hospital",AU:"emergency department hospital",NZ:"emergency department hospital"};
 var HOSP_OFF={GB:["hospNHS","https://www.nhs.uk/service-search/find-an-accident-and-emergency-service",90],AU:["hospHD","https://www.healthdirect.gov.au/hospital-emergency-departments",91],JP:["hospNavi","https://www.iryou.teikyouseido.mhlw.go.jp/znk-web/juminkanja/S2300/initialize",95],HK:["hospHA","https://www.ha.org.hk/visitor/ha_visitor_index.asp?Content_ID=10051&Lang=ENG&Dimension=100&Parent_ID=10042",96]};
@@ -1992,13 +2560,13 @@ function viewSos(c){var d=C[c],h="";
   h+='<button class="helpbtn" id="bcGo"><span class="sg" aria-hidden="true">'+I("siren")+'</span><span><b>'+t("bcGoT")+'</b><small>'+t("bcGoS")+'</small></span>'+I("chevR","chev")+'</button>';
   h+='<button class="link" id="ppGo" style="margin-top:0">'+I("gear","s")+t("bcPrepGo")+'</button>';
   h+='<button class="link" id="hmGo" style="margin-top:0">'+I("home","s")+t("hmGo")+'</button>';
-  if(c==="XX")h+='<div class="note" role="note">'+I("alert")+'<div>'+esc(t("xxNote").replace("{z}",tzLabel()))+'</div></div>';
+  if(c==="XX")h+='<div class="note" role="note">'+I("alert")+'<div>'+esc(xxNoteTxt())+/* v0.19.0: note text may name the location-derived territory */'</div></div>';
   h+=staleNote(c);
   h+='<h2 class="secH" style="margin-top:6px"><b>'+t("local")+'</b>'+esc(nm(c))+'</h2><section class="card">';
-  if(d.nums.length){h+='<div class="nums">'+d.nums.map(function(n){var lb=lang==="zh"?n[1]:n[2];
+  if(d.nums.length){h+='<div class="nums">'+d.nums.map(function(n){var lb=L([n[1],n[2]]);
      if(noTel(n[0]))return '<div class="n nolink"><span>'+esc(lb)+'</span><b>'+esc(n[0])+'</b><span class="nh">'+t("manualDial")+'</span></div>';
      return '<a class="n" href="'+tel(n[0])+'" aria-label="'+esc(lb+SEP()+digits(n[0]))+'"><span aria-hidden="true">'+esc(lb)+'</span><b aria-hidden="true">'+esc(n[0])+'</b></a>'}).join("")+'</div>'}
-  h+='<ul class="notes"'+(d.nums.length?'':' style="margin-top:0"')+'>'+d.notes.map(function(n){return '<li>'+esc(L(n))+'</li>'}).join("")+'</ul>';
+  h+='<ul class="notes"'+(d.nums.length?'':' style="margin-top:0"')+'>'+d.notes.map(function(n){return '<li>'+esc(L(n))+E2(n)+'</li>'}).join("")+'</ul>';
   if(d.src.length)h+='<div class="src">'+srcFold(d.src)+t("verOn")+CO()+esc(verOf(c))+'</div>';
   h+='</section>';
   h+=hospHtml(c);
@@ -2012,7 +2580,7 @@ function viewMe(){
   return '<div id="idBox"></div>'+hmCard()+
     '<section class="card"><div class="ml">'+I("globe")+'<div><b>'+t("mlT")+'</b>'+
     '<button class="link" id="mlGo">'+t("mlGo")+I("chevR","s")+'</button>'+info(t("mlS"))+'</div></div></section>'+
-    '<section class="card"><div class="tip" style="border:0;padding:0;margin:0"><b>'+I("phone")+t("midT")+'</b>'+t("midWhy")+info('<p>'+t("midIOS")+'</p><p class="mcs" style="margin-top:6px"><b>'+t("midShare")+'</b></p><p>'+t("midAnd")+'</p><div class="src" style="margin-top:8px">'+t("srcT")+CO()+srcLine([48,104,49])+'</div>')+'</div></section>'}
+    '<section class="card"><div class="tip" style="border:0;padding:0;margin:0"><b>'+I("phone")+t("midT")+'</b>'+t("midWhy")+infoK('<p>'+t("midIOS")+'</p><p class="mcs" style="margin-top:6px"><b>'+t("midShare")+'</b></p><p>'+t("midAnd")+'</p><div class="src" style="margin-top:8px">'+t("srcT")+CO()+srcLine([48,104,49])+'</div>')+'</div></section>'}
 
 function aboutHtml(c){
   return '<section class="card about"><div class="kick">'+t("aboutT")+'</div>'+
@@ -2043,17 +2611,18 @@ function viewMore(c){var h=aboutHtml(c);
     var and=/Android/.test(navigator.userAgent||"");
     h+='<div id="instSec"><h2 class="secH" style="margin-top:6px"><b>'+t("instT")+'</b></h2><section class="card">'+info(t("instHint")).replace('details class="ifo"','details class="ifo" style="margin-top:0;border-top:0"')+
        '<button class="btn" id="instBtn"'+(dip?'':' hidden')+'>'+I("dl")+t("instBtn")+'</button>'+
-       info(ios?'<p>'+t("instIOS")+'</p>':and?'<p>'+t("instAnd")+'</p>':'<p>'+t("instAnd")+'</p><p>'+t("instIOS")+'</p>')+'</section></div>';
+       (COMPACT?function(x){return '<div class="howp">'+x+'</div>'}:infoK)(ios?'<p>'+t("instIOS")+'</p>':and?'<p>'+t("instAnd")+'</p>':'<p>'+t("instAnd")+'</p><p>'+t("instIOS")+'</p>')+'</section></div>';
   }
   h+='<h2 class="secH"'+(standalone()?' style="margin-top:6px"':'')+'><b>'+t("offT")+'</b></h2><section class="card"><div>'+t("wallS1")+'</div>'+
      '<button class="btn" id="wallGo">'+I("phone")+t("wallBtn")+'</button>'+info('<p>'+t("wallS")+'</p>')+
      '<div class="idcan"><div>'+t("offPr")+'</div><button class="btn ghost" id="prGo">'+I("print")+t("prBtn")+'</button></div></section>';
-  h+='<h2 class="secH"><b>'+t("shareT")+'</b></h2><section class="card"><div>'+t("shareS")+'</div><figure class="qrw"><img src="qr-wechat.png" width="782" height="935" alt="'+esc(t("qrAlt"))+'"></figure>'+info(t(inWx()?"qrCap":"qrCapOut"))+
+  h+='<h2 class="secH"><b>'+t("shareT")+'</b></h2><section class="card"><div>'+t("shareS")+'</div><figure class="qrw"><img src="qr-wechat.png" width="782" height="935" alt="'+esc(t("qrAlt"))+'"></figure>'+infoK(t(inWx()?"qrCap":"qrCapOut"))+
      (inWx()?'<div class="note" role="note" style="margin:12px 0 0">'+I("info")+'<div>'+t("shareInWx")+'</div></div>':'')+
      (inWx()?'':(qrPrefetch(),'<button class="btn" id="qrSend">'+I("dl")+t("qrSend")+'</button>'))+
      '<button class="btn'+(inWx()?'':' ghost')+'" id="copyUrl">'+t("shareCopy")+'</button><div class="muted" id="shareMsg" role="status"></div>'+
      (navigator.share&&!inWx()?'<button class="btn ghost" id="shareBtn">'+t("shareSys")+'</button>':'')+
-     info('<p>'+t("shareWx")+'</p>')+'</section>';
+     infoK('<p>'+t("shareWx")+'</p>')+'</section>';
+  h+='<h2 class="secH"><b>'+t("lgT")+(loc?' · Language':'')+'</b></h2><section class="card"><p style="margin:0 0 10px">'+t("lgS")+'</p>'+lgList()+'</section>';
   h+='<h2 class="secH"><b>'+t("thT")+'</b></h2><section class="card"><div class="seg3" role="group" aria-label="'+esc(t("thT"))+'">'+
      [["auto","thAuto","auto"],["light","thLight","sun"],["dark","thDark","moon"]].map(function(x){return '<button data-th="'+x[0]+'" aria-pressed="'+(theme===x[0])+'">'+I(x[2],"s")+t(x[1])+'</button>'}).join("")+'</div>'+
      '<div class="kick" style="margin-top:16px">'+t("fsT")+'</div><div class="seg4" role="group" aria-label="'+esc(t("fsT"))+'">'+
@@ -2065,7 +2634,7 @@ function viewMore(c){var h=aboutHtml(c);
      info('<p>'+t("vgHint")+'</p>')+
 '</section>';
   h+='<h2 class="secH" id="fb" tabindex="-1"><b>'+t("fbT")+'</b></h2><section class="card"><div>'+t("fbQ")+'</div>'+fbBlock(c)+'</section>';
-  h+=srcAllHtml();
+  h+=COMPACT?'<h2 class="secH"><b>'+t("srcAll")+'</b></h2><section class="card"><a class="btn ghost" href="notes.html#'+lang+'-sources">'+t("nlink")+'</a></section>':srcAllHtml();
   h+=bkHtml();
   h+='<h2 class="secH"><b>'+t("clrT")+'</b></h2><section class="card"><div>'+t("clrS")+'</div>'+
      '<button class="btn warn" id="clrBtn">'+t("clrBtn")+'</button></section>';
@@ -2074,16 +2643,20 @@ function viewMore(c){var h=aboutHtml(c);
 
 function renderMain(){
   var c=cc(),h=tab==="sos"?viewSos(c):tab==="me"?viewMe():tab==="more"?viewMore(c):viewHome(c);
-  $("app").innerHTML=h;
+  $("app").innerHTML=h+nlink(tab==="sos"?"sos-"+c:tab);
   $("navIn").innerHTML=navHtml();
   if(tab==="me")renderId(false);
   if(tab==="more")vgInfo();
+  dockVis();
 }
 function render(){
-  document.documentElement.lang=lang==="zh"?"zh-CN":"en";
+  GEO.dirty=false;/* v0.19.0: a full redraw clears the deferred-redraw flag */
+  applyLang();
+  document.documentElement.lang=lcl();
+  var rtl=loc==="ar"&&!!(self.EC_L&&self.EC_L.ar);if(rtl)document.documentElement.dir="rtl";else document.documentElement.removeAttribute("dir");
   document.title=lang==="zh"?"急救卡 Emergency Card":"Emergency Card 急救卡";
   $("brand").textContent=t("brand");
-  $("langBtn").textContent=lang==="zh"?"EN":"中文";
+  $("langSw").innerHTML=lswHtml();
   $("nav").setAttribute("aria-label",t("navA"));
   applyTheme();
   renderMain();
@@ -2093,7 +2666,7 @@ function render(){
 
 var mlAns=null;
 var ML={fbMl1:"need",fbMl2:"maybe",fbMl3:"no",fbMl4:"unsure"};
-function fbCtx(c){return VERSION+" · "+c+" · "+lang+" · tz="+(TZNAME||"-")+" · det="+DET+" · "+(manual?"manual":"auto")}
+function fbCtx(c){return VERSION+" · "+c+" · "+(loc||lang)+" · tz="+(TZNAME||"-")+" · det="+DET+" · "+(manual?"manual":GPSR?"gps":"auto")}/* v0.19.0: feedback context also says gps */
 function mlHtml(){return '<div class="mlq"><div class="kick red">'+I("globe","s")+t("fbMlK")+'</div><p>'+t("fbMlQ")+'</p><div class="chips" role="group">'+
   Object.keys(ML).map(function(k){return '<button class="chip2" data-ml="'+k+'" aria-pressed="'+(mlAns===k)+'">'+t(k)+'</button>'}).join("")+'</div></div>'}
 function fbBlock(c){
@@ -2119,15 +2692,15 @@ var cur=null,lastFocus=null;
 function showSheet(html,dockHtml,keepScroll){
   var s=$("sheet");
   if(!s.classList.contains("on"))lastFocus=document.activeElement;
-  $("sheetBody").innerHTML=html;$("dock").innerHTML=dockHtml;
-  s.classList.add("on");if(!keepScroll)s.scrollTop=0;document.body.style.overflow="hidden";document.body.classList.add("sheet-on");
+  $("sheetBody").innerHTML=html+nlink(nkey());$("dock").innerHTML=dockHtml;
+  s.classList.add("on");if(!keepScroll)s.scrollTop=0;document.body.style.overflow="hidden";document.body.classList.add("sheet-on");dockVis();
   $("app").setAttribute("aria-hidden","true");$("nav").setAttribute("aria-hidden","true");
   var h1=$("sheetT");if(h1&&!keepScroll)try{h1.focus({preventScroll:true})}catch(e){}
 }
 function closeSheet(){
   metroStop();awake(false);hush();cur=null;
   var s=$("sheet"),was=s.classList.contains("on");
-  s.classList.remove("on");$("sheetBody").innerHTML="";$("dock").innerHTML=callBtn(cc());document.body.style.overflow="";document.body.classList.remove("sheet-on");
+  s.classList.remove("on");$("sheetBody").innerHTML="";$("dock").innerHTML=callBtn(cc());document.body.style.overflow="";document.body.classList.remove("sheet-on");dockVis();
   $("app").removeAttribute("aria-hidden");$("nav").removeAttribute("aria-hidden");
   if(was&&lastFocus&&document.contains(lastFocus))try{lastFocus.focus({preventScroll:true})}catch(e){}
 }
@@ -2135,8 +2708,12 @@ function closeSheet(){
 var CVC={};
 function CV(k){if(!k||!k.vars)return k;var c=cc(),v=k.vars[c];if(!v)return k;var key=k.id+"|"+c;
   if(!CVC[key]){var o={},p;for(p in k)o[p]=k[p];for(p in v)o[p]=v[p];CVC[key]=o}return CVC[key]}
+function PV(k){if(SHOW_PEDS||!k||!(PEDS_STEP[k.id]||PEDS_TITLE[k.id]))return k;var key=k.id+"|pv";if(CVC[key]&&CVC[key].__b===k)return CVC[key];
+  var o={},p,cut=PEDS_STEP[k.id]||[];for(p in k)o[p]=k[p];o.__b=k;o.steps=k.steps.filter(function(s,j){return cut.indexOf(j)<0});
+  if(PEDS_TITLE[k.id]){o.zh=PEDS_TITLE[k.id][0];o.en=PEDS_TITLE[k.id][1]}CVC[key]=o;return o}
 function openCard(id){
-  var k=CV(CARDS.filter(function(x){return x.id===id})[0]);if(!k){closeSheet();return}
+  if(!SHOW_PEDS&&PEDS_HIDE[id]){location.replace("#");return}
+  var k=PV(CV(CARDS.filter(function(x){return x.id===id})[0]));if(!k){closeSheet();return}
   if(!cur||cur.k!==k){
     if(cardKeep&&cardKeep.k===k)cur=cardKeep;
     else{var v=load("ec_voice");
@@ -2151,79 +2728,92 @@ function stepPlain(k,i){return L(k.steps[i]).replace(/\{N\}/g,digits(C[cc()].amb
 function renderCard(keep){
   var k=cur.k,c=cc(),N=C[c].amb,n=k.steps.length,i=cur.i,step=cur.mode==="step";
   function fill(s){return esc(s).replace(/\{N\}/g,'<b>'+esc(N)+'</b>')}
-  var dont='<ul>'+k.dont.map(function(s){return '<li>'+esc(L(s))+'</li>'}).join("")+'</ul>';
+  function nb(x){return loc?x.replace(/(\d)–(?=\d)/g,"$1\u2060–\u2060"):x}/* keep 100–120 on one line */
+  function f2(p){return nb(fill(L(p)))+E2(p,function(x){return nb(fill(x))})}/* v0.20.0: local line + English line */
+  var dont='<ul>'+k.dont.map(function(s){return '<li>'+f2(s)+'</li>'}).join("")+'</ul>';
   var h='<div class="shead"><button class="back" id="bk">'+I("chevL")+t("back")+'</button><span class="sp"></span>'+
     (/^(stroke|seiz|cpr|icpr)$/.test(k.id)?'<button class="chip" id="'+(k.tm?"tmGoC":"tmGo")+'">'+I("clock","s")+t("tmShort")+'</button>':'')+
+    '<button class="chip" id="modeBtn">'+t(step?"modeList":"modeStep")+'</button>'+
     '<button class="chip" id="voiceBtn" aria-pressed="'+(cur.voice?"true":"false")+'" aria-label="'+esc(cur.voice?t("voiceOnA"):t("voiceOffA"))+'">'+I(cur.voice?"vol":"mute")+'</button>'+
     '</div>'+
-    '<div class="ttl">'+sign(k.id,k.top?"red":"")+'<h1 id="sheetT" tabindex="-1">'+esc(k[lang])+'</h1></div>'+(k.pend?'<div class="pendN" role="note">'+t(typeof k.pend==="string"?k.pend:"pendN")+'</div>':'')+
-    '<button class="seg wide" id="modeBtn" aria-label="'+esc(step?t("modeList"):t("modeStep"))+'"><span'+(step?' class="on"':'')+' aria-hidden="true">'+t("modeStep")+'</span><span'+(step?'':' class="on"')+' aria-hidden="true">'+t("modeList")+'</span></button>';
+    '<div class="ttl">'+sign(k.id,k.top?"red":"")+'<h1 id="sheetT" tabindex="-1">'+esc(L([k.zh,k.en]))+E2([k.zh,k.en])+'</h1></div>'+(k.pend?(COMPACT?'<div class="pendN short" role="note"><span class="pend">'+t("pendT")+'</span></div>':'<div class="pendN" role="note">'+t(typeof k.pend==="string"?k.pend:"pendN")+'</div>'):'')+
+    (trNote()?'<div class="trc"><span class="pend">'+t("lpPend")+'</span></div>':'');
   if(k.metro)h+='<div class="metro"><div class="dot" id="dot" aria-hidden="true">'+I("cpr")+'</div><div class="ml">'+t("beatLbl")+'<span class="ctime" role="timer" aria-label="'+esc(t("ctA"))+'">'+t("ctL")+' <b id="ctime">'+ctStr()+'</b></span></div><button class="chip" id="sndBtn">'+sndLabel()+'</button></div>';
-  h+='<div class="status" id="awk"'+(wl?'':' hidden')+'>'+I("sun","s")+t("awake")+'</div><details class="when" id="noawk" style="margin-top:8px;padding:6px 12px"'+(wlFail?'':' hidden')+'><summary style="min-height:36px;display:flex;align-items:center;gap:6px;cursor:pointer">'+I("alert","s")+t("noAwakeS")+'</summary><div style="padding-bottom:6px">'+t("noAwake")+'</div></details>';
   if(step){
     h+='<div class="prog" aria-hidden="true">';
     for(var j=0;j<=n;j++)h+='<i'+(j<=i?' class="d"':'')+'></i>';
     h+='</div>';
     if(i<n){
       h+='<div class="stepcard'+swCls()+'"><div aria-live="polite" aria-atomic="true"><div class="stepK"><span class="sn" aria-hidden="true">'+(i+1)+'</span>'+t("stepOf").replace("{a}",i+1).replace("{b}",n)+'<span class="swh" aria-hidden="true">'+t("swipeH")+'</span></div>'+
-         '<p class="stepTxt">'+fill(L(k.steps[i]))+'</p></div>'+fig(k.id,i)+'</div>'+
+         '<p class="stepTxt">'+f2(k.steps[i])+'</p></div>'+fig(k.id,i)+'</div>'+
          (k.tm&&/\{N\}/.test(L(k.steps[i]))?'<button class="btn ghost" id="tmGo">'+I("clock")+t("tmStrokeBtn")+'</button>':'')+
-         (i===0?'<div class="when" style="margin-top:16px">'+fill(L(k.when))+'</div>'+(k.when2?'<div class="when" style="margin-top:8px">'+fill(L(k.when2))+'</div>':''):'')+
+         (i===0?'<div class="when" style="margin-top:16px">'+f2(k.when)+'</div>'+(k.when2?'<div class="when" style="margin-top:8px">'+f2(k.when2)+'</div>':''):'')+
          '<details class="dd"><summary>'+I("xc")+t("dontT")+PL(k.dont.length)+I("chevR","s chev")+'</summary>'+dont+'</details>';
     }else{
       h+='<div class="dont'+swCls()+'" aria-live="polite"><b>'+I("xc")+t("dontT")+'</b>'+dont+'</div>'+
-         (k.extra?'<div class="extra">'+esc(L(k.extra))+'</div>':'')+
+         (k.extra?'<div class="extra">'+f2(k.extra)+'</div>':'')+
          '<div class="src">'+srcFold(k.src)+'</div>';
     }
   }else{
-    h+='<div class="when" style="margin-top:12px">'+fill(L(k.when))+'</div>'+(k.when2?'<div class="when" style="margin-top:8px">'+fill(L(k.when2))+'</div>':'')+
+    h+='<div class="when" style="margin-top:12px">'+f2(k.when)+'</div>'+(k.when2?'<div class="when" style="margin-top:8px">'+f2(k.when2)+'</div>':'')+
       (k.tm?'<button class="btn ghost" id="tmGo">'+I("clock")+t("tmStrokeBtn")+'</button>':'')+
-      '<ol class="steps">'+k.steps.map(function(s,j){return '<li><span>'+fill(L(s))+fig(k.id,j)+'</span></li>'}).join("")+'</ol>'+
+      '<ol class="steps">'+k.steps.map(function(s,j){return '<li><span>'+f2(s)+fig(k.id,j)+'</span></li>'}).join("")+'</ol>'+
       '<div class="dont"><b>'+I("xc")+t("dontT")+'</b>'+dont+'</div>'+
-      (k.extra?'<div class="extra">'+esc(L(k.extra))+'</div>':'')+
+      (k.extra?'<div class="extra">'+f2(k.extra)+'</div>':'')+
       '<div class="src">'+srcFold(k.src)+'</div>';
   }
+  h+=trNote()+awkHtml();
   var nav=step?'<div class="snav"><button class="pv" id="pv"'+(i===0?' disabled':'')+'>'+I("chevL")+t("prev")+'</button>'+
     '<button class="nx" id="nx">'+(i<n?t("next")+I("chevR"):t("finish"))+'</button></div>':'';
   showSheet(h,nav+callBtn(c),keep);
   if(keep)$("sheet").scrollTop=0;
   if(step&&cur.voice){
-    if(i<n)say(stepPlain(k,i));
-    else say(t("dontT")+"。"+k.dont.map(L).join(" "));
+    if(i<n)say(stepPlain(k,i),k.steps[i][1].replace(/\{N\}/g,digits(N)));
+    else say(t("dontT")+"。"+k.dont.map(L).join(" "),T.dontT[1]+". "+k.dont.map(function(x){return x[1]}).join(" "));
   }else if(cur.voice)cardReadAll(k);else hush();
 }
 function go(d){if(!cur)return;var n=cur.k.steps.length,i=cur.i+d;
   if(i>n){location.hash="";return}
   if(i<0)return;cur.i=i;cur.dir=d;renderCard(true);cur.dir=0}
 
-function openPicker(){
+function openPicker(){/* v0.19.0: auto label shows the location result when there is one */
   metroStop();hush();cur=null;
   var h='<div class="shead"><button class="back" id="bk">'+I("chevL")+t("back")+'</button></div><h1 id="sheetT" class="pickh" tabindex="-1">'+t("pick")+'</h1>'+
-    '<button class="btn ghost" data-pick="">'+t("useAuto")+CO()+emo(C[DET].f)+' '+esc(nm(DET))+'</button>'+
-    '<p class="muted">'+esc(t("pickTz").replace("{z}",tzLabel()).replace("{c}",DET==="XX"?t("autoNone"):nm(DET)))+'</p><div class="list">'+
+    '<button class="btn ghost" data-pick="">'+t("useAuto")+CO()+emo(C[autoC()].f)+' '+esc(autoName())+'</button>'+
+    '<p class="muted">'+esc(t("pickTz").replace("{z}",tzLabel()).replace("{c}",autoName()))+'</p><div class="list">'+
     ORDER.map(function(c){return '<button class="opt" data-pick="'+c+'"><span>'+emo(C[c].f)+' '+esc(nm(c))+'</span><b>'+esc(C[c].amb)+'</b></button>'}).join("")+'</div>';
   showSheet(h,callBtn(cc()));
 }
 function openConfirm(){
-  var c=DET,d=C[c],x=c==="XX";
+  var gx=(cc()==="XX"&&!manual&&GPSR&&GPSR.c==="XX"&&GPSR.name),/* v0.19.0: territory named by location: show the location-named text, not "could not detect" */
+  c=cc(),/* v0.19.0: current country (same as DET whenever the card is unconfirmed) */d=C[c],x=c==="XX";
   var h='<div class="shead"><button class="back" id="bk">'+I("chevL")+t("back")+'</button></div><div class="cf"><div class="mk">'+LOGO_SVG+t("brand")+'</div><div class="flag" aria-hidden="true">'+d.f+'</div>'+
-    '<h1 id="sheetT" tabindex="-1">'+(x?t("cfX"):t("cfQ"))+'</h1>'+
+    '<h1 id="sheetT" tabindex="-1">'+(gx?esc(regionName(GPSR.name)):x?t("cfX"):t("cfQ"))+'</h1>'+
     (x?'':'<div class="cn">'+esc(nm(c))+'</div>')+
-    '<a class="rblock" href="'+tel(d.amb)+'" aria-label="'+esc(t("callAmb")+SEP()+digits(d.amb))+'"><span class="rk" aria-hidden="true">'+t("ambLbl")+'</span><span class="rv" aria-hidden="true">'+esc(d.amb)+'</span><span class="rc" aria-hidden="true">'+t("callTap")+'</span></a><p class="muted">'+t("cfS")+'<br>'+esc(t("cfTz").replace("{z}",tzLabel()))+'</p>'+
+    '<a class="rblock" href="'+tel(d.amb)+'" aria-label="'+esc(t("callAmb")+SEP()+digits(d.amb))+'"><span class="rk" aria-hidden="true">'+t("ambLbl")+'</span><span class="rv" aria-hidden="true">'+esc(d.amb)+'</span><span class="rc" aria-hidden="true">'+t("callTap")+'</span></a><p class="muted">'+(gx?esc(xxNoteTxt()):t("cfS")+'<br>'+esc(t("cfTz").replace("{z}",tzLabel())))+'</p>'+
     (x?'<button class="btn" id="cfN">'+t("cfXN")+'</button><button class="btn ghost" id="cfY">'+t("cfXY")+'</button>'
       :'<button class="btn" id="cfY">'+t("cfY")+'</button><button class="btn ghost" id="cfN">'+t("cfN")+'</button>')+
-    '<p style="margin-top:18px"><button class="ibtn" id="langBtn2" aria-label="Switch language / 切换语言">'+(lang==="zh"?"English":"中文")+'</button></p></div>';
+    '<div class="lsw" style="margin:18px auto 0" role="group" aria-label="Language / 语言">'+lswHtml()+'</div></div>';
   showSheet(h,callBtn(c));
 }
 function awkHtml(){return '<div class="status" id="awk"'+(wl?'':' hidden')+'>'+I("sun","s")+t("awake")+'</div><details class="when" id="noawk" style="margin-top:8px;padding:6px 12px"'+(wlFail?'':' hidden')+'><summary style="min-height:36px;display:flex;align-items:center;gap:6px;cursor:pointer">'+I("alert","s")+t("noAwakeS")+'</summary><div style="padding-bottom:6px">'+t("noAwake")+'</div></details>'}
 function pbText(c){var N=C[c].amb,z=ZHT[c]?T.pbZhT[0]:T.pbZh[0];return {zh:z.replace("{N}",N),en:T.pbEn[0].replace("{N}",N),zhS:z.replace("{N}",digits(N)),enS:T.pbEn[0].replace("{N}",digits(N)),zl:ZHT[c]||"zh-CN"}}
-function lpHtml(c){var p=LP[c];if(!p)return "";
+function lpHtml(c){var p=LP[c];
+  if(!p&&loc&&lang!=="zh"&&tr(T.pbEn[1])!==T.pbEn[1])return '<div class="lp"><div class="lpk">'+LGS[loc][0]+'</div><p class="pbl lpt" lang="'+LGS[loc][1]+'">'+esc(tr(T.pbEn[1]).replace("{N}",C[c].amb))+'</p><div class="lps"><span class="pend">'+t("lpPend")+'</span></div></div>';
+  if(!p)return "";
   return '<div class="lp"><div class="lpk">'+t("lpLbl")+' · '+esc(p.n[lang==="zh"?0:1])+'</div>'+
     '<p class="pbl lpt" lang="'+p.l+'"'+(p.dir?' dir="rtl"':'')+'>'+esc(p.t)+'</p>'+(p.r?'<div class="lpr">'+esc(p.r)+'</div>':'')+
-    '<div class="lps">'+(p.ok?'':'<span class="pend">'+t("lpPend")+'</span> ')+t("lpSrc")+CO()+srcLine(p.src)+'</div></div>'}
+    '<div class="lps">'+(p.ok?'':'<span class="pend">'+t("lpPend")+'</span> ')+pnx(t("lpSrc")+CO()+srcLine(p.src))+'</div></div>'}
 function pbSeq(c){var pt=pbText(c),z=[pt.zhS,pt.zl],e=[pt.enS,"en-GB"],q=pbZhFirst(c)?[z,e]:[e,z];
   if(LP[c])q.unshift([LP[c].t,LP[c].l]);return q}
 function pbZhFirst(c){return /^(CN|HK|MO|TW)$/.test(c)}
+/* v0.18.0: local language + English strip. Only sentences that already have a source (LP) are shown; otherwise English only. */
+function lsHtml(c){var p=LP[c],pt=pbText(c),N=C[c].amb,loc="";
+  if(p)loc='<p class="lsl" lang="'+p.l+'"'+(p.dir?' dir="rtl"':'')+'>'+esc(p.t)+'</p>'+(p.r?'<div class="lsr">'+esc(p.r)+'</div>':'');
+  else if(pbZhFirst(c))loc='<p class="lsl" lang="'+pt.zl+'">'+esc(pt.zh)+'</p>';
+  return '<section class="card lstrip" aria-label="'+esc(t("lsK"))+'"><div class="lsk">'+I("globe","s")+'<span>'+t(loc?"lsK":"lsK2")+'</span>'+(p&&!p.ok?'<span class="pend">'+t("lpPend")+'</span>':'')+'</div>'+
+    loc+'<p class="lse" lang="en">'+esc(pt.en)+'</p>'+
+    '<button class="btn ghost lsgo" id="lsGo">'+t("lsBig")+'</button></section>'}
 function openHelp(){
   metroStop();hush();cur=null;
   var c=cc(),d=C[c],p=pbText(c);
@@ -2273,8 +2863,8 @@ function openMed(){
   h+='</div>';
   h+='<div class="mcs"><b>'+t("mcAsIs")+'</b> '+t("mcPriv")+'</div>';
   if(lk==="zht")h+='<div class="mcs">'+t("mcZht")+'</div>';
-  if(rk.some(function(x){return rkLoc(x,lk)}))h+='<div class="mcs"><span class="pend">'+t("lpPend")+'</span> '+t("rkLocN")+' '+t("mcLblSrc")+CO()+srcLine(RK_SRC[lk])+'</div>';
-  if(P)h+='<div class="mcs">'+(P.ok?'':'<span class="pend">'+t("lpPend")+'</span> ')+(P.fix?esc(t("mcFix"))+' ':'')+(P.ng?esc(t("mcNg"))+' ':'')+t("mcLblSrc")+CO()+srcLine([71].concat(P.src))+'</div>';
+  if(rk.some(function(x){return rkLoc(x,lk)}))h+='<div class="mcs"><span class="pend">'+t("lpPend")+'</span> '+pnx(t("rkLocN")+' '+t("mcLblSrc")+CO()+srcLine(RK_SRC[lk]))+'</div>';
+  if(P)h+='<div class="mcs">'+(P.ok?'':'<span class="pend">'+t("lpPend")+'</span> ')+pnx((P.fix?esc(t("mcFix"))+' ':'')+(P.ng?esc(t("mcNg"))+' ':'')+t("mcLblSrc")+CO()+srcLine([71].concat(P.src)))+'</div>';
   h+=pk+awkHtml();
   showSheet(h,callBtn(c),!!openMed.keep);openMed.keep=false;
   awake(true);
@@ -2319,7 +2909,7 @@ function openWall(){
     '<button class="btn ghost" id="wallFull">'+t("wallOpen")+'</button>'+
     (isIOS()?'':'<button class="btn ghost" id="wallDl">'+I("dl")+t("wallDl")+'</button>')+
     '<div class="muted" id="wallMsg" role="status"></div>'+
-    info(isIOS()?t("wallHowI"):t("wallHowA"));
+    infoK(isIOS()?t("wallHowI"):t("wallHowA"));
   showSheet(h,callBtn(c));
   wallRefresh();
 }
@@ -2364,6 +2954,8 @@ function route(){var h=location.hash.slice(1);
   if(h==="pick"){openPicker();return}
   if(h==="cf"){openConfirm();return}
   if(h==="help"){openHelp();return}
+  if(h==="after"){openAfter();return}
+  if(h==="steps"){openSteps();return}
   if(h==="beacon"){openBeacon();return}
   if(h==="prep"){openPrep();return}
   if(h==="athome"){openHome();return}
@@ -2378,7 +2970,7 @@ function route(){var h=location.hash.slice(1);
   if(h==="notify"){openNotify();return}
   if(h==="hand"){openHand();return}
   if(h==="print"){openPrint();return}
-  if(h in TABN){var nt=TABN[h];closeSheet();if(nt!==tab){tab=nt;renderMain();window.scrollTo(0,0)}return}
+  if(h in TABN){var nt=TABN[h];closeSheet();/* v0.19.0: redraw when a location result arrived while another screen was open */if(nt!==tab||GEO.dirty){tab=nt;GEO.dirty=false;renderMain();window.scrollTo(0,0)}return}
   openCard(h)}
 var skipHash=null;
 function goHash(h){skipHash=h;location.hash=h;route()}
@@ -2416,8 +3008,10 @@ function vgInfo(){var el=$("vgNow");if(!el)return;var v=null;try{v=("speechSynth
   if(!v){el.textContent=t("vgNoneV");return}
   var g=vgOf(v);el.textContent=t("vgNow")+v.name+(g==="f"?" · "+t("vgF"):g==="m"?" · "+t("vgM"):" "+t("vgUnk"))+(vgMode!=="sys"&&g!==vgMode?" — "+t("vgMiss"):"")}
 try{if("speechSynthesis" in window)speechSynthesis.addEventListener("voiceschanged",vgInfo)}catch(e){}
-function say(s){try{if(!("speechSynthesis" in window))return;speechSynthesis.cancel();
-  var u=new SpeechSynthesisUtterance(s);u.lang=lang==="zh"?"zh-CN":"en-GB";var v=voiceFor();if(v)u.voice=v;u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+/* v0.20.0: local language when this phone has a voice for it, otherwise the English text (never local text in an English voice) */
+function locV(){if(!loc||lang==="zh"||!(self.EC_L&&self.EC_L[loc]))return false;try{return !(speechSynthesis.getVoices()||[]).length||!!voiceFor(lcl())}catch(e){return false}}
+function say(s,en){try{if(!("speechSynthesis" in window))return;speechSynthesis.cancel();
+  var lv=en!==undefined&&locV(),u=new SpeechSynthesisUtterance(en!==undefined&&!lv&&lang!=="zh"?en:s);u.lang=lv?lcl():lang==="zh"?"zh-CN":"en-GB";var v=lv?voiceFor(lcl()):voiceFor();if(v)u.voice=v;u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
 function hush(){try{if("speechSynthesis" in window)speechSynthesis.cancel()}catch(e){}}
 function prime(){audio();try{if("speechSynthesis" in window&&!speechSynthesis.speaking){var u=new SpeechSynthesisUtterance(lang==="zh"?"好":"ok");u.volume=0;u.rate=2;speechSynthesis.speak(u)}}catch(e){}}
 
@@ -2634,7 +3228,7 @@ function openNotify(){
   h+='<section class="card"><div class="kick">'+t("nfLocK")+'</div><div id="nfLocS" class="nfloc wait" aria-live="polite"></div>'+
      '<button class="btn ghost" id="nfLocRe" hidden>'+I("pin")+t("nfLocRe")+'</button>'+
      '<label>'+t("nfPrev")+'<textarea id="nfTxt" rows="8" autocomplete="off"></textarea></label></section>';
-  h+='<section class="card" style="padding-top:6px;padding-bottom:6px">'+info('<p>'+t("nfHow")+'</p><p>'+t("nfWxWhy")+'</p><p>'+t("nfPriv")+'</p>'+(anyLocal?'<p>'+t("nfWaN")+'</p>':'')+
+  h+='<section class="card" style="padding-top:6px;padding-bottom:6px">'+infoK('<p>'+t("nfHow")+'</p><p>'+t("nfWxWhy")+'</p><p>'+t("nfPriv")+'</p>'+(anyLocal?'<p>'+t("nfWaN")+'</p>':'')+
      '<div class="src">'+srcFold([120,121,122,87].concat(c==="CN"?[123]:[]))+'</div>').replace('details class="ifo"','details class="ifo" style="margin-top:0;border-top:0"')+'</section>';
   showSheet(h,callBtn(c));
   $("nfTxt").value=nfMsg();nfLocUi();nfRefresh();nfLocate()}
@@ -2757,8 +3351,8 @@ rkOrdN:["排列顺序（抗凝药 → 植入装置 → 胰岛素 → 癫痫 → 
 for(var _k7 in T7)T[_k7]=T7[_k7];
 var SAYK=["sy1","sy2","sy3","sy4","sy5","sy6","sy7"];
 function sayListHtml(){return '<div style="display:flex;justify-content:flex-end"><button class="chip" id="sayRead">'+I("vol","s")+t("sayRd")+'</button></div>'+
-  '<ol class="say">'+SAYK.map(function(k){return '<li>'+t(k)+'</li>'}).join("")+'</ol>'+
-  '<div class="mcs"><span class="pend">'+t("pendT")+'</span> '+t("sayPend")+'</div>'+
+  '<ol class="say">'+SAYK.map(function(k){return '<li><span>'+t(k)+E2k(k)+'</span></li>'}).join("")+'</ol>'+
+  '<div class="mcs"><span class="pend">'+t("pendT")+'</span> '+pnx(t("sayPend"))+'</div>'+
   '<div class="src">'+srcFold([105,106,197,200,202,219,198,199,201])+'</div>'}
 var NONEM={GB:["111","neGB",[220,13]],JP:["#7119","neJP",[3,4]],AU:["1800 022 222","neAU",[195]],NZ:["0800 611 116","neNZ",[216]],DE:["116117","neDE",[217,215]]};
 function nonEmHtml(c){var x=NONEM[c];if(!x)return "";var N=C[c].amb,num=x[0];
@@ -2846,7 +3440,7 @@ function renderId(editing){
        '<div class="kick" style="margin-top:18px" id="rkLbl">'+t("rkT")+'</div><div class="muted">'+t("rkS")+'</div>'+
        '<div class="rkgrid" role="group" aria-labelledby="rkLbl">'+RISK.map(function(x){var on=(d.risk||[]).indexOf(x.k)>=0;return '<button class="rkc" data-rk="'+x.k+'" aria-pressed="'+on+'">'+esc(lang==="zh"?x.zh:x.en)+'</button>'}).join("")+'</div>'+
        inp("allergy","fAll")+inp("cond","fCond")+inp("med","fMed")+inp("ice","fIce","fIceP")+'<div class="muted">'+t("fIceH")+'</div>'+
-       inp("base","fBase","fBaseP")+'<div class="muted"><span class="pend">'+t("pendT")+'</span> '+t("baseH")+' '+srcLine([219,212])+'</div>'+inp("medloc","fMedLoc","fMedLocP")+inp("acp","fAcp","fAcpP")+'<div class="muted">'+t("acpNote")+' '+srcLine([114,115,116])+'</div>'+
+       inp("base","fBase","fBaseP")+'<div class="muted"><span class="pend">'+t("pendT")+'</span> '+pnx(t("baseH")+' '+srcLine([219,212]))+'</div>'+inp("medloc","fMedLoc","fMedLocP")+inp("acp","fAcp","fAcpP")+'<div class="muted">'+t("acpNote")+' '+srcLine([114,115,116])+'</div>'+
        inp("due","fDue","","date")+
        inp("ins","fIns","fInsP")+inp("insTel","fInsTel","fInsTelP","tel")+
        '<div class="muted" style="margin-top:6px">'+t("insPriv")+'</div>'+
@@ -2865,7 +3459,7 @@ function renderId(editing){
   h+=pregNote(d);
   var rkA=rkSort(rk).filter(function(x){return x.p===1}),rkB=rkSort(rk).filter(function(x){return x.p!==1});
   h+='<section class="card crit"><div class="kick red">'+I("alert","s")+bi("fAll")+'</div>'+(rkA.length?'<ul class="rkl">'+rkA.map(function(x){return rkLi(x,lang==="zh"?"zhs":"",d)}).join("")+'</ul>':'')+fval(d.allergy)+'</section>';
-  if(rkB.length)h+='<section class="card crit"><div class="kick red">'+I("alert","s")+bi("rkK")+'</div><ul class="rkl">'+rkB.map(function(x){return rkLi(x,lang==="zh"?"zhs":"",d)}).join("")+'</ul>'+rkNotes(rkB)+'<div class="mcs"><span class="pend">'+t("pendT")+'</span> '+t("rkOrdN")+'</div></section>';
+  if(rkB.length)h+='<section class="card crit"><div class="kick red">'+I("alert","s")+bi("rkK")+'</div><ul class="rkl">'+rkB.map(function(x){return rkLi(x,lang==="zh"?"zhs":"",d)}).join("")+'</ul>'+rkNotes(rkB)+'<div class="mcs"><span class="pend">'+t("pendT")+'</span> '+pnx(t("rkOrdN"))+'</div></section>';
   h+='<section class="card"><div class="frow"><div class="kick">'+bi("fCond")+'</div>'+fval(d.cond)+'</div><div class="frow"><div class="kick">'+bi("fMed")+'</div>'+fval(d.med)+'</div>'+
      (d.base?'<div class="frow"><div class="kick">'+bi("fBase")+baseTag()+'</div>'+fval(d.base)+baseMeta(d)+'</div>':'')+(d.medloc?'<div class="frow"><div class="kick">'+bi("fMedLoc")+'</div>'+fval(d.medloc)+'</div>':'')+
      (d.acp?'<div class="frow"><div class="kick">'+bi("fAcp")+'</div>'+fval(d.acp)+'</div>':'')+'</section>';
@@ -2935,7 +3529,7 @@ function openTimer(){
   hush();var kp=cur||cardKeep;if(!(kp&&kp.k.metro))metroStop();cardKeep=kp;cur=null;
   var c=cc(),N=C[c].amb,o=tmLoad();
   var h='<div class="shead"><button class="back" id="bk">'+I("chevL")+t("back")+'</button></div>'+
-    '<h1 id="sheetT" tabindex="-1" class="pickh">'+I("clock")+' '+t("tmT")+'</h1>'+info(t("tmS"))+
+    '<h1 id="sheetT" tabindex="-1" class="pickh">'+I("clock")+' '+t("tmT")+'</h1>'+infoK(t("tmS"))+
     '<div class="note red" role="alert" id="tmWarn" style="margin-top:12px"'+(seizOver(o)?'':' hidden')+'>'+I("alert")+'<div><b>'+esc(t("tmSeizOver").replace("{N}",N))+'</b></div></div>'+
     '<section class="card" style="margin-top:12px">'+TM.map(function(x){var k=x[0],v=o[k];
       return '<div class="tmr"><div class="tml"><b>'+t(x[1])+'</b><div class="tmv'+(v?'':' none')+'">'+(v?hmOf(v):t("tmNone"))+'</div><div class="tma" id="tm_'+k+'" aria-live="off"></div></div>'+
@@ -2955,7 +3549,7 @@ function openHelper(){
   var h='<div class="shead"><button class="back" id="bk">'+I("chevL")+t("back")+'</button></div>'+
     '<h1 id="sheetT" tabindex="-1" class="pickh" style="color:var(--crimson)">'+t("hlT")+'</h1>'+
     '<p class="hlc">'+I("phone")+' '+esc(t("hlCall").replace("{N}",N))+'</p>'+
-    (c==="XX"?'<div class="note" role="note">'+I("alert")+'<div>'+esc(t("xxNote").replace("{z}",tzLabel()))+'</div></div>':'')+
+    (c==="XX"?'<div class="note" role="note">'+I("alert")+'<div>'+esc(xxNoteTxt())+/* v0.19.0: note text may name the location-derived territory */'</div></div>':'')+
     '<h2 class="secH"><b>'+t("hlSayT")+'</b></h2><section class="card crit">'+sayListHtml()+'</section>'+
     '<h2 class="secH"><b>'+t("hlLoc")+'</b></h2><section class="card"><div id="hlocOut" aria-live="polite"></div>'+
     '<button class="btn ghost" id="hlocBtn">'+I("pin")+t("locBtn")+'</button>'+info('<p>'+t("hlAml")+'</p><div class="src">'+t("srcT")+CO()+srcLine([108,109])+'</div>')+'</section>'+
@@ -2963,7 +3557,7 @@ function openHelper(){
     '<div class="src">'+srcFold([106,107,105,200])+'</div></section>'+
     '<h2 class="secH"><b>'+t("hmT")+'</b></h2><section class="card"><ul class="notes" style="margin-top:0">'+["hm1","hm2","hm3","hm4"].map(function(k){return '<li>'+t(k)+'</li>'}).join("")+'</ul>'+
     '<div class="src">'+srcFold([117,118])+'</div>'+info('<div class="mcs">'+I("alert","s")+' '+t("hmPriv")+'</div>')+'</section>'+
-    '<button class="btn" id="tmGo">'+I("clock")+t("hlTm")+'</button><button class="btn ghost" data-tab="">'+t("hlCards")+'</button>'+awkHtml();
+    '<button class="btn" id="tmGo">'+I("clock")+t("hlTm")+'</button><button class="btn ghost" data-h="steps">'+t("hlCards")+'</button>'+awkHtml();
   showSheet(h,callBtn(c));awake(true);
 }
 
@@ -3039,6 +3633,24 @@ swipeH:["‹ 可左右滑动 ›","‹ swipe ›"],
 mrun:["节拍器仍在运行，计时未中断","Metronome still running, timer not reset"],mrBack:["返回心肺复苏","Back to CPR"]
 };
 for(var _k10 in T10)T[_k10]=T10[_k10];
+/* v0.20.0 text. New order and wording: pending clinician review. */
+var T20={
+aftT:["他（她）现在怎么样？","How are they now?"],aftS:["开着免提，边说边看","Keep the call on speaker and follow along"],
+a1:["叫不醒，没有正常呼吸","Won't wake, not breathing normally"],a1s:["不呼吸或只有喘息样呼吸：做心肺复苏","Not breathing or only gasping: start CPR"],
+a2:["叫不醒，但呼吸正常","Won't wake, but breathing normally"],a2s:["侧卧，保持气道通畅","On their side, airway open"],
+a3:["醒着","Awake"],a3s:["选急症，照着做","Pick the emergency and follow the steps"],
+stT:["最像哪一种？","Which is closest?"],
+hStep:["急救步骤","First-aid steps"],hStepS:["选急症，照着做","Pick the emergency and follow the steps"],
+geoS:["用定位确认","Use my location"],
+hPass:["给路人看","Show someone nearby"],hPassS:["当地语言大字，请人帮忙","Big text asking for help"],
+hFamS:["发出你的位置","Send your location"],
+hNoSig:["没信号","No signal"],hNoSigS:["声音和灯光求救","Sound and light for help"],
+ucfH:["号码按手机时区推测，请核对国家","Number guessed from the phone's time zone. Check the country."],
+trP:["译文待母语者核对，以英文为准","Translation not yet checked by a native speaker. The English text is the reference."],
+lgT:["语言","Language"],lgAuto:["跟随所在国家","Follow my country"],
+lgS:["默认显示你所在国家的语言，下面一行保留英文。也可以自己选。","Shows the language of the country you are in, with English underneath. You can also choose one yourself."]
+};
+for(var _k20 in T20)T[_k20]=T20[_k20];
 var T11={
 fbCp:["复制这一行","Copy this line"],
 fbCpDone:["已复制。在问卷第 1 题“版本 · 国家 · 语言”里长按粘贴。","Copied. Paste it into question 1 (version · country · language)."],
@@ -3051,7 +3663,7 @@ var CAT={cpr:"life",icpr:"life",choke:"life",ichoke:"life",bleed:"life",ana:"lif
 var catSel="all";
 function catHtml(){return '<div class="cats" role="group" aria-label="'+esc(t("catA"))+'">'+[["all","catAll"],["life","catLife"],["hb","catHb"],["env","catEnv"]].map(function(x){
   return '<button class="cat" data-cat="'+x[0]+'" aria-pressed="'+(catSel===x[0])+'">'+t(x[1])+'</button>'}).join("")+'</div>'}
-function gridHtml(){return '<div class="grid" id="cardGrid">'+CARDS.filter(function(k){return catSel==="all"||k.top||!CAT[k.id]||CAT[k.id]===catSel}).map(tileHtml).join("")+'</div>'}
+function gridHtml(){return '<div class="grid" id="cardGrid">'+CARDS.filter(function(k){return (SHOW_PEDS||!PEDS_HIDE[k.id])&&(catSel==="all"||k.top||!CAT[k.id]||CAT[k.id]===catSel)}).map(function(k){return tileHtml(PV(k))}).join("")+'</div>'}
 var cardKeep=null;
 function ctCur(){return cur&&cur.t0?cur:(cardKeep&&cardKeep.t0?cardKeep:null)}
 function ctStr(){var c=ctCur();if(!c)return "00:00";var s=Math.max(0,Math.floor((Date.now()-c.t0)/1000));return p2(Math.floor(s/60))+":"+p2(s%60)}
@@ -3065,10 +3677,13 @@ function swCls(){return cur&&cur.dir?(cur.dir>0?" in-r":" in-l"):""}
     sw={x:p.clientX,y:p.clientY}},{passive:true});
   sh.addEventListener("touchend",function(e){if(!sw||!cur||cur.mode!=="step")return;var p=e.changedTouches[0],dx=p.clientX-sw.x,dy=p.clientY-sw.y;sw=null;
     if(Math.abs(dx)<60||Math.abs(dx)<=Math.abs(dy))return;
-    var n=cur.k.steps.length;if(dx<0){if(cur.i<n)go(1)}else if(cur.i>0)go(-1)},{passive:true});
+    if(document.documentElement.dir==="rtl")dx=-dx;/* v0.20.0 */var n=cur.k.steps.length;if(dx<0){if(cur.i<n)go(1)}else if(cur.i>0)go(-1)},{passive:true});
   sh.addEventListener("touchcancel",function(){sw=null},{passive:true});
 })();
 
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a.bigcall,a.call");if(!a||document.body.classList.contains("sheet-on"))return;
+  if(tab!=="home"&&tab!=="sos")return;prime();
+  setTimeout(function(){if(!document.body.classList.contains("sheet-on"))goHash("after")},700)});/* v0.20.0: delay lets the phone's own call prompt open first */
 function goTab(k){
   var h=k||"";
   if((TABN[h]||"home")===tab&&location.hash.slice(1)===h){window.scrollTo(0,0);return}
@@ -3076,26 +3691,36 @@ function goTab(k){
 }
 document.addEventListener("click",function(e){
   var el=e.target.closest("button,[data-card]");if(!el)return;
-  if(el.id==="langBtn"||el.id==="langBtn2"){lang=lang==="zh"?"en":"zh";store("ec_lang",lang);render();return}
+  if(el.dataset.ui){setUI(el.dataset.ui);return}
   if(el.id==="thBtn"){theme=isDark()?"light":"dark";store("ec_theme",theme);applyTheme();return}
   if(el.dataset.th){theme=el.dataset.th;store("ec_theme",theme==="auto"?null:theme);applyTheme();return}
   if(el.hasAttribute("data-tab")){goTab(el.dataset.tab);return}
-  if(el.id==="chg"||el.id==="cfN"){location.hash="pick";return}
-  if(el.id==="cfY"||el.id==="cfYes"){manual=null;saveGeo();if(location.hash)history.replaceState(null,"",location.pathname+location.search);closeSheet();render();return}
+  if(el.id==="chg"||el.id==="cfN"||el.id==="chg2"){location.hash="pick";return}
+  /* v0.19.0: location buttons */
+  if(el.id==="gpsBtn"){geoStart(false);return}
+  if(el.id==="gpsBack"){if(GEO.sw){manual=GEO.sw.o;userPicked=true;if(GPSR)KEEP=rkey(GPSR);GEO.sw=null;GEO.hint=null;saveGeo();render()}return}
+  if(el.id==="gpsSw"){manual=null;KEEP="";userPicked=true;GEO.hint=null;saveGeo();render();return}
+  if(el.hasAttribute("data-gps")){var gk=el.dataset.gps,gp=gk.split(":");
+    GPSR={c:gp[0],name:gp[0]==="XX"?(gp[1]||null):null,t:Date.now(),fresh:true};manual=null;KEEP="";fromLink=false;userPicked=true;GEO.coarse=0;GEO.ok=false;GEO.sw=null;GEO.hint=null;GEO.alts=[];GEO.st="ok";saveGeo();
+    if(location.hash)history.replaceState(null,"",location.pathname+location.search);closeSheet();render();window.scrollTo(0,0);return}
+  if(el.id==="cfY"||el.id==="cfYes"){manual=null;userPicked=true;saveGeo();if(location.hash)history.replaceState(null,"",location.pathname+location.search);closeSheet();render();return}
   if(el.id==="ucfBtn"){goHash("cf");return}
   if(el.id==="mrBack"){var bb=$("bk");if(bb)bb.click();return}
   if(el.dataset.cat){catSel=el.dataset.cat;var gw=$("cardGrid");if(gw)gw.outerHTML=gridHtml();document.querySelectorAll("[data-cat]").forEach(function(x){x.setAttribute("aria-pressed",x.dataset.cat===catSel?"true":"false")});return}
   if(el.id==="bk"){
     if(history.length>1)history.back();else location.hash="";return}
-  if(el.dataset.tri){tri=+el.dataset.tri;$("tri").innerHTML=triHtml();
+  if(el.dataset.tri&&$("tri")){tri=+el.dataset.tri;$("tri").innerHTML=triHtml();
     if(tri===2){var ch=$("cardsH");try{ch.scrollIntoView({behavior:"smooth",block:"start"});ch.focus({preventScroll:true})}catch(x){}}
     else try{$("triQ").focus({preventScroll:true})}catch(x){}
     return}
-  if(el.dataset.go){prime();tri=0;$("tri").innerHTML=triHtml();goHash(el.dataset.go);return}
+  if(el.id==="stGo"){goHash("steps");return}
   if(el.dataset.card){prime();goHash(el.dataset.card);return}
-  if(el.hasAttribute("data-pick")){manual=el.dataset.pick||null;if(manual===DET)manual=null;saveGeo();
+  if(el.hasAttribute("data-pick")){manual=el.dataset.pick||null;if(manual===autoC())manual=null;
+    /* v0.19.0: a manual pick overrides the location result; remember which result so a later identical run only hints */
+    KEEP=(manual&&GPSR)?rkey(GPSR):"";fromLink=false;userPicked=true;GEO.ok=false;GEO.sw=null;GEO.hint=null;saveGeo();
     tab="home";history.replaceState(null,"",location.pathname);closeSheet();render();window.scrollTo(0,0);return}
   if(el.id==="helpGo"){prime();goHash("help");return}
+  if(el.id==="lsGo"){prime();goHash("help");return}
   if(el.id==="wallGo"){goHash("wall");return}
   if(el.id==="readBtn"){var rm=$("readMsg");if(rm)rm.textContent="";
     if(el.getAttribute("aria-pressed")==="true"){hush();readShow(false);return}
@@ -3131,7 +3756,7 @@ document.addEventListener("click",function(e){
     document.querySelectorAll("[data-fs]").forEach(function(x){x.setAttribute("aria-pressed",x.dataset.fs===fsMode?"true":"false")});return}
   if(el.id==="clrBtn"){
     if(el.dataset.armed!=="1"){el.dataset.armed="1";el.textContent=t("clrArm");setTimeout(function(){if(document.contains(el)){el.dataset.armed="";el.textContent=t("clrBtn")}},6000);return}
-    ["ec_id","ec_prof","ec_tm","ec_geo","ec_lang","ec_theme","ec_mode","ec_voice","ec_snd","ec_fs","ec_mlang","ec_look","ec_prhint","ec_vg","ec_bm"].forEach(function(k){store(k,null)});
+    ["ec_id","ec_prof","ec_tm","ec_geo","ec_lang","ec_ui","ec_theme","ec_mode","ec_voice","ec_snd","ec_fs","ec_mlang","ec_look","ec_prhint","ec_vg","ec_bm"].forEach(function(k){store(k,null)});
     hush();location.replace(location.pathname);return}
   if(el.id==="pv"){go(-1);return}
   if(el.id==="nx"){go(1);return}
@@ -3144,7 +3769,7 @@ document.addEventListener("click",function(e){
   if(el.id==="idEdit"){renderId(true);return}
   if(el.id==="helperGo"){prime();goHash("helper");return}
   if(el.id==="tmGo"||el.id==="tmGoC"){goHash("timer");return}
-  if(el.id==="sayRead"){prime();say(SAYK.map(function(x){return t(x).replace(/\{N\}/g,"")}).join(lang==="zh"?"。":". "));return}
+  if(el.id==="sayRead"){prime();say(SAYK.map(function(x){return t(x).replace(/\{N\}/g,"")}).join(lang==="zh"?"。":". "),SAYK.map(function(x){return T[x][1]}).join(". "));return}
   if(el.id==="nfGo"){goHash("notify");return}
   if(el.id==="nfAdd"){closeSheet();goHash("me");setTimeout(function(){renderId(true);var f=document.querySelector('#idBox [data-f="ice"]');if(f)try{f.scrollIntoView({block:"center"});f.focus()}catch(x){}},60);return}
   if(el.id==="nfLocRe"){nfLocate();return}
@@ -3441,7 +4066,7 @@ document.addEventListener("click",function(e){var el=e.target.closest&&e.target.
 document.addEventListener("keydown",function(e){if(BC.on&&e.key==="Escape"){e.stopImmediatePropagation();e.preventDefault();bcStop()}},true);
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&BC.on){audio();if(!wl)awake(true)}});
 
-var BK_KEYS=["ec_prof","ec_id","ec_tm","ec_lang","ec_theme","ec_mode","ec_voice","ec_snd","ec_fs","ec_mlang","ec_vg","ec_bm"],BK_SET=["ec_lang","ec_theme","ec_mode","ec_voice","ec_snd","ec_fs","ec_mlang","ec_vg","ec_bm"],BK_IT=600000,BK_MAX=2000000;
+var BK_KEYS=["ec_prof","ec_id","ec_tm","ec_lang","ec_ui","ec_theme","ec_mode","ec_voice","ec_snd","ec_fs","ec_mlang","ec_vg","ec_bm"],BK_SET=["ec_lang","ec_ui","ec_theme","ec_mode","ec_voice","ec_snd","ec_fs","ec_mlang","ec_vg","ec_bm"],BK_IT=600000,BK_MAX=2000000;
 var BK={enc:false,file:null,pend:null};
 function bkHtml(){var w=inWx();
   return '<h2 class="secH" id="bkH" tabindex="-1"><b>'+t("bkT")+'</b></h2><section class="card bk"><div>'+t("bkS")+'</div>'+'<div class="note" role="note" style="margin:12px 0 0">'+I("info","s")+'<div>'+t("bkEasy")+'</div></div>'+
@@ -3635,9 +4260,11 @@ miOther:["其他品牌手表的跌倒检测，请看厂家官方说明（我们�
 
 
 function cardReadAll(k){if(!("speechSynthesis" in window))return;
-  var N=digits(C[cc()].amb),seq=[[L(k.when).replace(/\{N\}/g,N),lang]];if(k.when2)seq.push([L(k.when2).replace(/\{N\}/g,N),lang]);
-  k.steps.forEach(function(s,j){seq.push([t("rdStep").replace("{a}",j+1)+"。"+stepPlain(k,j),lang])});
-  seq.push([t("dontT")+"。"+k.dont.map(L).join(" "),lang]);
+  var N=digits(C[cc()].amb),lv=locV(),sl=lv?lcl():lang;
+  function P2(p){return lv||lang==="zh"?L(p):p[1]}function S(x){seq.push([x.replace(/\{N\}/g,N),sl])}
+  var seq=[];S(P2(k.when));if(k.when2)S(P2(k.when2));
+  k.steps.forEach(function(s,j){S(P2(T.rdStep).replace("{a}",j+1)+(lang==="zh"?"。":". ")+P2(s))});
+  S(P2(T.dontT)+(lang==="zh"?"。":". ")+k.dont.map(P2).join(" "));
   var sk=speakSeq(seq,null);if(sk===null){spkFail();return}
   spkWatch(spkTok,null,spkFail)}
 
@@ -3829,7 +4456,13 @@ SRC[230]=["新华网 2025-10-22：泰国官员介绍 1155 旅游警察热线配�
 SRC[231]=["柬埔寨旅游部 24 小时求助号码公告（2026-08-31，金边邮报经亚洲新闻网转载）","Cambodia Ministry of Tourism 24-hour help numbers (31 Aug 2026; Phnom Penh Post via Asia News Network)","https://asianews.network/cambodia-tourism-ministry-reissues-24-hour-emergency-hotline-guidance-for-tourists/"];
 (function(){var k={224:"gov",225:"gov",226:"gov",227:"gov",228:"gov",229:"gov",230:"other",231:"other"};for(var i in k)SRCK[i]=k[i]})();
 
+/* v0.20.0: the bottom call bar hides only while the big call button is visible on Home */
+function dockVis(){try{var b=$("bigCall"),r=b&&b.getBoundingClientRect(),on=!!b&&!document.body.classList.contains("sheet-on")&&r.bottom>100;document.body.classList.toggle("bigseen",on)}catch(e){}}
+window.addEventListener("scroll",dockVis,{passive:true});window.addEventListener("resize",dockVis);
 render();
+/* v0.19.0: start-up location work. Never prompts: only runs when the browser says permission is already granted. Time-zone result above is already on screen. */
+try{if(isEtcTz())setTimeout(function(){try{geoCandInit();geoRefresh()}catch(e){}},0)}catch(e){}
+try{if(!fromLink&&navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:"geolocation"}).then(function(r){if(r&&r.state==="granted")geoStart(true)},function(){})}catch(e){}
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){try{navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}}
 </script>
 <script>

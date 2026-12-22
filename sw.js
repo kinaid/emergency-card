@@ -1,14 +1,16 @@
 /* Emergency Card offline cache. Change the version number below on every release. */
-var V = "ec-v0.16.2";
-var FILES = ["./", "config.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "qr-wechat.png"];
+var V = "ec-v0.20.0";
+var FILES = ["./", "notes.html", "config.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "qr-wechat.png", "borders.js"];
+/* v0.20.0: one file per local language, all cached so the page changes language offline too. A missing one must not block installation. */
+var LANGS = "zht ja ko th km ms vi id fil hi ar fr de it es".split(" ").map(function (k) { return "l-" + k + ".js"; });
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(V).then(function (c) {
     /* Bypass the browser cache on install so the newest files are fetched */
     /* config.js is optional: a missing file must not block installation, or phones stay on the old version */
-    return Promise.all(FILES.map(function (f) {
+    return Promise.all(FILES.concat(LANGS).map(function (f) {
       var p = c.add(new Request(f, { cache: "reload" }));
-      return f === "config.js" ? p.catch(function () {}) : p;
+      return f === "config.js" || LANGS.indexOf(f) >= 0 ? p.catch(function () {}) : p;
     }));
   }).then(function () { return self.skipWaiting(); }));
 });
@@ -26,7 +28,7 @@ self.addEventListener("fetch", function (e) {
       var net = fetch(r, { cache: "no-cache" }).then(function (res) {
         if (res && res.ok) c.put(r, res.clone());
         return res;
-      }).catch(function () { return hit || c.match("./"); });
+      }).catch(function () { /* v0.19.0: only page loads fall back to the cached home page; scripts and images get a plain error */ return hit || (r.mode === "navigate" ? c.match("./") : Response.error()); });
       return hit || net;
     });
   }));
