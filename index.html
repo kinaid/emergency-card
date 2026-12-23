@@ -1357,6 +1357,19 @@ html:not(:lang(zh)):not(:lang(en)) .tab span{font-size:calc(13px * var(--fs));li
 @media (max-width:340px){.lsw button{padding:0 9px;min-width:42px}.act{padding:10px}}
 }
 @media print{.e2{display:block}}
+/* ===== v0.20.1: long local words at large text ===== */
+@media screen{
+.snav .nx.tight{padding-inline:6px}
+.snav .nx.tight .ic{display:none}
+.call.stk2 .ico{display:none}
+.call.stk2 .lbl{font-size:calc(13px * var(--fs));-webkit-line-clamp:3}
+.tile .e2{overflow-wrap:anywhere}
+[dir="rtl"] .tile small{display:block;overflow:visible}
+body.bigseen{padding-bottom:calc(max(var(--nav-h) + env(safe-area-inset-bottom),var(--nav-real,0px)) + 32px)}
+html.bigtext :is(#app,#sheetBody) :is(b,h1,h2,p,li,span,div,button,a,label){overflow-wrap:break-word;min-width:0}
+html.bigtext :is(#app,#sheetBody) :is(.btn,.helpbtn b,.secH b,.bl b,.mlab,.kick,.pickh,.hlc,.ctl,.chip,.mc,.mcv){overflow-wrap:anywhere}
+@media (max-height:600px){.bigcall{min-height:0;padding-block:4px 8px}.bigcall .bn{font-size:min(84px,24vw)}.bigcall .bl{margin-top:0;font-size:calc(19px * var(--fs))}.hrow{padding-block:4px}.hrow .lflag{width:40px;height:40px;font-size:26px}}
+}
 </style>
 </head>
 <body>
@@ -1384,7 +1397,7 @@ var _CFG=window.EC_CFG||{};
 var FEEDBACK_GOOGLE = _CFG.google||"";    
 var FEEDBACK_TENCENT = _CFG.tencent||"";  
 var GOOGLE_PREFILL_ENTRY = _CFG.googleEntry||"";
-var VERSION = "MVP v0.20.0";
+var VERSION = "MVP v0.20.1";
 var VERIFIED_ON = "2026-11-17";   
 var SITE_URL = "https://sos.kinaid.org/";
 var CONTENT_VER = "C5";
@@ -2432,7 +2445,7 @@ function fitText(){try{var w=probeEl().getBoundingClientRect().width/100;
     if(!(w>=0.8&&w<=4))w=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--fs"))||1;
     TZOOM=Math.round(w*100)/100;var r=document.documentElement;
     r.classList.toggle("bigtext",TZOOM>=1.12);r.classList.toggle("hugetext",TZOOM>=1.4);r.classList.toggle("maxtext",TZOOM>=1.7)}catch(e){}
-  fitChrome()}
+  try{fitCall()}catch(e){}fitChrome()}
 function fitChrome(){try{var r=document.documentElement.style,h=document.querySelector("header.top"),n=$("nav"),d=$("dock");
   if(h)r.setProperty("--top-real",h.offsetHeight+"px");
   if(n&&n.offsetHeight)r.setProperty("--nav-real",n.offsetHeight+"px");var ni=$("navIn");if(ni&&ni.offsetHeight)r.setProperty("--navin-real",ni.offsetHeight+"px");
@@ -2870,13 +2883,6 @@ function openMed(){
   awake(true);
 }
 function readShow(on){var b=$("readBtn");if(!b)return;b.setAttribute("aria-pressed",on?"true":"false");b.innerHTML=on?I("mute","s")+t("readStop"):I("vol","s")+t("readA")}
-function speakSeq(list,onEnd){
-  if(!("speechSynthesis" in window))return null;
-  try{speechSynthesis.cancel();var vs=speechSynthesis.getVoices()||[],skipped=[],last=null;
-    list.forEach(function(x){var v=voiceFor(x[1]);if(vs.length&&!v){skipped.push(x[1]);return}
-      var u=new SpeechSynthesisUtterance(x[0]);u.lang=x[1]==="zh"?"zh-CN":x[1]==="en"?"en-GB":x[1];if(v)u.voice=v;u.rate=.9;last=u;speechSynthesis.speak(u)});
-    if(last)last.onend=last.onerror=onEnd;else if(onEnd)onEnd();
-    return skipped}catch(e){return null}}
 
 var wallSz="ios",wallTh="dark";
 function openWallFull(){var u=wallUrl||($("wallImg")||{}).src;if(!u)return;
@@ -3010,10 +3016,6 @@ function vgInfo(){var el=$("vgNow");if(!el)return;var v=null;try{v=("speechSynth
 try{if("speechSynthesis" in window)speechSynthesis.addEventListener("voiceschanged",vgInfo)}catch(e){}
 /* v0.20.0: local language when this phone has a voice for it, otherwise the English text (never local text in an English voice) */
 function locV(){if(!loc||lang==="zh"||!(self.EC_L&&self.EC_L[loc]))return false;try{return !(speechSynthesis.getVoices()||[]).length||!!voiceFor(lcl())}catch(e){return false}}
-function say(s,en){try{if(!("speechSynthesis" in window))return;speechSynthesis.cancel();
-  var lv=en!==undefined&&locV(),u=new SpeechSynthesisUtterance(en!==undefined&&!lv&&lang!=="zh"?en:s);u.lang=lv?lcl():lang==="zh"?"zh-CN":"en-GB";var v=lv?voiceFor(lcl()):voiceFor();if(v)u.voice=v;u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
-function hush(){try{if("speechSynthesis" in window)speechSynthesis.cancel()}catch(e){}}
-function prime(){audio();try{if("speechSynthesis" in window&&!speechSynthesis.speaking){var u=new SpeechSynthesisUtterance(lang==="zh"?"好":"ok");u.volume=0;u.rate=2;speechSynthesis.speak(u)}}catch(e){}}
 
 var wl=null,wlWant=false,wlFail=false;
 function wlBroken(){var m=/OS (\d+)_(\d+)/.exec(navigator.userAgent||"");if(!m||!standalone()||!/iPhone|iPad|iPod/.test(navigator.userAgent))return false;var v=+m[1]+m[2]/100;return v<18.04}
@@ -3931,9 +3933,11 @@ function spkWatch(tok,retry,fail){var seen=false,n=0;var iv=setInterval(function
 function spkFail(){var b=$("sheetBody");if(!b||!$("sheet").classList.contains("on"))return;var m=$("vFail");
   if(!m){m=document.createElement("div");m.id="vFail";m.className="note slim";m.setAttribute("role","status");b.insertBefore(m,b.children[1]||null)}
   m.innerHTML=I("info","s")+'<div>'+t("noVoiceCard")+'</div>'}
-function say(s){try{if(!("speechSynthesis" in window))return;var tok=++spkTok,v=voiceFor();
-  spkGo([spkMake(s,lang,v)]);
-  spkWatch(tok,function(){if(tok!==spkTok)return;spkGo([spkMake(s,lang,null)]);spkWatch(tok,null,spkFail)},null)}catch(e){}}
+/* s = text on screen, en = the same sentence in English. Local text is only ever read by a voice of that language; without one, the English sentence is read. */
+function say(s,en){try{if(!("speechSynthesis" in window))return;var tok=++spkTok,lv=en!==undefined&&locV(),l=lv?lcl():lang,v=voiceFor(l);
+  if(en!==undefined&&!lv&&lang!=="zh")s=en;
+  spkGo([spkMake(s,l,v)]);
+  spkWatch(tok,function(){if(tok!==spkTok)return;spkGo([spkMake(s,l,null)]);spkWatch(tok,null,spkFail)},null)}catch(e){}}
 function hush(){spkTok++;try{if("speechSynthesis" in window)speechSynthesis.cancel()}catch(e){}}
 function speakSeq(list,onEnd){
   if(!("speechSynthesis" in window))return null;
@@ -3946,12 +3950,14 @@ function speakSeq(list,onEnd){
       if(sp)seen=true;if((seen&&!sp&&!pd)||(!seen&&n>12)){clearInterval(iv);fin()}},400);
     return skipped}catch(e){return null}}
 
-function fitCall(){document.querySelectorAll("#dock .call").forEach(function(a){a.classList.remove("stk");var l=a.querySelector(".lbl");if(l&&(l.scrollWidth>l.clientWidth+1||l.scrollHeight>l.clientHeight+2))a.classList.add("stk")})}
+/* fits the call label to the space (Back / Next are fitted in 90-fit-to-screen.js) */
+function fitCall(){
+  document.querySelectorAll("#dock .call").forEach(function(a){a.classList.remove("stk","stk2");var l=a.querySelector(".lbl");if(l&&(l.scrollWidth>l.clientWidth+1||l.scrollHeight>l.clientHeight+2))a.classList.add("stk");
+    if(l&&(l.scrollWidth>l.clientWidth+1||l.scrollHeight>l.clientHeight+2))a.classList.add("stk2")})}
 try{new MutationObserver(fitCall).observe($("dock"),{childList:true})}catch(e){}
 window.addEventListener("resize",fitCall);try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitCall)}catch(e){}
 
 var BC={on:false,mode:load("ec_bm")==="mtn"?"mtn":"city",snd:true,lt:true,t0:0,iv:null,sv:null,src:[],out:null,hold:null,sndOn:false,needTap:false,k:0,a0:0,next:0,wk:0};
-function bcNodesStop(){clearInterval(BC.sv);BC.sv=null;BC.src.forEach(function(n){try{if(n.stop)n.stop()}catch(e){}try{n.disconnect()}catch(e){}});BC.src=[];BC.out=null;BC.sndOn=false}
 function bcChain(vol){var g=ac.createGain();g.gain.value=vol;var c=null;try{c=ac.createDynamicsCompressor()}catch(e){}
   if(c){g.connect(c);c.connect(ac.destination);BC.src.push(c)}else g.connect(ac.destination);BC.src.push(g);return g}
 function bcCityNodes(out){var o=ac.createOscillator();o.type="square";o.frequency.value=1050;
@@ -3962,15 +3968,6 @@ function bcBlast(out,t,len){var o=ac.createOscillator();o.type="square";o.freque
   o.connect(g);g.connect(out);o.start(t);o.stop(t+len+.02);o.onended=function(){try{o.disconnect();g.disconnect()}catch(e){}}}
 function bcMtnSched(){if(!BC.out)return;var now=ac.currentTime;
   while(BC.next<now+4){if(BC.next>=now-.05)bcBlast(BC.out,BC.next,2.5);BC.k++;BC.next=BC.a0+Math.floor(BC.k/6)*120+(BC.k%6)*10}}
-function bcSound(){if(!BC.on||!BC.snd||BC.sndOn)return;
-  if(!ac){BC.needTap=false;bcPh();return}
-  if(ac.state!=="running"){BC.needTap=true;bcPh();return}
-  BC.needTap=false;BC.sndOn=true;var out=bcChain(.9);
-  if(BC.mode==="city")bcCityNodes(out);
-  else{BC.out=out;var el=(performance.now()-BC.t0)/1000;BC.a0=ac.currentTime-el;BC.k=0;BC.next=BC.a0;
-    while(BC.next<ac.currentTime-2.4){BC.k++;BC.next=BC.a0+Math.floor(BC.k/6)*120+(BC.k%6)*10}
-    bcMtnSched();BC.sv=setInterval(bcMtnSched,500)}
-  bcPh()}
 function bcPhase(){var el=(performance.now()-BC.t0)/1000;if(BC.mode==="city")return {el:el,on:Math.floor(el*2)%2===0};
   var c=el%120;if(c<60){var i=Math.floor(c/10);return {el:el,on:(c%10)<2.5,i:i+1}}return {el:el,on:false,wait:Math.ceil(120-c)}}
 function bcPh(){var p=$("bcPh");if(!p)return;var s="";
@@ -3995,12 +3992,6 @@ function bcStart(){if(BC.on)return;if(!BC.snd&&!BC.lt){var m=$("bcMsg");if(m)m.t
 function bcStop(){if(!BC.on)return;BC.on=false;clearInterval(BC.iv);BC.iv=null;bcNodesStop();BC.needTap=false;
   var r=$("bcRun");if(r)r.remove();document.body.classList.remove("bc-on");awake(false);
   var h=$("bcHold");if(h)try{h.focus({preventScroll:true})}catch(e){}}
-function bcTest(){audio();if(!ac)return;var go=function(){if(ac.state!=="running")return;var g=ac.createGain();g.gain.value=.12;g.connect(ac.destination);var t0=ac.currentTime;
-  if(BC.mode==="city"){var o=ac.createOscillator();o.type="square";o.frequency.value=1050;var lfo=ac.createOscillator();lfo.frequency.value=.55;lfo.type="triangle";var lg=ac.createGain();lg.gain.value=450;
-    lfo.connect(lg);lg.connect(o.frequency);o.connect(g);o.start(t0);lfo.start(t0);o.stop(t0+2);lfo.stop(t0+2)}
-  else bcBlast(g,t0+.02,2);
-  setTimeout(function(){try{g.disconnect()}catch(e){}},2600)};
-  if(ac.state==="running")go();else{try{ac.resume().then(go,function(){})}catch(e){}}}
 function bcOpt(k){return '<button class="chip2" data-bopt="'+k+'" aria-pressed="'+(BC[k]?"true":"false")+'">'+I(k==="snd"?"vol":"sun","s")+t(k==="snd"?"bcSnd":"bcLt")+'</button>'}
 function openBeacon(){
   metroStop();hush();cur=null;
@@ -4456,8 +4447,10 @@ SRC[230]=["新华网 2025-10-22：泰国官员介绍 1155 旅游警察热线配�
 SRC[231]=["柬埔寨旅游部 24 小时求助号码公告（2026-08-31，金边邮报经亚洲新闻网转载）","Cambodia Ministry of Tourism 24-hour help numbers (31 Aug 2026; Phnom Penh Post via Asia News Network)","https://asianews.network/cambodia-tourism-ministry-reissues-24-hour-emergency-hotline-guidance-for-tourists/"];
 (function(){var k={224:"gov",225:"gov",226:"gov",227:"gov",228:"gov",229:"gov",230:"other",231:"other"};for(var i in k)SRCK[i]=k[i]})();
 
-/* v0.20.0: the bottom call bar hides only while the big call button is visible on Home */
-function dockVis(){try{var b=$("bigCall"),r=b&&b.getBoundingClientRect(),on=!!b&&!document.body.classList.contains("sheet-on")&&r.bottom>100;document.body.classList.toggle("bigseen",on)}catch(e){}}
+/* The bottom call bar hides only while the big number on Home can be read in full (not under the header). It was laid out while hidden, so it is fitted again when it appears. */
+function dockVis(){try{var b=$("bigCall"),n=b&&b.querySelector(".bn"),h=document.querySelector("header.top"),c=document.body.classList,
+  on=!!n&&!c.contains("sheet-on")&&n.getBoundingClientRect().top>=(h?h.getBoundingClientRect().bottom:0)-6,was=c.contains("bigseen");
+  c.toggle("bigseen",on);if(was&&!on){fitCall();fitChrome()}}catch(e){}}
 window.addEventListener("scroll",dockVis,{passive:true});window.addEventListener("resize",dockVis);
 render();
 /* v0.19.0: start-up location work. Never prompts: only runs when the browser says permission is already granted. Time-zone result above is already on screen. */
@@ -4466,10 +4459,11 @@ try{if(!fromLink&&navigator.permissions&&navigator.permissions.query)navigator.p
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){try{navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}}
 </script>
 <script>
+/* Runs after everything is drawn: re-flows rows, buttons and words that do not fit this phone and text size. */
 (function(){
   var SEL="#app,#sheetBody";
   function broken(box){
-    var w=document.createTreeWalker(box,NodeFilter.SHOW_TEXT,null,false),n,re=/[A-Za-z][A-Za-z'’]{3,}/g,m;
+    var w=document.createTreeWalker(box,NodeFilter.SHOW_TEXT,null,false),n,re=/[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ'’]{3,}/g,m;
     while((n=w.nextNode())){var p=n.parentElement;if(!p||p.closest(".srcs,.src,.urlbox,input,textarea"))continue;
       re.lastIndex=0;while((m=re.exec(n.nodeValue))){var r=document.createRange();r.setStart(n,m.index);r.setEnd(n,m.index+m[0].length);
         var rs=r.getClientRects();if(rs.length>1&&Math.abs(rs[0].top-rs[rs.length-1].top)>2)return true}}
@@ -4493,7 +4487,11 @@ if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostn
     var fr=f.getBoundingClientRect(),bad=[].filter.call(f.children,function(ch){var r=ch.getBoundingClientRect();return r.width>0&&((ch.nodeName!=='svg'&&broken(ch))||r.right>fr.right+1)});
     if(!bad.length)return;f.style.flexWrap="wrap";f.setAttribute("data-fitf","1");
     bad.forEach(function(ch){if(ch.nodeName!=='svg'&&broken(ch)){ch.style.flexBasis="100%";ch.style.maxWidth="100%";ch.setAttribute("data-fitb","1")}})}
-  function fitSnav(){document.querySelectorAll("#dock .snav").forEach(function(sn){var pv=sn.querySelector(".pv");if(!pv)return;
+  /* Next: the word shrinks and drops its arrow before it is allowed to run out of the button */
+  function fitNx(nx){if(!nx)return;nx.classList.remove("tight");nx.style.fontSize="";function over(){return nx.scrollWidth>nx.clientWidth+1}
+    if(!over())return;nx.classList.add("tight");var f=parseFloat(getComputedStyle(nx).fontSize)||20,g=0;while(over()&&f>15&&g++<12){f-=1;nx.style.fontSize=f+"px"}}
+  function fitSnav(){fitPv();document.querySelectorAll("#dock .snav .nx").forEach(fitNx)}
+  function fitPv(){document.querySelectorAll("#dock .snav").forEach(function(sn){var pv=sn.querySelector(".pv");if(!pv)return;
     sn.style.gridTemplateColumns="";pv.style.fontSize="";pv.classList.remove("ico1");
     function over(){return pv.scrollWidth>pv.clientWidth+1}
     if(!over())return;sn.style.gridTemplateColumns="1fr 1fr";if(!over())return;
