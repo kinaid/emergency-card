@@ -1370,6 +1370,16 @@ html.bigtext :is(#app,#sheetBody) :is(b,h1,h2,p,li,span,div,button,a,label){over
 html.bigtext :is(#app,#sheetBody) :is(.btn,.helpbtn b,.secH b,.bl b,.mlab,.kick,.pickh,.hlc,.ctl,.chip,.mc,.mcv){overflow-wrap:anywhere}
 @media (max-height:600px){.bigcall{min-height:0;padding-block:4px 8px}.bigcall .bn{font-size:min(84px,24vw)}.bigcall .bl{margin-top:0;font-size:calc(19px * var(--fs))}.hrow{padding-block:4px}.hrow .lflag{width:40px;height:40px;font-size:26px}}
 }
+/* ===== v0.21.0 ===== */
+@media screen{
+.bcopts .chip2{display:inline-flex;align-items:center;gap:8px}
+.gorow{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 0;background:none;border:0;border-top:1px solid var(--hair);color:var(--text-primary);font:inherit;font-weight:600;text-align:start;cursor:pointer}
+.gorow:first-child{border-top:0}
+.gorow span{flex:1;min-width:0;overflow-wrap:anywhere}
+.gorow .chev{color:var(--text-muted)}
+.gorow:active{opacity:.6}
+details.dd>summary{overflow-wrap:anywhere}
+}
 </style>
 </head>
 <body>
@@ -1397,7 +1407,7 @@ var _CFG=window.EC_CFG||{};
 var FEEDBACK_GOOGLE = _CFG.google||"";    
 var FEEDBACK_TENCENT = _CFG.tencent||"";  
 var GOOGLE_PREFILL_ENTRY = _CFG.googleEntry||"";
-var VERSION = "MVP v0.20.1";
+var VERSION = "MVP v0.21.0";
 var VERIFIED_ON = "2026-11-17";   
 var SITE_URL = "https://sos.kinaid.org/";
 var CONTENT_VER = "C5";
@@ -1942,6 +1952,9 @@ function L(p){return tr(p[lang==="zh"?0:1])}
 /* English line under a local-language line; empty when the screen is plain Chinese or English, or when there is no translation (English is already shown) */
 function has2(p){if(!loc)return false;var b=p[lang==="zh"?0:1];return b!==p[1]&&!!(self.EC_L&&self.EC_L[loc])||tr(b)!==b}
 function E2(p,f){return has2(p)?'<span class="e2" lang="en" dir="ltr">'+(f?f(p[1]):esc(p[1]))+'</span>':""}
+/* v0.21.0: WeChat buttons only for people who read Chinese or are in Greater China */
+function qrImg(){return wxOn()?"qr-wechat.png":"qr-share.png"}
+function wxOn(){return lang==="zh"||/^(CN|HK|MO|TW)$/.test(cc())}
 function E2k(k,f){return E2(T[k],f)}
 function lcl(){return loc?LGS[loc][1]:lang==="zh"?"zh-CN":"en"}
 function nm(c){if(!loc||loc==="zht")return tr(C[c][lang]);
@@ -2102,7 +2115,7 @@ tabHome:["急救","First aid"],tabSos:["呼救","Call"],tabMe:["我的卡","My c
 thT:["显示模式","Display"],thAuto:["跟随系统","System"],thLight:["日间","Light"],thDark:["夜间","Dark"],
 thToL:["切换到日间模式","Switch to light mode"],thToD:["切换到夜间模式","Switch to dark mode"],thDone:["已切换","Switched"],
 callTap:["点击拨打","Tap to call"],callShort:["呼叫救护车","Call ambulance"],
-idK:["急救信息 · MEDICAL ID","MEDICAL ID · 急救信息"],bloodK:["血型","BLOOD"],nameNone:["尚未填写姓名","Name not added"],
+idK:["急救信息 · MEDICAL ID","MEDICAL ID"],bloodK:["血型","BLOOD"],nameNone:["尚未填写姓名","Name not added"],
 none:["未填写","Not added"],iceCall:["拨打紧急联系人","Call emergency contact"],
 bUnk:["不详","Unknown"],bHint:["点选血型，或在下面直接输入","Tap a blood type, or type it below"],
 mlT:["需要多语种版本吗？","Need it in more languages?"],
@@ -2142,7 +2155,7 @@ verOn:["号码核实于","Numbers verified on"],
 stale:["本地区号码核实于 {d}，已超过 {n} 天未复核，可能已过时。请以当地官方信息为准。","These numbers were last verified on {d}, more than {n} days ago, and may be out of date. Rely on local official information."],
 helpT:["给路人看：大字求助卡","Show a passer-by: big-text help card"],
 helpS:["全屏大字 + 朗读，请别人帮你拨打急救电话","Full-screen big text and read-aloud, asking someone to call for you"],
-pbK:["急救求助 · EMERGENCY","EMERGENCY · 急救求助"],
+pbK:["急救求助 · EMERGENCY","EMERGENCY"],
 pbZh:["我需要急救。请帮我拨打 {N} 叫救护车。","我需要急救。请帮我拨打 {N} 叫救护车。"],
 pbEn:["I need emergency help. Please call {N} for an ambulance.","I need emergency help. Please call {N} for an ambulance."],
 readA:["朗读","Read aloud"],readStop:["停止朗读","Stop"],
@@ -2222,7 +2235,7 @@ var MCZT={name:"姓名",blood:"血型",allergy:"過敏",cond:"疾病史",med:"�
 var T5={
 mcBtn:["给外国医护看（当地语言字段名）","Show medical staff (local-language labels)"],
 mcT:["给医护人员看","For medical staff"],
-mcK:["急救信息 · MEDICAL INFORMATION","MEDICAL INFORMATION · 急救信息"],
+mcK:["急救信息 · MEDICAL INFORMATION","MEDICAL INFORMATION"],
 mcLang:["字段名语言","Label language"],
 mcAuto:["自动（{x}）","Auto ({x})"],
 mcEnOnly:["只用英文","English only"],
@@ -2629,12 +2642,12 @@ function viewMore(c){var h=aboutHtml(c);
   h+='<h2 class="secH"'+(standalone()?' style="margin-top:6px"':'')+'><b>'+t("offT")+'</b></h2><section class="card"><div>'+t("wallS1")+'</div>'+
      '<button class="btn" id="wallGo">'+I("phone")+t("wallBtn")+'</button>'+info('<p>'+t("wallS")+'</p>')+
      '<div class="idcan"><div>'+t("offPr")+'</div><button class="btn ghost" id="prGo">'+I("print")+t("prBtn")+'</button></div></section>';
-  h+='<h2 class="secH"><b>'+t("shareT")+'</b></h2><section class="card"><div>'+t("shareS")+'</div><figure class="qrw"><img src="qr-wechat.png" width="782" height="935" alt="'+esc(t("qrAlt"))+'"></figure>'+infoK(t(inWx()?"qrCap":"qrCapOut"))+
+  h+='<h2 class="secH"><b>'+t("shareT")+'</b></h2><section class="card"><div>'+t("shareS")+'</div><figure class="qrw"><img src="'+qrImg()+'" width="782" height="935" alt="'+esc(t("qrAlt"))+'"></figure>'+(wxOn()||inWx()?infoK(t(inWx()?"qrCap":"qrCapOut")):"")+
      (inWx()?'<div class="note" role="note" style="margin:12px 0 0">'+I("info")+'<div>'+t("shareInWx")+'</div></div>':'')+
-     (inWx()?'':(qrPrefetch(),'<button class="btn" id="qrSend">'+I("dl")+t("qrSend")+'</button>'))+
-     '<button class="btn'+(inWx()?'':' ghost')+'" id="copyUrl">'+t("shareCopy")+'</button><div class="muted" id="shareMsg" role="status"></div>'+
+     (inWx()?'':(qrPrefetch(),'<button class="btn" id="qrSend">'+I("dl")+t(wxOn()?"qrSend":"qrSendX")+'</button>'))+
+     '<button class="btn'+(inWx()?'':' ghost')+'" id="copyUrl">'+t(wxOn()?"shareCopy":"shareCopyX")+'</button><div class="muted" id="shareMsg" role="status"></div>'+
      (navigator.share&&!inWx()?'<button class="btn ghost" id="shareBtn">'+t("shareSys")+'</button>':'')+
-     infoK('<p>'+t("shareWx")+'</p>')+'</section>';
+     (wxOn()?infoK('<p>'+t("shareWx")+'</p>'):"")+'</section>';
   h+='<h2 class="secH"><b>'+t("lgT")+(loc?' · Language':'')+'</b></h2><section class="card"><p style="margin:0 0 10px">'+t("lgS")+'</p>'+lgList()+'</section>';
   h+='<h2 class="secH"><b>'+t("thT")+'</b></h2><section class="card"><div class="seg3" role="group" aria-label="'+esc(t("thT"))+'">'+
      [["auto","thAuto","auto"],["light","thLight","sun"],["dark","thDark","moon"]].map(function(x){return '<button data-th="'+x[0]+'" aria-pressed="'+(theme===x[0])+'">'+I(x[2],"s")+t(x[1])+'</button>'}).join("")+'</div>'+
@@ -2697,7 +2710,8 @@ function fbBlock(c){
 }
 
 var BT=["A+","A-","B+","B-","AB+","AB-","O+","O-"];
-function bi(k){return lang==="zh"?T[k][0]+" · "+T[k][1]:T[k][1]+" · "+T[k][0]}
+/* v0.21.0: screen language · English, so medical staff anywhere can read it; no Chinese on a non-Chinese screen */
+function bi(k){var a=t(k),e=T[k][1];return a.indexOf(e)>=0?a:a+" · "+e}
 function phoneIn(s){var m=/\+?\d[\d\s\-()]{4,}\d/.exec(s||"");if(!m)return "";var n=m[0].replace(/[^\d+]/g,"");return n.length>=6?n:""}
 function fval(v){return v?'<div class="fv">'+esc(v)+'</div>':'<div class="fv none">'+t("none")+'</div>'}
 
@@ -2814,11 +2828,13 @@ function pbText(c){var N=C[c].amb,z=ZHT[c]?T.pbZhT[0]:T.pbZh[0];return {zh:z.rep
 function lpHtml(c){var p=LP[c];
   if(!p&&loc&&lang!=="zh"&&tr(T.pbEn[1])!==T.pbEn[1])return '<div class="lp"><div class="lpk">'+LGS[loc][0]+'</div><p class="pbl lpt" lang="'+LGS[loc][1]+'">'+esc(tr(T.pbEn[1]).replace("{N}",C[c].amb))+'</p><div class="lps"><span class="pend">'+t("lpPend")+'</span></div></div>';
   if(!p)return "";
-  return '<div class="lp"><div class="lpk">'+t("lpLbl")+' · '+esc(p.n[lang==="zh"?0:1])+'</div>'+
+  return '<div class="lp"><div class="lpk">'+t("lpLbl")+' · '+esc(lang==="zh"?p.n[0]:loc&&LGS[loc][1]===p.l?LGS[loc][0]:p.n[1])+'</div>'+
     '<p class="pbl lpt" lang="'+p.l+'"'+(p.dir?' dir="rtl"':'')+'>'+esc(p.t)+'</p>'+(p.r?'<div class="lpr">'+esc(p.r)+'</div>':'')+
     '<div class="lps">'+(p.ok?'':'<span class="pend">'+t("lpPend")+'</span> ')+pnx(t("lpSrc")+CO()+srcLine(p.src))+'</div></div>'}
-function pbSeq(c){var pt=pbText(c),z=[pt.zhS,pt.zl],e=[pt.enS,"en-GB"],q=pbZhFirst(c)?[z,e]:[e,z];
+function pbSeq(c){var pt=pbText(c),z=[pt.zhS,pt.zl],e=[pt.enS,"en-GB"],q=pbZhFirst(c)?[z,e]:pbZh2()?[e,z]:[e];
   if(LP[c])q.unshift([LP[c].t,LP[c].l]);return q}
+/* v0.21.0: the Chinese line only on a Chinese screen (or in Greater China) */
+function pbZh2(){return lang==="zh"}
 function pbZhFirst(c){return /^(CN|HK|MO|TW)$/.test(c)}
 /* v0.18.0: local language + English strip. Only sentences that already have a source (LP) are shown; otherwise English only. */
 function lsHtml(c){var p=LP[c],pt=pbText(c),N=C[c].amb,loc="";
@@ -2833,9 +2849,9 @@ function openHelp(){
   var lz='<p class="pbl" lang="'+p.zl+'">'+esc(p.zh)+'</p>',le='<p class="pbl" lang="en">'+esc(p.en)+'</p>';
   var h='<div class="shead"><button class="back" id="bk">'+I("chevL")+t("back")+'</button><span class="sp"></span>'+
     '<button class="chip" id="readBtn" aria-pressed="false">'+I("vol","s")+t("readA")+'</button></div>'+
-    '<h1 id="sheetT" tabindex="-1" class="pickh" style="font-size:calc(20px * var(--fs));color:var(--crimson)">'+t("pbK")+'</h1>'+
-    '<div class="pb">'+lpHtml(c)+(pbZhFirst(c)?lz+le:le+lz)+
-    '<div class="pbn" role="img" aria-label="'+esc(digits(d.amb))+'">'+esc(d.amb)+'</div><div class="pbc">'+esc(d.zh+" · "+d.en)+'</div></div>'+
+    '<h1 id="sheetT" tabindex="-1" class="pickh" style="font-size:calc(20px * var(--fs));color:var(--crimson)">'+bi("pbK")+'</h1>'+
+    '<div class="pb">'+lpHtml(c)+(pbZhFirst(c)?lz+le:pbZh2()?le+lz:le)+
+    '<div class="pbn" role="img" aria-label="'+esc(digits(d.amb))+'">'+esc(d.amb)+'</div><div class="pbc">'+esc(lang==="zh"?d.zh+" · "+d.en:nm(c)===d.en?d.en:nm(c)+" · "+d.en)+'</div></div>'+
     awkHtml()+'<div class="muted" id="readMsg" role="status" style="margin-top:8px"></div>';
   showSheet(h,callBtn(c));
   awake(true);
@@ -2860,7 +2876,7 @@ function openMed(){
   var F=[["name","fName"],["blood","fBlood"],["allergy","fAll",1],["med","fMed"],["cond","fCond"],["ice","fIce"],["ins","fIns",0,1],["insTel","fInsTel",0,1],["acp","fAcp",0,1]];
   var has=idHas(d);
   if(!has){h+='<div class="note" role="note" style="margin-top:12px">'+I("info")+'<div>'+t("mcEmpty")+'</div></div>'+pk;showSheet(h,callBtn(c));return}
-  h+='<div class="mc"><div class="mcf"><div class="kick red" style="color:#B91C1C">'+t("mcK")+'</div></div>';
+  h+='<div class="mc"><div class="mcf"><div class="kick red" style="color:#B91C1C">'+bi("mcK")+'</div></div>';
   if(rk.length)h+='<div class="mcf crit"><div class="mcl">HIGH-RISK</div><div class="mce">'+esc(T.rkK[0])+'</div><ul class="rkl">'+rk.map(function(x){return rkLi(x,lk,d)}).join("")+'</ul>'+rkNotes(rk)+
     '<button class="chip" id="mcRead" aria-pressed="false" style="margin-top:10px">'+I("vol","s")+t("mcRead")+'</button><div class="muted" id="mcReadMsg" aria-live="polite"></div>'+info(t("mcReadN"))+'</div>';
   F.forEach(function(f){var k=f[0],v=d[k]||"";if(f[3]&&!v)return;
@@ -2890,14 +2906,14 @@ function openWallFull(){var u=wallUrl||($("wallImg")||{}).src;if(!u)return;
   d.innerHTML='<div class="wfbar"><button class="back" id="wallFullBk">'+I("chevL")+t("back")+'</button><b>'+t("wallFull")+'</b></div><img src="'+u+'" alt="'+esc(t("wallT"))+'">';
   document.body.appendChild(d)}
 function qrFullOpen(){var d=document.createElement("div");d.id="qrFullBox";d.className="wallfull";
-  d.innerHTML='<div class="wfbar"><button class="back" id="qrFullBk">'+I("chevL")+t("back")+'</button><b>'+t("qrFull")+'</b></div><img src="qr-wechat.png" alt="'+esc(t("qrAlt"))+'" style="-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;background:#FFFFFF">';
+  d.innerHTML='<div class="wfbar"><button class="back" id="qrFullBk">'+I("chevL")+t("back")+'</button><b>'+t("qrFull")+'</b></div><img src="'+qrImg()+'" alt="'+esc(t("qrAlt"))+'" style="-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;background:#FFFFFF">';
   document.body.appendChild(d)}
-var qrFile=null;
-function qrPrefetch(){if(qrFile||!window.fetch)return;fetch("qr-wechat.png").then(function(r){return r.blob()}).then(function(b){qrFile=new File([b],"emergency-card-qr.png",{type:"image/png"})}).catch(function(){})}
+var qrFile=null,qrFor="";
+function qrPrefetch(){if((qrFile&&qrFor===qrImg())||!window.fetch)return;var q=qrImg();fetch(qrImg()).then(function(r){return r.blob()}).then(function(b){qrFor=q;qrFile=new File([b],"emergency-card-qr.png",{type:"image/png"})}).catch(function(){})}
 function qrSendPic(){var sm=$("shareMsg");
-  if(qrFile&&navigator.canShare&&navigator.canShare({files:[qrFile]})){navigator.share({files:[qrFile]}).catch(function(){});return}
-  fetch("qr-wechat.png").then(function(r){return r.blob()}).then(function(b){
-    var f=new File([b],"emergency-card-qr.png",{type:"image/png"});qrFile=f;
+  if(qrFile&&qrFor===qrImg()&&navigator.canShare&&navigator.canShare({files:[qrFile]})){navigator.share({files:[qrFile]}).catch(function(){});return}
+  fetch(qrImg()).then(function(r){return r.blob()}).then(function(b){
+    var f=new File([b],"emergency-card-qr.png",{type:"image/png"});
     if(navigator.canShare&&navigator.canShare({files:[f]})){return navigator.share({files:[f]}).catch(function(){qrFullOpen()})}
     if(isIOS()){qrFullOpen();if(sm)sm.textContent=t("qrSendFail");return}
     var u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="emergency-card-qr.png";document.body.appendChild(a);a.click();a.remove();
@@ -3130,6 +3146,8 @@ nfWho:["发给紧急联系人","Send to emergency contacts"],
 nfSms:["短信","Text"],nfWa:["WhatsApp","WhatsApp"],
 nfAny:["选择联系人发短信","Text someone else (pick contact)"],
 nfShare:["用其他 App 发送（WhatsApp、邮件等）","Send with another app (WhatsApp, email…)"],
+nfCopyX:["复制消息","Copy message"],nfCopiedX:["已复制。打开其他 App，粘贴后发送。","Copied. Open another app, paste and send."],
+qrSendX:["发送二维码图片","Send QR picture"],shareCopyX:["复制链接","Copy link"],
 nfWxGo:["复制消息并打开微信","Copy message & open WeChat"],
 nfWxDone:["已复制。在微信里选好联系人，长按输入框 →“粘贴”→ 发送。没有自动打开微信时，请自己打开微信。","Copied. In WeChat, pick the contact, long-press the text box → Paste → Send. If WeChat didn't open, open it yourself."],
 nfWxWhy:["微信不接收“系统分享”发来的纯文字（会提示“不支持的分享类型”），所以这里先复制，再打开微信粘贴。","WeChat does not accept plain text from the system share sheet (it says the share type is not supported), so this copies the message first and opens WeChat for you to paste."],
@@ -3173,14 +3191,22 @@ var NF={pos:null,st:"wait",edited:false};
 function nfMapUrl(lat,lng){
   if(cc()==="CN"){var g=gcj(lat,lng);return "https://uri.amap.com/marker?position="+g[0].toFixed(6)+","+g[1].toFixed(6)+"&src=emergency-card"}
   return "https://www.google.com/maps/search/?api=1&query="+lat.toFixed(5)+","+lng.toFixed(5)}
-function nfMsg(){var P=profs(),d=P.list[P.cur].d||{},nmv=(d.name||P.list[P.cur].n||"").trim(),c=cc(),L=[],x=new Date();
-  L.push(P.cur>0&&nmv?t("nfOth").replace("{n}",nmv):nmv?t("nfMeN").replace("{n}",nmv):t("nfMe"));
-  if(NF.pos){var la=NF.pos.lat,lo=NF.pos.lng;L.push(t("nfMLoc").replace("{ll}",la.toFixed(5)+", "+lo.toFixed(5)).replace("{m}",NF.pos.acc));L.push(t("nfMMap").replace("{u}",nfMapUrl(la,lo)))}
-  else L.push(t("nfMNoLoc"));
-  if(c!=="XX")L.push(t("nfMCty").replace("{c}",nm(c)));
-  L.push(t("nfMTime").replace("{t}",("0"+x.getHours()).slice(-2)+":"+("0"+x.getMinutes()).slice(-2)).replace("{z}",tzOff()));
-  L.push(t("nfMEnd"));
-  return L.join("\n")}
+/* v0.21.0: on a local-language screen the message is local language first, then English, so family abroad and people nearby can both read it */
+function nfTwo(){return !!loc&&lang==="en"&&has2(T.nfMe)}
+function nfLocL(g,map){if(!NF.pos)return [g("nfMNoLoc")];var la=NF.pos.lat,lo=NF.pos.lng,r=[g("nfMLoc").replace("{ll}",la.toFixed(5)+", "+lo.toFixed(5)).replace("{m}",NF.pos.acc)];
+  if(map)r.push(g("nfMMap").replace("{u}",nfMapUrl(la,lo)));return r}
+function enT(k){return T[k][1]}
+function nfMsg(){var P=profs(),d=P.list[P.cur].d||{},nmv=(d.name||P.list[P.cur].n||"").trim(),c=cc(),x=new Date();
+  function part(g,cn,map){var L=[P.cur>0&&nmv?g("nfOth").replace("{n}",nmv):nmv?g("nfMeN").replace("{n}",nmv):g("nfMe")].concat(nfLocL(g,map));
+    if(c!=="XX")L.push(g("nfMCty").replace("{c}",cn));
+    L.push(g("nfMTime").replace("{t}",("0"+x.getHours()).slice(-2)+":"+("0"+x.getMinutes()).slice(-2)).replace("{z}",tzOff()));
+    L.push(g("nfMEnd"));return L.join("\n")}
+  return part(t,nm(c),true)+(nfTwo()?"\n\n"+part(enT,C[c].en,false):"")}
+/* the location arrived after the person edited the text: swap each "not available yet" line for the real one, and never leave both */
+function nfPutLoc(v){var ls=v.split("\n"),put=false,seen={};
+  [[t,true]].concat(nfTwo()?[[enT,false]]:[]).forEach(function(p){var no=p[0]("nfMNoLoc"),i=ls.indexOf(no);if(seen[no])return;seen[no]=1;
+    if(i>=0){ls.splice.apply(ls,[i,1].concat(nfLocL(p[0],p[1]||!put)));put=true}});
+  if(!put)ls=ls.concat(nfLocL(t,true));return ls.join("\n")}
 function nfRefresh(){var ta=$("nfTxt");if(!ta)return;var body=ta.value;
   document.querySelectorAll("[data-nfs]").forEach(function(a){a.href=smsHref(a.dataset.nfs,body)});
   document.querySelectorAll("[data-nfw]").forEach(function(a){a.href="https://wa.me/"+a.dataset.nfw+"?text="+encodeURIComponent(body)})}
@@ -3189,7 +3215,7 @@ function nfLocUi(){var o=$("nfLocS"),r=$("nfLocRe");if(!o)return;
   o.className="nfloc "+NF.st;if(r)r.hidden=NF.st!=="no"}
 function nfApplyLoc(){var ta=$("nfTxt");if(!ta)return;
   if(!NF.edited)ta.value=nfMsg();
-  else if(NF.pos){ta.value=ta.value.replace(/\n?.*(暂时拿不到|not available yet).*$/m,"")+"\n"+t("nfMLoc").replace("{ll}",NF.pos.lat.toFixed(5)+", "+NF.pos.lng.toFixed(5)).replace("{m}",NF.pos.acc)+"\n"+t("nfMMap").replace("{u}",nfMapUrl(NF.pos.lat,NF.pos.lng))}
+  else if(NF.pos)ta.value=nfPutLoc(ta.value);
   nfLocUi();nfRefresh()}
 function inApp(){return /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|GSA\/|LinkedInApp|Twitter|Line\/|MicroMessenger|AlipayClient|aweme|Weibo|DingTalk|baiduboxapp|NewsArticle|Lark\/|XiaoHongShu|discover\/|\bQQ\/|; wv\)/i.test(navigator.userAgent||"")}
 function getPos(ok,fail){
@@ -3224,13 +3250,13 @@ function openNotify(){
         '<a class="btn ghost nfp" href="'+tel(x.n)+'" aria-label="'+esc(t("iceCall")+SEP()+digits(x.n))+'">'+phoneIco()+'</a></div></div>'});
     h+='<a class="btn ghost" data-nfs="" href="#">'+t("nfAny")+'</a>'}
   else h+='<p>'+t("nfNone")+'</p><a class="btn grn" data-nfs="" href="#">'+I("msg")+t("nfAny")+'</a><button class="btn ghost" id="nfAdd">'+t("nfAdd")+'</button>';
-  h+=(inWx()?'':'<button class="btn ghost" id="nfWxGo">'+I("msg")+t("nfWxGo")+'</button>')+
+  h+=(inWx()||!wxOn()?'':'<button class="btn ghost" id="nfWxGo">'+I("msg")+t("nfWxGo")+'</button>')+
      (navigator.share&&!inWx()?'<button class="btn ghost" id="nfShare">'+t("nfShare")+'</button>':'')+
-     '<button class="btn ghost" id="nfCopy">'+t("nfCopy")+'</button><div class="muted" id="nfMsgS" role="status"></div></section>';
+     '<button class="btn ghost" id="nfCopy">'+t(wxOn()?"nfCopy":"nfCopyX")+'</button><div class="muted" id="nfMsgS" role="status"></div></section>';
   h+='<section class="card"><div class="kick">'+t("nfLocK")+'</div><div id="nfLocS" class="nfloc wait" aria-live="polite"></div>'+
      '<button class="btn ghost" id="nfLocRe" hidden>'+I("pin")+t("nfLocRe")+'</button>'+
      '<label>'+t("nfPrev")+'<textarea id="nfTxt" rows="8" autocomplete="off"></textarea></label></section>';
-  h+='<section class="card" style="padding-top:6px;padding-bottom:6px">'+infoK('<p>'+t("nfHow")+'</p><p>'+t("nfWxWhy")+'</p><p>'+t("nfPriv")+'</p>'+(anyLocal?'<p>'+t("nfWaN")+'</p>':'')+
+  h+='<section class="card" style="padding-top:6px;padding-bottom:6px">'+infoK('<p>'+t("nfHow")+'</p>'+(wxOn()?'<p>'+t("nfWxWhy")+'</p>':'')+'<p>'+t("nfPriv")+'</p>'+(anyLocal?'<p>'+t("nfWaN")+'</p>':'')+
      '<div class="src">'+srcFold([120,121,122,87].concat(c==="CN"?[123]:[]))+'</div>').replace('details class="ifo"','details class="ifo" style="margin-top:0;border-top:0"')+'</section>';
   showSheet(h,callBtn(c));
   $("nfTxt").value=nfMsg();nfLocUi();nfRefresh();nfLocate()}
@@ -3313,7 +3339,7 @@ insCall:["拨打救援热线","Call assistance line"],
 insWhy:["日本厚生劳动省给医院的外国患者诊疗申请书样本里，就有民间医疗保险信息栏。","Japan’s MHLW sample registration form for foreign patients includes a private medical insurance section."],
 insPriv:["保单号只存在本手机；打印的钱包卡上会显示，注意保管。","The policy number is stored on this phone only; it appears on the printed wallet card, so keep it safe."],
 hoBtn:["交给医生（交接页）","Hand over to the doctor"],
-hoT:["交给医生 · HANDOVER","HANDOVER · 交给医生"],
+hoT:["交给医生 · HANDOVER","HANDOVER"],
 hoS:["按急救人员最先需要知道的顺序排列。","In the order responders need it."],
 hoDev:["体内器械","Implanted device"],hoTimes:["记录的时间","Recorded times"],
 hoBring:["药放在：{x}。请把家里所有的药带去医院，用原包装，包括胰岛素、吸入剂、药盒和中草药。","Medicines are kept: {x}. Bring all medicines from home to hospital in their original packaging, including insulin, inhalers, pill boxes and herbal remedies."],
@@ -3364,7 +3390,7 @@ function nonEmHtml(c){var x=NONEM[c];if(!x)return "";var N=C[c].amb,num=x[0];
     '<div class="src">'+srcFold(x[2])+t("verOn")+CO()+"2026-12-07"+'</div></section>'}
 var RK_ORD=["ana","drug","latex","anticoag","pm","insulin","epi","preg","steroid","dm","g6pd"];
 function rkSort(rk){return rk.slice().sort(function(a,b){return RK_ORD.indexOf(a.k)-RK_ORD.indexOf(b.k)})}
-function baseTag(){return ' <span class="oldtag">'+t("baseTagT")+' · '+(lang==="zh"?T.baseTagT[1]:T.baseTagT[0])+'</span>'}
+function baseTag(){return ' <span class="oldtag">'+bi("baseTagT")+'</span>'}
 function baseMeta(d){if(!d||typeof d.baseAt!=="number"||!isFinite(d.baseAt))return "";var x=new Date(d.baseAt),s=x.getFullYear()+"-"+p2(x.getMonth()+1)+"-"+p2(x.getDate());
   return '<div class="muted">'+esc(t("baseAtT").replace("{d}",s))+'</div>'+(Date.now()-d.baseAt>365*86400000?'<div class="note" role="note">'+I("alert")+'<div>'+t("baseOld")+'</div></div>':'')}
 
@@ -3405,10 +3431,10 @@ function riskOf(d){var r=(d&&d.risk)||[];return RISK.filter(function(x){return r
 function rkHas(rk,k){return rk.some(function(x){return x.k===k})}
 function rkLoc(x,lk){return (x.loc&&RK_SRC[lk]&&x.loc[lk])||""}
 function rkLi(x,lk,d){var lo=rkLoc(x,lk),zh=lk==="zht"||lk==="zhs"||(!lo&&lang==="zh"&&!lk);
-  var ex=(x.k==="preg"&&d&&dueOk(d.due))?' · Due '+T.dueK[0]+' '+d.due:'';
-  if(lo)return '<li><b lang="'+lk+'">'+esc(lo)+'</b><span>'+esc(x.en)+' · '+esc(x.zh)+esc(ex)+'</span></li>';
+  var ex=(x.k==="preg"&&d&&dueOk(d.due))?' · Due '+(lang==="zh"?T.dueK[0]+' ':'')+d.due:'';
+  if(lo)return '<li><b lang="'+lk+'">'+esc(lo)+'</b><span>'+esc(x.en)+(lang==="zh"?' · '+esc(x.zh):'')+esc(ex)+'</span></li>';
   if(zh)return '<li><b>'+esc(x.zh)+'</b><span>'+esc(x.en)+esc(ex)+'</span></li>';
-  return '<li><b>'+esc(x.en)+'</b><span>'+esc(x.zh)+esc(ex)+'</span></li>'}
+  return '<li><b>'+esc(x.en)+'</b><span>'+(lang==="zh"?esc(x.zh):'')+esc(ex)+'</span></li>'}
 function rkNotes(rk){var n=[];if(rkHas(rk,"pm"))n.push(t("rkPm")+' '+srcLine([111]));if(rkHas(rk,"steroid"))n.push(t("rkSt")+' '+srcLine([112]));
   return n.map(function(s){return '<div class="mcs">'+s+'</div>'}).join("")}
 
@@ -3433,7 +3459,7 @@ function renderId(editing){
   var h=pxBanner();
   if(editing){
     var inp=function(k,lb,ph,ty){return '<label>'+t(lb)+'<input data-f="'+k+'"'+(ty?' type="'+ty+'"':'')+' value="'+esc(d[k]||"")+'"'+(ph?' placeholder="'+esc(t(ph))+'"':'')+' autocomplete="off"></label>'};
-    h+='<section class="card"><div class="kick red">'+I("idc","s")+t("idK")+'</div><div class="muted" style="margin-top:4px">'+t("idHint")+'</div><div class="muted" style="margin-top:6px"><b>'+t("idEnHint")+'</b></div>'+
+    h+='<section class="card"><div class="kick red">'+I("idc","s")+bi("idK")+'</div><div class="muted" style="margin-top:4px">'+t("idHint")+'</div><div class="muted" style="margin-top:6px"><b>'+t("idEnHint")+'</b></div>'+
        '<label>'+t("pfName")+'<input id="pfN" value="'+esc(P.list[P.cur].n||"")+'" placeholder="'+esc(pfLabel(P,P.cur))+'" autocomplete="off" maxlength="30"></label>'+
        '<label>'+t("fName")+'<input data-f="name" value="'+esc(d.name||"")+'" autocomplete="off"></label>'+
        '<label id="bLbl">'+t("fBlood")+'</label><div class="muted">'+t("bHint")+'</div><div class="bgrid" role="group" aria-labelledby="bLbl">'+
@@ -3451,7 +3477,7 @@ function renderId(editing){
     box.innerHTML=h;return;
   }
   var bl=d.blood||"",lg=bl.length>4;
-  h+='<section class="card"><div class="hrow"><div class="hinfo"><div class="kick red">'+t("idK")+'</div>'+
+  h+='<section class="card"><div class="hrow"><div class="hinfo"><div class="kick red">'+bi("idK")+'</div>'+
      '<div class="pname'+(d.name?'':' ph')+'">'+esc(d.name||t("nameNone"))+'</div><div class="mut">'+t("idHint")+'</div></div>'+
      '<div class="rblock'+(bl?'':' empty')+'" role="img" aria-label="'+esc(t("fBlood")+CO()+(bl||t("none")))+'"><span class="rk" aria-hidden="true">'+t("bloodK")+'</span><span class="rv'+(lg?' long':'')+'" aria-hidden="true">'+esc(bl||"?")+'</span></div></div>'+
      (has?'<div class="idacts in"><button class="btn" id="mcGo">'+I("globe")+t("mcBtn")+'</button><button class="btn" id="hoGo">'+I("idc")+t("hoBtn")+'</button><button class="btn ghost" id="prGo">'+I("print")+t("prBtn")+'</button></div>':
@@ -3482,7 +3508,7 @@ function openHand(){
   metroStop();hush();cur=null;
   var c=cc(),P=profs(),d=getId(),rk=riskOf(d),o=tmLoad();
   var h='<div class="shead"><button class="back" id="bk">'+I("chevL")+t("back")+'</button></div>'+
-    '<h1 id="sheetT" tabindex="-1" class="pickh" style="font-size:calc(22px * var(--fs));color:var(--crimson)">'+t("hoT")+'</h1>'+
+    '<h1 id="sheetT" tabindex="-1" class="pickh" style="font-size:calc(22px * var(--fs));color:var(--crimson)">'+bi("hoT")+'</h1>'+
     '<div class="muted">'+t("hoS")+'</div>';
   if(!idHas(d)){h+='<div class="note" role="note" style="margin-top:12px">'+I("info")+'<div>'+t("mcEmpty")+'</div></div>';showSheet(h,callBtn(c));return}
   var bl=d.blood||"";
@@ -3557,7 +3583,7 @@ function openHelper(){
     '<button class="btn ghost" id="hlocBtn">'+I("pin")+t("locBtn")+'</button>'+info('<p>'+t("hlAml")+'</p><div class="src">'+t("srcT")+CO()+srcLine([108,109])+'</div>')+'</section>'+
     '<h2 class="secH"><b>'+t("hlAfterT")+'</b></h2><section class="card"><ul class="notes" style="margin-top:0">'+["hlA1","hlA2","hlA3"].map(function(k){return '<li>'+t(k)+'</li>'}).join("")+'</ul>'+
     '<div class="src">'+srcFold([106,107,105,200])+'</div></section>'+
-    '<h2 class="secH"><b>'+t("hmT")+'</b></h2><section class="card"><ul class="notes" style="margin-top:0">'+["hm1","hm2","hm3","hm4"].map(function(k){return '<li>'+t(k)+'</li>'}).join("")+'</ul>'+
+    '<h2 class="secH"><b>'+t("hmT")+'</b></h2><section class="card"><div class="golist">'+[["alone","check","hm1"],["silent","mute2","hm2"],["entry","key","hm3"],["print","print","hm4"]].map(function(x){return '<button class="gorow" data-h="'+x[0]+'">'+I(x[1])+'<span>'+t(x[2])+'</span>'+I("chevR","chev")+'</button>'}).join("")+'</div>'+
     '<div class="src">'+srcFold([117,118])+'</div>'+info('<div class="mcs">'+I("alert","s")+' '+t("hmPriv")+'</div>')+'</section>'+
     '<button class="btn" id="tmGo">'+I("clock")+t("hlTm")+'</button><button class="btn ghost" data-h="steps">'+t("hlCards")+'</button>'+awkHtml();
   showSheet(h,callBtn(c));awake(true);
@@ -3775,7 +3801,7 @@ document.addEventListener("click",function(e){
   if(el.id==="nfGo"){goHash("notify");return}
   if(el.id==="nfAdd"){closeSheet();goHash("me");setTimeout(function(){renderId(true);var f=document.querySelector('#idBox [data-f="ice"]');if(f)try{f.scrollIntoView({block:"center"});f.focus()}catch(x){}},60);return}
   if(el.id==="nfLocRe"){nfLocate();return}
-  if(el.id==="nfCopy"){var tv=$("nfTxt");copyText(tv?tv.value:nfMsg(),function(){var m=$("nfMsgS");if(m)m.textContent=t("nfCopied")});return}
+  if(el.id==="nfCopy"){var tv=$("nfTxt");copyText(tv?tv.value:nfMsg(),function(){var m=$("nfMsgS");if(m)m.textContent=t(wxOn()?"nfCopied":"nfCopiedX")});return}
   if(el.id==="nfWxGo"){var tv3=$("nfTxt"),m3=$("nfMsgS");copyText(tv3?tv3.value:nfMsg(),function(){if(m3)m3.textContent=t("nfWxDone");setTimeout(function(){try{location.href="weixin://"}catch(x){}},350)});return}
   if(el.id==="nfShare"){var tv2=$("nfTxt");navigator.share({text:tv2?tv2.value:nfMsg()}).catch(function(){});return}
   if(el.id==="hoGo"){goHash("hand");return}
@@ -3883,7 +3909,7 @@ bcNo:["这<b>不会</b>通知急救中心，也不会发出任何消息。有信
 bcThreat:["有人身威胁（被跟踪、有人闯入）时，声音和灯光会暴露你的位置。","If someone is threatening you (being followed, an intruder), sound and light will give away where you are."],
 bcModeT:["用在哪里","Where are you"],bcCity:["城市：连续警报","Town: continuous siren"],bcCityS:["吸引附近的人","Get people nearby to look"],
 bcMtn:["野外：山地求救信号","Outdoors: mountain distress signal"],bcMtnS:["一分钟 6 声长鸣，停一分钟，重复","6 long blasts in a minute, 1 minute pause, repeat"],
-bcSnd:["声音","Sound"],bcLt:["灯光","Light"],
+bcSnd:["声音","Sound"],bcLt:["灯光","Screen light"],
 bcHold:["按住 1 秒 开始","Press and hold 1 s to start"],bcHoldS:["按住才会开始，防止误触","Hold to start, so it doesn't go off by accident"],bcHoldMiss:["要按住 1 秒（看到按钮填满）才会开始。","Keep holding for 1 second (until the button fills) to start."],
 bcTest:["先试听 2 秒（小音量）","Test for 2 seconds (quiet)"],bcNeedOne:["声音和灯光至少选一个。","Choose sound, light or both."],
 bcTips:["<p>音量调到最大。开始后屏幕会保持常亮；锁屏或切到别的 App 后，声音可能会停。</p><p>iPhone 静音键打开时，本页已请求“播放”模式发声，但个别 iOS 版本可能仍被静音——请先试听一次。</p><p>野外：一分钟 6 声长鸣、停一分钟、再重复；听到回应（通常是 3 声）也不要停，救援人员靠声音找方向。能打电话时，英国打 999 或 112，先要警察，再要山地救援。</p><p>灯光每秒最多变化 1 次，低于无障碍标准每秒 3 次的上限；对光敏感的人请只用声音。</p>","<p>Turn the volume all the way up. The screen stays on while it runs; if you lock the phone or switch apps, the sound may stop.</p><p>On iPhone with the silent switch on, this page asks for “playback” audio, but some iOS versions may still mute it — test it once first.</p><p>Outdoors: six long blasts in a minute, stop for a minute, repeat; don't stop because you hear a reply (often 3 blasts) — rescuers use the sound to find you. If you can call: in the UK dial 999 or 112, ask for the police, then for Mountain Rescue.</p><p>The light changes at most once per second, below the accessibility limit of 3 flashes per second. If you are sensitive to flashing light, use sound only.</p>"],
@@ -4003,9 +4029,8 @@ function openBeacon(){
     '<button data-bm="city" aria-pressed="'+(BC.mode==="city")+'"><b>'+t("bcCity")+'</b><small>'+t("bcCityS")+'</small></button>'+
     '<button data-bm="mtn" aria-pressed="'+(BC.mode==="mtn")+'"><b>'+t("bcMtn")+'</b><small>'+t("bcMtnS")+'</small></button></div>'+
     '<div class="bcopts" role="group">'+bcOpt("snd")+bcOpt("lt")+'</div>'+
-    '<button class="btn red bchold" id="bcHold"><span>'+I("siren")+t("bcHold")+'</span></button><div class="muted" style="margin-top:6px">'+t("bcHoldS")+'</div>'+
+    '<button class="btn red bchold" id="bcHold"><span>'+I("siren")+t("bcHold")+'</span></button><div class="muted" id="bcMsg" role="status" style="margin-top:6px">'+t("bcHoldS")+'</div>'+
     '<div class="note" role="note" style="margin-top:12px">'+I("alert","s")+'<div>'+t("bcThreat")+'</div></div>'+
-    '<div class="muted" id="bcMsg" role="status" style="margin-top:6px"></div>'+
     '<button class="btn ghost" id="bcTest">'+I("vol","s")+t("bcTest")+'</button>'+
     '<button class="btn ghost" id="bcPb">'+I("sos","s")+t("bcPbGo")+'</button>'+
     '<button class="btn ghost" id="bcPrep">'+I("gear","s")+t("bcPrepGo")+'</button>'+
@@ -4036,7 +4061,7 @@ function openPrep(){
   showSheet(h,callBtn(c));
 }
 document.addEventListener("pointerdown",function(e){var b=e.target.closest&&e.target.closest("#bcHold");if(!b||BC.on)return;
-  audio();b.classList.add("hold");var m=$("bcMsg");if(m)m.textContent="";
+  audio();b.classList.add("hold");var m=$("bcMsg");if(m)m.textContent=t("bcHoldS");
   clearTimeout(BC.hold);BC.hold=setTimeout(function(){BC.hold=null;b.classList.remove("hold");bcStart()},1000)});
 function bcRel(e){var b=$("bcHold");if(BC.hold){clearTimeout(BC.hold);BC.hold=null;if(b)b.classList.remove("hold");
     if(e&&e.type==="pointerup"){var m=$("bcMsg");if(m)m.textContent=t("bcHoldMiss")}}
@@ -4052,7 +4077,7 @@ document.addEventListener("click",function(e){var el=e.target.closest&&e.target.
   if(el.id==="bcPb"){prime();goHash("help");return}
   if(el.id==="bcTest"){bcTest();return}
   if(el.dataset&&el.dataset.bm){BC.mode=el.dataset.bm;store("ec_bm",BC.mode==="mtn"?"mtn":null);document.querySelectorAll("[data-bm]").forEach(function(x){x.setAttribute("aria-pressed",x.dataset.bm===BC.mode?"true":"false")});return}
-  if(el.dataset&&el.dataset.bopt){var k=el.dataset.bopt;BC[k]=!BC[k];el.setAttribute("aria-pressed",BC[k]?"true":"false");var m=$("bcMsg");if(m)m.textContent=(!BC.snd&&!BC.lt)?t("bcNeedOne"):"";return}
+  if(el.dataset&&el.dataset.bopt){var k=el.dataset.bopt;BC[k]=!BC[k];el.setAttribute("aria-pressed",BC[k]?"true":"false");var m=$("bcMsg");if(m)m.textContent=(!BC.snd&&!BC.lt)?t("bcNeedOne"):t("bcHoldS");return}
 });
 document.addEventListener("keydown",function(e){if(BC.on&&e.key==="Escape"){e.stopImmediatePropagation();e.preventDefault();bcStop()}},true);
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&BC.on){audio();if(!wl)awake(true)}});
