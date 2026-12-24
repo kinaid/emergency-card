@@ -1388,6 +1388,8 @@ html.cmp .acts:not(.fit1) .act{min-height:96px;min-height:clamp(96px,14vh,128px)
 html.cmp .acts:not(.fit1) .act .sg{width:36px;height:36px;margin-bottom:6px}
 html.cmp .acts:not(.fit1) .act .sg .ic{width:21px;height:21px}
 }
+/* ===== v0.22.1: spacing where a sentence above the buttons was taken off ===== */
+@media screen{html.cmp .card.bk>.seg2:first-child,html.cmp .card>#locOut:empty:first-child+.btn{margin-top:0}}
 </style>
 </head>
 <body>
@@ -1415,7 +1417,7 @@ var _CFG=window.EC_CFG||{};
 var FEEDBACK_GOOGLE = _CFG.google||"";    
 var FEEDBACK_TENCENT = _CFG.tencent||"";  
 var GOOGLE_PREFILL_ENTRY = _CFG.googleEntry||"";
-var VERSION = "MVP v0.22.0";
+var VERSION = "MVP v0.22.1";
 var VERIFIED_ON = "2026-11-17";   
 var SITE_URL = "https://sos.kinaid.org/";
 var CONTENT_VER = "C5";
@@ -2599,8 +2601,10 @@ function viewSos(c){var d=C[c],h="";
   h+='<button class="helpbtn" id="nfGo"><span class="sg" aria-hidden="true">'+I("msg")+'</span><span><b>'+t("nfBtn")+'</b>'+lean('<small>'+t("nfBtnS")+'</small>')+'</span>'+I("chevR","chev")+'</button>';
   h+='<button class="helpbtn" id="helpGo"><span class="sg" aria-hidden="true">'+I("sos")+'</span><span><b>'+t("helpT")+'</b>'+lean('<small>'+t("helpS")+'</small>')+'</span>'+I("chevR","chev")+'</button>';
   h+='<button class="helpbtn" id="bcGo"><span class="sg" aria-hidden="true">'+I("siren")+'</span><span><b>'+t("bcGoT")+'</b>'+lean('<small>'+t("bcGoS")+'</small>')+'</span>'+I("chevR","chev")+'</button>';
-  h+='<button class="link" id="ppGo" style="margin-top:0">'+I("gear","s")+t("bcPrepGo")+'</button>';
-  h+='<button class="link" id="hmGo" style="margin-top:0">'+I("home","s")+t("hmGo")+'</button>';
+  /* v0.22.1: the Call page is buttons and numbers only. The two setup guides are opened from the notes page (and from the alarm page / My card); the UK silent-call steps from a button */
+  if(COMPACT&&c==="GB")h+=hbtn("silent","mute2","siT","hm2s");
+  h+=lean('<button class="link" id="ppGo" style="margin-top:0">'+I("gear","s")+t("bcPrepGo")+'</button>'+
+    '<button class="link" id="hmGo" style="margin-top:0">'+I("home","s")+t("hmGo")+'</button>');
   if(c==="XX")h+='<div class="note" role="note">'+I("alert")+'<div>'+esc(xxNoteTxt())+/* v0.19.0: note text may name the location-derived territory */'</div></div>';
   h+=staleNote(c);
   h+='<h2 class="secH" style="margin-top:6px"><b>'+t("local")+'</b>'+esc(nm(c))+'</h2><section class="card">';
@@ -2613,9 +2617,10 @@ function viewSos(c){var d=C[c],h="";
   if(d.src.length)h+='<div class="src">'+srcFold(d.src)+t("verOn")+CO()+esc(verOf(c))+'</div>';
   h+='</section>';
   h+=hospHtml(c);
-  h+=silentCard(c);
+  h+=lean(silentCard(c));
   h+=nonEmHtml(c);
-  h+='<h2 class="secH"><b>'+t("say")+'</b></h2><section class="card crit">'+sayListHtml()+
+  /* v0.22.1: "what to say" is shown when it is needed: on the page that opens after dialling, and under "Call for someone else" */
+  h+=(COMPACT?'<h2 class="secH"><b>'+t("hlLoc")+'</b></h2><section class="card">':'<h2 class="secH"><b>'+t("say")+'</b></h2><section class="card crit">'+sayListHtml())+
      '<div id="locOut" aria-live="polite"></div><button class="btn ghost" id="locBtn">'+I("pin")+t("locBtn")+'</button></section>';
   return h}
 
@@ -2724,8 +2729,8 @@ function fbBlock(c){
   var list=c==="CN"?[bq||bg]:(lang==="zh"?[bg,bq]:[bg||bq]).filter(Boolean);
   var pick=list[0];
   var h=list.map(function(x,i){return x.replace("{K}",i?" ghost":"")}).join("");
-  var cp=(bq&&list.indexOf(bq)>=0)?'<button class="btn ghost" id="fbCp">'+t("fbCp")+'</button><div class="muted" id="fbCpMsg" role="status"></div>':'';
-  return h+(COMPACT?'<div class="muted" style="margin-top:10px"><b>'+esc(fbCtx(c))+'</b></div>':'<div class="muted" style="margin-top:10px">'+t("fbCtx")+'：<b>'+esc(fbCtx(c))+'</b></div>')+cp+'<div class="muted" style="margin-top:10px">'+t("fbNoPII")+'</div>';
+  var cp=(bq&&list.indexOf(bq)>=0)?'<button class="btn ghost" id="fbCp">'+(COMPACT?t("copy")+' · '+esc(VERSION):t("fbCp"))+'</button><div class="muted" id="fbCpMsg" role="status"></div>':'';
+  return h+lean('<div class="muted" style="margin-top:10px">'+t("fbCtx")+'：<b>'+esc(fbCtx(c))+'</b></div>')+cp+lean('<div class="muted" style="margin-top:10px">'+t("fbNoPII")+'</div>');
 }
 
 var BT=["A+","A-","B+","B-","AB+","AB-","O+","O-"];
@@ -3405,7 +3410,7 @@ var NONEM={GB:["111","neGB",[220,13]],JP:["#7119","neJP",[3,4]],AU:["1800 022 22
 function nonEmHtml(c){var x=NONEM[c];if(!x)return "";var N=C[c].amb,num=x[0];
   var a=noTel(num)?'<div class="n nolink"><span>'+esc(t(x[1]))+'</span><b>'+esc(num)+'</b><span class="nh">'+t("manualDial")+'</span></div>':
     '<a class="n" href="'+tel(num.replace(/\s/g,""))+'" aria-label="'+esc(t(x[1])+SEP()+digits(num.replace(/\s/g,"")))+'"><span aria-hidden="true">'+esc(t(x[1]))+'</span><b aria-hidden="true">'+esc(num)+'</b></a>';
-  return '<h2 class="secH"><b>'+t("neT")+'</b></h2><section class="card nonem"><p style="margin:0;font-weight:800">'+esc(t("neLife").replace("{N}",N))+'</p><p style="margin:8px 0 0">'+t("neAsk")+'</p><div class="nums">'+a+'</div>'+
+  return '<h2 class="secH"><b>'+t("neT")+'</b></h2><section class="card nonem"><p style="margin:0;font-weight:800">'+esc(t("neLife").replace("{N}",N))+'</p>'+lean('<p style="margin:8px 0 0">'+t("neAsk")+'</p>')+'<div class="nums">'+a+'</div>'+
     '<div class="src">'+srcFold(x[2])+t("verOn")+CO()+"2026-12-07"+'</div></section>'}
 var RK_ORD=["ana","drug","latex","anticoag","pm","insulin","epi","preg","steroid","dm","g6pd"];
 function rkSort(rk){return rk.slice().sort(function(a,b){return RK_ORD.indexOf(a.k)-RK_ORD.indexOf(b.k)})}
@@ -3653,7 +3658,7 @@ function openPrint(){
     '<h2 class="secH"><b>'+t("prB")+'</b></h2>'+lean('<div class="muted">'+t("prBS")+'</div>')+'<div class="prv">'+bandHtml(c,d,1)+'</div>'+
     '<div class="note red" role="alert" id="prOverB" hidden>'+I("alert")+'<div>'+t("prOverB")+'</div></div>'+
     '<button class="btn" data-print="b">'+I("print")+t("prGo")+'</button>'+info(t("prBNfc")+'<div class="src">'+t("srcT")+CO()+srcLine([182])+'</div>')+
-    pxPrintNote()+'<p class="muted">'+t("prPriv")+'</p>'+info('<p>'+t("prQr")+'</p><p>'+t("prHow")+'</p><div class="src">'+t("srcT")+CO()+srcLine([100,102])+'</div>');
+    pxPrintNote()+lean('<p class="muted">'+t("prPriv")+'</p>')+info('<p>'+t("prQr")+'</p><p>'+t("prHow")+'</p><div class="src">'+t("srcT")+CO()+srcLine([100,102])+'</div>');
   showSheet(h,callBtn(c));
   try{var over=[].some.call(document.querySelectorAll("#sheetBody .wface,#sheetBody .wbody,#sheetBody .wal,#sheetBody .wice"),function(x){return x.scrollHeight>x.clientHeight+2});$("prOver").hidden=!over}catch(e){}
   try{var ob=[].some.call(document.querySelectorAll("#sheetBody .band .bt div"),function(x){return x.scrollWidth>x.clientWidth+1});$("prOverB").hidden=!ob}catch(e){}
@@ -4105,7 +4110,7 @@ var BK_KEYS=["ec_prof","ec_id","ec_tm","ec_lang","ec_ui","ec_theme","ec_mode","e
 var BK={enc:false,file:null,pend:null};
 function bkHtml(){var w=inWx();
   return '<h2 class="secH" id="bkH" tabindex="-1"><b>'+t("bkT")+'</b></h2><section class="card bk">'+lean('<div>'+t("bkS")+'</div><div class="note" role="note" style="margin:12px 0 0">'+I("info","s")+'<div>'+t("bkEasy")+'</div></div>')+
-    '<div class="note" role="note" style="margin:'+(COMPACT?'0':'12px 0 0')+'">'+I("alert","s")+'<div>'+t("bkWarn")+'</div></div>'+
+    lean('<div class="note" role="note" style="margin:12px 0 0">'+I("alert","s")+'<div>'+t("bkWarn")+'</div></div>')+
     (w?'<div class="note" role="note" style="margin:12px 0 0">'+I("info","s")+'<div>'+t("bkWx")+'</div></div>':'')+
     '<div class="seg2" role="group" aria-label="'+esc(t("bkT"))+'"><button data-bkenc="0" aria-pressed="'+(!BK.enc)+'">'+t("bkPlain")+'</button><button data-bkenc="1" aria-pressed="'+BK.enc+'">'+I("lock","s")+t("bkEncO")+'</button></div>'+
     '<div id="bkPw"'+(BK.enc?'':' hidden')+'><label for="bkP1">'+t("bkP1")+'</label><input id="bkP1" type="password" autocomplete="new-password" minlength="8">'+
