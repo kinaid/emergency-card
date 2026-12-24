@@ -1,8 +1,10 @@
 /* Emergency Card offline cache. The version comes from package.json at build time. */
-var V = "ec-v0.22.1";
+var V = "ec-v0.23.0";
 var FILES = ["./", "notes.html", "config.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "qr-wechat.png", "qr-share.png", "borders.js"];
 /* v0.20.0: one file per local language, all cached so the page changes language offline too. A missing one must not block installation. */
 var LANGS = "zht ja ko th km ms vi id fil hi ar fr de it es".split(" ").map(function (k) { return "l-" + k + ".js"; });
+/* v0.23.0: the notes page has its own language files */
+var NOTES = LANGS.map(function (f) { return f.replace("l-", "n-"); });
 
 /* v0.21.1: Cloudflare redirects notes.html to /notes. Browsers refuse to open a page from a stored response that was redirected, so store a clean copy. */
 function plain(res) {
@@ -14,12 +16,12 @@ self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(V).then(function (c) {
     /* Bypass the browser cache on install so the newest files are fetched */
     /* config.js is optional: a missing file must not block installation, or phones stay on the old version */
-    return Promise.all(FILES.concat(LANGS).map(function (f) {
+    return Promise.all(FILES.concat(LANGS, NOTES).map(function (f) {
       var p = fetch(new Request(f, { cache: "reload" })).then(function (res) {
         if (!res.ok) throw new Error(f);
         return plain(res);
       }).then(function (res) { return c.put(f, res); });
-      return f === "config.js" || LANGS.indexOf(f) >= 0 ? p.catch(function () {}) : p;
+      return f === "config.js" || /^[ln]-/.test(f) ? p.catch(function () {}) : p;
     }));
   }).then(function () { return self.skipWaiting(); }));
 });
