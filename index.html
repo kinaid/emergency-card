@@ -88,12 +88,11 @@ header.top{position:fixed;top:0;left:0;right:0;z-index:30;background:var(--bg-ca
 
 nav.bnav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg-card);border-top:1px solid var(--border-card);
   box-shadow:0 -2px 10px rgba(0,0,0,.05);padding-bottom:env(safe-area-inset-bottom)}
-.bnav-in{max-width:600px;margin:0 auto;min-height:var(--nav-h);display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px 6px}
+.bnav-in{max-width:600px;margin:0 auto;min-height:var(--nav-h);display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px 6px}
 .tab{border-radius:var(--radius-md);color:var(--text-muted);font-size:calc(17px * var(--fs));font-weight:700;line-height:1.1;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;white-space:nowrap}
 .tab .ic{width:22px;height:22px}
 .tab[aria-current="page"]{background:var(--bg-subtle);color:var(--text-primary)}
-.tab.sos .ic{color:var(--crimson)}
 body.sheet-on nav.bnav{display:none}
 
 .dock{position:fixed;left:0;right:0;z-index:45;bottom:max(var(--nav-real,0px),calc(var(--navin-real,var(--nav-h)) + 1px + env(safe-area-inset-bottom)));
@@ -724,7 +723,6 @@ html.hugetext .swh{display:none}
 .bchoice[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#FFFFFF}
 .cat[aria-pressed="true"]:not([data-cat="life"]),.chip2[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#FFFFFF}
 .tab[aria-current="page"]{background:var(--brand-tint);color:var(--brand-text)}
-.tab.sos[aria-current="page"]{color:var(--crimson)}
 .snav .nx{background:var(--brand);color:#FFFFFF}
 .prog i.d{background:var(--brand)}
 .stepcard .sn{background:var(--brand)}
@@ -848,9 +846,6 @@ nav.bnav{background:var(--bar-glass);-webkit-backdrop-filter:saturate(180%) blur
   transition:transform .08s,background .08s;margin:0}
 .tab:active{background:var(--key-press);transform:scale(.96);box-shadow:inset 0 1px 3px rgba(15,23,42,.25)}
 .tab[aria-current="page"]{background:var(--gloss),linear-gradient(180deg,var(--tile-a) 0%,var(--tile-b) 100%);color:#FFFFFF;border-color:rgba(255,255,255,.3);box-shadow:var(--gloss-shadow)}
-.tab.sos .ic{color:var(--crimson)}
-.tab.sos[aria-current="page"]{color:#FFFFFF}
-.tab.sos[aria-current="page"] .ic{color:#FFFFFF}
 header.top,.shead{background:var(--bar-glass);border-bottom:1px solid var(--gl-edge)}
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
   body,.sheet{background:var(--bg-canvas)}
@@ -952,9 +947,6 @@ nav.bnav{background:var(--tabbar)!important;-webkit-backdrop-filter:none!importa
 .tab:active{background:var(--bg-subtle)!important;transform:none}
 .tab[aria-current="page"]{background:transparent!important;color:var(--brand-text)!important;box-shadow:inset 0 4px 0 var(--brand)!important}
 .tab[aria-current="page"] .ic{color:var(--brand-text)}
-.tab.sos .ic{color:var(--crimson)}
-.tab.sos[aria-current="page"],.tab.sos[aria-current="page"] .ic{color:var(--brand-text)!important}
-.tab.sos[aria-current="page"] .ic{color:var(--crimson)!important}
 .prog i{border-radius:0}
 }
 @media screen and (prefers-contrast:more){.card,.list,.extra,.metro,.steps li,.stepcard{border-color:var(--border-strong)}}
@@ -1061,7 +1053,6 @@ html.maxtext .steps li,html.maxtext .say li{flex-direction:column;gap:8px}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pendN{color:#FBBF24;border-color:#F59E0B}}
 :root[data-theme="dark"] .pendN{color:#FBBF24;border-color:#F59E0B}
 .oldtag{display:inline-block;margin-left:6px;padding:0 8px;border-radius:999px;border:1px solid var(--border-strong,#9CA3AF);font-size:calc(13px * var(--fs));font-weight:800;vertical-align:middle}
-.nonem .n{margin-top:8px}
 .nojs{max-width:640px;margin:16px auto;padding:16px;border:3px solid #B91C1C;border-radius:14px;background:#FFFFFF;color:#111111;font:18px/1.5 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
 .nojs a{display:block;margin:10px 0;padding:12px;border-radius:10px;background:#B91C1C;color:#FFFFFF;font-size:22px;font-weight:800;text-decoration:none;text-align:center}
 .nojs p{margin:6px 0}
@@ -1231,10 +1222,8 @@ body:not(.sheet-on) .dock .ucf{background:var(--k-card)!important}
 nav.bnav{background:var(--k-hdr)!important;-webkit-backdrop-filter:saturate(1.6) blur(14px)!important;backdrop-filter:saturate(1.6) blur(14px)!important;border-top:1px solid var(--k-line)!important}
 .tab{color:var(--k-mute)!important;font-weight:600;gap:4px}
 .tab .ic{box-sizing:content-box;padding:3px 16px;border-radius:99px;transition:background .15s}
-.tab[aria-current="page"],.tab.sos[aria-current="page"]{box-shadow:none!important;color:var(--k-text)!important;font-weight:700}
+.tab[aria-current="page"]{box-shadow:none!important;color:var(--k-text)!important;font-weight:700}
 .tab[aria-current="page"] .ic{background:var(--k-brand-tint);color:var(--k-brand-text)!important}
-.tab.sos .ic{color:var(--k-red-text)!important}
-.tab.sos[aria-current="page"] .ic{background:var(--k-red-tint);color:var(--k-red-text)!important}
 
 /* step dots and lists */
 .stepcard .sn,.prog i.d{background:var(--k-brand)}
@@ -1313,8 +1302,6 @@ header.top .lsw{margin-inline-start:auto}
 .act .sg{width:32px;height:32px;margin-bottom:4px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;background:var(--k-brand-tint);color:var(--k-brand-text)}
 .act .sg .ic{width:19px;height:19px}
 #stGo .sg{background:var(--t-red-bg)!important;color:var(--t-red)!important}
-.act.wide{flex-direction:row;align-items:center;gap:12px;width:100%;min-height:64px;margin-top:10px}
-.act.wide .sg{margin:0;flex:none}.awt{flex:1;min-width:0}.act.wide .chev{flex:none;color:var(--k-mute)}
 .acts.fit1{gap:8px}
 .acts.fit1 .act{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-content:center;min-height:62px}
 .acts.fit1 .act .sg{grid-row:1/3;align-self:center;margin:0}
@@ -1390,6 +1377,18 @@ html.cmp .acts:not(.fit1) .act .sg .ic{width:21px;height:21px}
 }
 /* ===== v0.22.1: spacing where a sentence above the buttons was taken off ===== */
 @media screen{html.cmp .card.bk>.seg2:first-child,html.cmp .card>#locOut:empty:first-child+.btn{margin-top:0}}
+/* ===== v0.24.0: one emergency page ===== */
+@media screen{
+html.cmp .acts+.helpbtn{margin-top:10px}
+html.cmp .pickh+.card.hosp{margin-top:14px}
+.hosp .hs:empty{display:none}
+}
+.nlife{margin:0 0 12px;font-weight:700}
+.nlife.sep{margin-top:14px;padding-top:14px;border-top:1px solid var(--hair)}
+#nums .nlife+.nums{margin-top:0}
+@media screen{html.cmp .pickh+.keyn,html.cmp .pickh+.note{margin-top:14px}html.cmp :is(.keyn,.note)+.card.hosp{margin-top:12px}}
+/* the room at the end of the page is the same with and without the call bar; otherwise the bar covers the last numbers when a person first reaches the end */
+body.bigseen{padding-bottom:calc(max(var(--nav-real,0px),calc(var(--navin-real,var(--nav-h)) + 1px + env(safe-area-inset-bottom))) + var(--dock-real,96px) + 16px)}
 </style>
 </head>
 <body>
@@ -1417,7 +1416,7 @@ var _CFG=window.EC_CFG||{};
 var FEEDBACK_GOOGLE = _CFG.google||"";    
 var FEEDBACK_TENCENT = _CFG.tencent||"";  
 var GOOGLE_PREFILL_ENTRY = _CFG.googleEntry||"";
-var VERSION = "MVP v0.23.0";
+var VERSION = "MVP v0.24.0";
 var VERIFIED_ON = "2026-11-17";   
 var SITE_URL = "https://sos.kinaid.org/";
 var CONTENT_VER = "C5";
@@ -2358,12 +2357,14 @@ function geoLoad(cb){
 /* re-draw without disturbing a card, sheet, form or step list the person may be using; the call bar is always updated */
 function geoRefresh(f){
   var h=location.hash.slice(1);
-  if((tab==="home"||tab==="sos")&&(h===""||h==="sos")){
+  if(tab==="home"&&(h===""||h==="sos")){
     /* v0.19.0: a background redraw keeps keyboard / screen-reader focus on the same element (matched by id) when it still exists */
     var fid="";try{fid=(document.activeElement&&document.activeElement.id)||""}catch(x){}
     render();
     if(fid){try{var fe=$(fid);if(fe)fe.focus({preventScroll:true})}catch(x){}}
     if(f)geoShow();return}
+  /* v0.24.0: these pages show the number in their text and hold nothing the person typed, so they are drawn again when the country changed while they were open */
+  if(/^(hosp|helper|help|after)$/.test(h)&&sheetC!==cc()){render();return}
   GEO.dirty=true;try{$("dock").innerHTML=callBtn(cc())}catch(e){}}
 /* after a location run the person tapped: bring the result block into view and move focus to it (never for automatic runs) */
 function geoShow(){try{var e=$("geoRes");if(e&&e.firstChild){var y=e.getBoundingClientRect().top+(window.pageYOffset||0)-90;window.scrollTo(0,y>0?y:0);e.focus({preventScroll:true})}}catch(x){}}
@@ -2486,15 +2487,16 @@ function fitText(){try{var w=probeEl().getBoundingClientRect().width/100;
 function fitChrome(){try{var r=document.documentElement.style,h=document.querySelector("header.top"),n=$("nav"),d=$("dock");
   if(h)r.setProperty("--top-real",h.offsetHeight+"px");
   if(n&&n.offsetHeight)r.setProperty("--nav-real",n.offsetHeight+"px");var ni=$("navIn");if(ni&&ni.offsetHeight)r.setProperty("--navin-real",ni.offsetHeight+"px");
-  if(d)r.setProperty("--dock-real",d.offsetHeight+"px")}catch(e){}}
+  if(d&&d.offsetHeight>40)r.setProperty("--dock-real",d.offsetHeight+"px")/* v0.24.0: a hidden or still empty bar is not measured, so the page end does not jump */}catch(e){}}
 (function(){var q=null;function later(){if(q)return;q=(window.requestAnimationFrame||setTimeout)(function(){q=null;fitText()})}
   try{if(window.ResizeObserver){var ro=new ResizeObserver(later);ro.observe(probeEl());
     ["nav","navIn","dock"].forEach(function(id){var e=$(id);if(e){try{ro.observe(e,{box:"border-box"})}catch(_){ro.observe(e)}}});var h=document.querySelector("header.top");if(h)ro.observe(h)}}catch(e){}
   window.addEventListener("resize",later);window.addEventListener("orientationchange",later);
   try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(later)}catch(e){}})();
 
-var TABS=[["home","","aid","tabHome"],["sos","sos","sos","tabSos"],["me","me","user","tabMe"],["more","more","dots","tabMore"]];
-var TABN={"":"home",sos:"sos",me:"me",more:"more"};
+var TABS=[["home","","aid","tabHome"],["me","me","user","tabMe"],["more","more","dots","tabMore"]];
+/* v0.24.0: First aid and Call are one page. Old links to #sos open it. */
+var TABN={"":"home",sos:"home",me:"me",more:"more"};
 var tab=TABN[location.hash.slice(1)]||"home";
 /* three buttons at most: local language, English, and (v0.23.0) the person's own language; Chinese when the phone is in English, in the local language or in one we do not have */
 function lswHtml(){var l=localOf(cc()),now=UIL==="auto"?l:UIL,a=[];
@@ -2509,7 +2511,7 @@ function setUI(k){UIL=(k===localOf(cc())||k==="auto")?"auto":k;LGQ=null;store("e
   if(/[?&]lang=/.test(location.search))try{history.replaceState(null,"",location.pathname+location.search.replace(/([?&])lang=[a-z]+&?/,"$1").replace(/[?&]$/,"")+location.hash)}catch(e){}
   render()}
 function navHtml(){return TABS.map(function(x){
-  return '<button class="tab'+(x[0]==="sos"?" sos":"")+'" data-tab="'+x[1]+'"'+(tab===x[0]?' aria-current="page"':'')+'>'+I(x[2])+'<span>'+t(x[3])+'</span></button>'}).join("")}
+  return '<button class="tab" data-tab="'+x[1]+'"'+(tab===x[0]?' aria-current="page"':'')+'>'+I(x[2])+'<span>'+t(x[3])+'</span></button>'}).join("")}
 
 var tri=0; 
 function triHtml(){
@@ -2548,15 +2550,34 @@ var dip=null;
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dip=e;var b=$("instBtn");if(b)b.hidden=false});
 window.addEventListener("appinstalled",function(){dip=null;var s=$("instSec");if(s)s.hidden=true});
 
-function viewHome(c){var h=heroHtml(c)+bigCall(c)+confHtml(c),gr=geoTop()+geoCand(c),kn=KEYN[c];
+function viewHome(c){var h=heroHtml(c)+bigCall(c)+confHtml(c),gr=geoTop()+geoCand(c);
   h+=gr?'<div id="geoRes" tabindex="-1">'+gr+'</div>':'';
-  if(c==="XX")h+='<div class="note" role="note">'+I("alert")+'<div>'+esc(xxNoteTxt())+'</div></div>';
-  h+=staleNote(c);
-  if(kn)h+='<div class="keyn" role="note">'+I("info","s")+'<div>'+esc(L(kn))+E2(kn)+'</div></div>';
-  h+='<div class="acts">'+actHtml("stGo","aid","hStep","hStepS")+actHtml("helpGo","users","hPass","hPassS")+actHtml("nfGo","msg","nfBtn","hFamS")+actHtml("bcGo","siren",COMPACT?"hNoSigS":"hNoSig","hNoSigS")+'</div>';
-  h+='<button class="act wide" id="hospGo"><span class="sg" aria-hidden="true">'+I("pin")+'</span><span class="awt"><b>'+t("qaHosp")+'</b>'+E2k("qaHosp")+'</span>'+I("chevR","chev")+'</button>';
+  h+=numNote(c)+staleNote(c);
+  /* v0.24.0: every action once. "What to say on the call" opens the page that was called "Call for someone else" */
+  h+='<div class="acts">'+actHtml("stGo","aid","hStep","hStepS")+actHtml("helperGo","phone","say","helpOS")+actHtml("helpGo","users","hPass","hPassS")+actHtml("nfGo","msg","nfBtn","hFamS")+actHtml("hospGo","pin","qaHosp","hospH")+actHtml("bcGo","siren",COMPACT?"hNoSigS":"hNoSig","hNoSigS")+'</div>';
+  if(c==="GB")h+=hbtn("silent","mute2","siT","hm2s");
+  h+=numsHtml(c);
   if(!COMPACT)h+='<div class="note slim" role="note">'+I("info","s")+'<div>'+t("betaS")+(c==="GB"?'<br>'+t("indep"):'')+'</div></div>';
   return h}
+/* notes that change which number to dial: NOTETOP is shown under the big number, NOTEKEEP next to the other numbers. All other notes are on the notes page. */
+var NOTETOP={CA:1},NOTEKEEP={TH:[1]};
+/* whether the number works here: shown under the number on the main page and on the hospital page */
+function numNote(c){var n=KEYN[c]||(NOTETOP[c]?C[c].notes[NOTETOP[c]]:null);
+  return (c==="XX"?'<div class="note" role="note">'+I("alert")+'<div>'+esc(xxNoteTxt())+'</div></div>':'')+(n?'<div class="keyn" role="note">'+I("info","s")+'<div>'+esc(L(n))+E2(n)+'</div></div>':'')}
+function numTile(num,lb){var n=num.replace(/\s/g,"");
+  return noTel(num)?'<div class="n nolink"><span>'+esc(lb)+'</span><b>'+esc(num)+'</b><span class="nh">'+t("manualDial")+'</span></div>':
+    '<a class="n" href="'+tel(n)+'" aria-label="'+esc(lb+SEP()+digits(n))+'"><span aria-hidden="true">'+esc(lb)+'</span><b aria-hidden="true">'+esc(num)+'</b></a>'}
+/* the other local numbers, each once. The free advice line (NONEM) is one of them, with the sentence that life-threatening cases call the ambulance first */
+function numsHtml(c){var d=C[c],x=NONEM[c],a=d.nums.filter(function(n){return !x||n[0]!==x[0]}).map(function(n){return numTile(n[0],L([n[1],n[2]]))});
+  var ns=COMPACT?(NOTEKEEP[c]||[]).map(function(i){return d.notes[i]}):d.notes;
+  if(!a.length&&!ns.length&&!x)return "";
+  return '<h2 class="secH" id="numsH"><b>'+t("local")+'</b>'+esc(nm(c))+'</h2><section class="card" id="nums" aria-labelledby="numsH">'+
+    (a.length?'<div class="nums">'+a.join("")+'</div>':'')+
+    (ns.length?'<ul class="notes">'+ns.map(function(n){return '<li>'+esc(L(n))+E2(n)+'</li>'}).join("")+'</ul>':'')+
+    (x?'<p class="nlife'+(a.length?' sep':'')+'">'+esc(t("neLife").replace("{N}",d.amb))+'</p><div class="nums">'+numTile(x[0],t(x[1]))+'</div>':'')+
+    lean('<div class="src">'+srcFold(d.src.concat(x?x[2]:[]))+t("verOn")+CO()+esc(verOf(c))+'</div>')+'</section>'}
+function openHosp(){metroStop();hush();cur=null;var c=cc();
+  showSheet('<div class="shead"><button class="back" id="bk">'+I("chevL")+t("back")+'</button></div><h1 id="sheetT" tabindex="-1" class="pickh">'+t("hospH")+'</h1>'+numNote(c)+hospHtml(c),callBtn(c));awake(false)}
 /* after the call: say how the person is now -> the right card */
 function openAfter(){
   metroStop();hush();cur=null;
@@ -2597,41 +2618,11 @@ function hospHtml(c){var N=C[c].amb,cn=c==="CN",b=[];
   var o=HOSP_OFF[c];if(o)b.push('<a class="btn ghost" target="_blank" rel="noopener" href="'+o[1]+'">'+esc(t("hospOff").replace("{s}",t(o[0])))+'</a>');
   var ios=cn||isIOS(),old=ios?'<p class="ht"><a target="_blank" rel="noopener" href="'+esc(aOld(c))+'">'+t("hospOld")+'</a></p>':"";
   var srcs=[87].concat(ios?[88,97]:[]).concat(cn?[89]:[]).concat(o?[o[2]]:[]);
-  return '<h2 class="secH" id="hospH" tabindex="-1"><b>'+t("hospH")+'</b></h2><section class="card hosp" id="hosp" aria-labelledby="hospH">'+
+  return '<section class="card hosp" id="hosp" aria-labelledby="sheetT">'+
     '<p class="hw">'+I("alert","s")+' '+esc(t("hospWarn").replace("{N}",N))+'</p>'+
     '<div class="hb">'+b.join("")+'</div><div class="hs" id="hospMsg" aria-live="polite"></div>'+
     info(old+'<p class="ht">'+t("hospNote")+'</p><p class="ht">'+t(cn?"hospPrivCN":"hospPriv")+'</p>'+
     '<div class="src">'+srcFold(srcs)+'</div>')+'</section>'}
-
-/* notes that change which number to dial or whether it works stay next to the numbers; the short KEYN line replaces the longer note where there is one */
-var NOTEKEEP={TH:[1],CA:[1]};
-function viewSos(c){var d=C[c],h="";
-  h+='<button class="helpbtn" id="helperGo"><span class="sg" aria-hidden="true">'+I("phone")+'</span><span><b>'+t("helpOT")+'</b>'+lean('<small>'+t("helpOS")+'</small>')+'</span>'+I("chevR","chev")+'</button>';
-  h+='<button class="helpbtn" id="nfGo"><span class="sg" aria-hidden="true">'+I("msg")+'</span><span><b>'+t("nfBtn")+'</b>'+lean('<small>'+t("nfBtnS")+'</small>')+'</span>'+I("chevR","chev")+'</button>';
-  h+='<button class="helpbtn" id="helpGo"><span class="sg" aria-hidden="true">'+I("sos")+'</span><span><b>'+t("helpT")+'</b>'+lean('<small>'+t("helpS")+'</small>')+'</span>'+I("chevR","chev")+'</button>';
-  h+='<button class="helpbtn" id="bcGo"><span class="sg" aria-hidden="true">'+I("siren")+'</span><span><b>'+t("bcGoT")+'</b>'+lean('<small>'+t("bcGoS")+'</small>')+'</span>'+I("chevR","chev")+'</button>';
-  /* v0.22.1: the Call page is buttons and numbers only. The two setup guides are opened from the notes page (and from the alarm page / My card); the UK silent-call steps from a button */
-  if(COMPACT&&c==="GB")h+=hbtn("silent","mute2","siT","hm2s");
-  h+=lean('<button class="link" id="ppGo" style="margin-top:0">'+I("gear","s")+t("bcPrepGo")+'</button>'+
-    '<button class="link" id="hmGo" style="margin-top:0">'+I("home","s")+t("hmGo")+'</button>');
-  if(c==="XX")h+='<div class="note" role="note">'+I("alert")+'<div>'+esc(xxNoteTxt())+/* v0.19.0: note text may name the location-derived territory */'</div></div>';
-  h+=staleNote(c);
-  h+='<h2 class="secH" style="margin-top:6px"><b>'+t("local")+'</b>'+esc(nm(c))+'</h2><section class="card">';
-  if(d.nums.length){h+='<div class="nums">'+d.nums.map(function(n){var lb=L([n[1],n[2]]);
-     if(noTel(n[0]))return '<div class="n nolink"><span>'+esc(lb)+'</span><b>'+esc(n[0])+'</b><span class="nh">'+t("manualDial")+'</span></div>';
-     return '<a class="n" href="'+tel(n[0])+'" aria-label="'+esc(lb+SEP()+digits(n[0]))+'"><span aria-hidden="true">'+esc(lb)+'</span><b aria-hidden="true">'+esc(n[0])+'</b></a>'}).join("")+'</div>'}
-  var ns=COMPACT?(KEYN[c]?[KEYN[c]]:(NOTEKEEP[c]||[]).map(function(i){return d.notes[i]})):d.notes;
-  if(!d.nums.length&&COMPACT)h+='<div class="nums"><a class="n" href="'+tel(d.amb)+'" aria-label="'+esc(t("callAmb")+SEP()+digits(d.amb))+'"><span aria-hidden="true">'+t("ambLbl")+'</span><b aria-hidden="true">'+esc(d.amb)+'</b></a></div>';
-  if(ns.length)h+='<ul class="notes"'+(d.nums.length||COMPACT?'':' style="margin-top:0"')+'>'+ns.map(function(n){return '<li>'+esc(L(n))+E2(n)+'</li>'}).join("")+'</ul>';
-  if(d.src.length)h+='<div class="src">'+srcFold(d.src)+t("verOn")+CO()+esc(verOf(c))+'</div>';
-  h+='</section>';
-  h+=hospHtml(c);
-  h+=lean(silentCard(c));
-  h+=nonEmHtml(c);
-  /* v0.22.1: "what to say" is shown when it is needed: on the page that opens after dialling, and under "Call for someone else" */
-  h+=(COMPACT?'<h2 class="secH"><b>'+t("hlLoc")+'</b></h2><section class="card">':'<h2 class="secH"><b>'+t("say")+'</b></h2><section class="card crit">'+sayListHtml())+
-     '<div id="locOut" aria-live="polite"></div><button class="btn ghost" id="locBtn">'+I("pin")+t("locBtn")+'</button></section>';
-  return h}
 
 function viewMe(){
   if(COMPACT)return '<div id="idBox"></div><button class="btn ghost" data-h="athome">'+I("home","s")+t("hmGo")+'</button><button class="btn ghost" data-h="medid">'+I("phone","s")+t("hm2b")+'</button>';
@@ -2701,7 +2692,7 @@ function viewMore(c){var h=aboutHtml(c);
   return h}
 
 function renderMain(){
-  var c=cc(),h=tab==="sos"?viewSos(c):tab==="me"?viewMe():tab==="more"?viewMore(c):viewHome(c);
+  var c=cc(),h=tab==="me"?viewMe():tab==="more"?viewMore(c):viewHome(c);
   $("app").innerHTML=h;notesLang();
   $("navIn").innerHTML=navHtml();
   if(tab==="me")renderId(false);
@@ -2752,8 +2743,9 @@ function phoneIn(s){var m=/\+?\d[\d\s\-()]{4,}\d/.exec(s||"");if(!m)return "";va
 function fval(v){return v?'<div class="fv">'+esc(v)+'</div>':'<div class="fv none">'+t("none")+'</div>'}
 
 var cur=null,lastFocus=null;
+var sheetC="";/* country the open page was drawn for */
 function showSheet(html,dockHtml,keepScroll){
-  var s=$("sheet");
+  var s=$("sheet");sheetC=cc();
   if(!s.classList.contains("on"))lastFocus=document.activeElement;
   $("sheetBody").innerHTML=html;$("dock").innerHTML=dockHtml;
   s.classList.add("on");if(!keepScroll)s.scrollTop=0;document.body.style.overflow="hidden";document.body.classList.add("sheet-on");dockVis();
@@ -3015,6 +3007,7 @@ function route(){var h=location.hash.slice(1);
   if(h==="cf"){openConfirm();return}
   if(h==="help"){openHelp();return}
   if(h==="after"){openAfter();return}
+  if(h==="hosp"){openHosp();return}
   if(h==="steps"){openSteps();return}
   if(h==="beacon"){openBeacon();return}
   if(h==="prep"){openPrep();return}
@@ -3421,11 +3414,6 @@ function sayListHtml(){return '<div style="display:flex;justify-content:flex-end
   lean('<div class="mcs"><span class="pend">'+t("pendT")+'</span> '+t("sayPend")+'</div>')+
   '<div class="src">'+srcFold([105,106,197,200,202,219,198,199,201])+'</div>'}
 var NONEM={GB:["111","neGB",[220,13]],JP:["#7119","neJP",[3,4]],AU:["1800 022 222","neAU",[195]],NZ:["0800 611 116","neNZ",[216]],DE:["116117","neDE",[217,215]]};
-function nonEmHtml(c){var x=NONEM[c];if(!x)return "";var N=C[c].amb,num=x[0];
-  var a=noTel(num)?'<div class="n nolink"><span>'+esc(t(x[1]))+'</span><b>'+esc(num)+'</b><span class="nh">'+t("manualDial")+'</span></div>':
-    '<a class="n" href="'+tel(num.replace(/\s/g,""))+'" aria-label="'+esc(t(x[1])+SEP()+digits(num.replace(/\s/g,"")))+'"><span aria-hidden="true">'+esc(t(x[1]))+'</span><b aria-hidden="true">'+esc(num)+'</b></a>';
-  return '<h2 class="secH"><b>'+t("neT")+'</b></h2><section class="card nonem"><p style="margin:0;font-weight:800">'+esc(t("neLife").replace("{N}",N))+'</p>'+lean('<p style="margin:8px 0 0">'+t("neAsk")+'</p>')+'<div class="nums">'+a+'</div>'+
-    '<div class="src">'+srcFold(x[2])+t("verOn")+CO()+"2026-12-07"+'</div></section>'}
 var RK_ORD=["ana","drug","latex","anticoag","pm","insulin","epi","preg","steroid","dm","g6pd"];
 function rkSort(rk){return rk.slice().sort(function(a,b){return RK_ORD.indexOf(a.k)-RK_ORD.indexOf(b.k)})}
 function baseTag(){return ' <span class="oldtag">'+bi("baseTagT")+'</span>'}
@@ -3613,7 +3601,7 @@ function openHelper(){
   metroStop();hush();cur=null;
   var c=cc(),N=C[c].amb;
   var h='<div class="shead"><button class="back" id="bk">'+I("chevL")+t("back")+'</button></div>'+
-    '<h1 id="sheetT" tabindex="-1" class="pickh" style="color:var(--crimson)">'+t("hlT")+'</h1>'+
+    '<h1 id="sheetT" tabindex="-1" class="pickh" style="color:var(--crimson)">'+t("say")+'</h1>'+
     '<p class="hlc">'+I("phone")+' '+esc(t("hlCall").replace("{N}",N))+'</p>'+
     (c==="XX"?'<div class="note" role="note">'+I("alert")+'<div>'+esc(xxNoteTxt())+/* v0.19.0: note text may name the location-derived territory */'</div></div>':'')+
     '<h2 class="secH"><b>'+t("hlSayT")+'</b></h2><section class="card crit">'+sayListHtml()+'</section>'+
@@ -3747,12 +3735,13 @@ function swCls(){return cur&&cur.dir?(cur.dir>0?" in-r":" in-l"):""}
   sh.addEventListener("touchcancel",function(){sw=null},{passive:true});
 })();
 
-document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a.bigcall,a.call");if(!a||document.body.classList.contains("sheet-on"))return;
-  if(tab!=="home"&&tab!=="sos")return;prime();
-  setTimeout(function(){if(!document.body.classList.contains("sheet-on"))goHash("after")},700)});/* v0.20.0: delay lets the phone's own call prompt open first */
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a.bigcall,a.call");var hp=function(){return location.hash==="#hosp"||!document.body.classList.contains("sheet-on")};if(!a||!hp())return;
+  if(tab!=="home")return;prime();
+  setTimeout(function(){if(hp())goHash("after")},700)});/* v0.20.0: delay lets the phone's own call prompt open first */
 function goTab(k){
   var h=k||"";
-  if((TABN[h]||"home")===tab&&location.hash.slice(1)===h){window.scrollTo(0,0);return}
+  if((TABN[h]||"home")===tab)window.scrollTo(0,0);/* v0.24.0: also when the page was opened by the old #sos link */
+  if((TABN[h]||"home")===tab&&location.hash.slice(1)===h)return;
   if(h)location.hash=h;else if(location.hash)history.pushState(null,"",location.pathname+location.search),route();else route();
 }
 document.addEventListener("click",function(e){
@@ -3879,7 +3868,7 @@ document.addEventListener("click",function(e){
   if(el.id==="mlGo"){goTab("more");setTimeout(function(){var f=$("fb");if(f)try{f.scrollIntoView({block:"start"});f.focus({preventScroll:true})}catch(x){}},30);return}
   if(el.dataset.ml){mlAns=mlAns===el.dataset.ml?null:el.dataset.ml;
     document.querySelectorAll("[data-ml]").forEach(function(x){x.setAttribute("aria-pressed",x.dataset.ml===mlAns?"true":"false")});return}
-  if(el.id==="hospGo"){goTab("sos");setTimeout(function(){var hh=$("hospH");if(hh)try{hh.scrollIntoView({block:"start"});var th=document.querySelector("header.top");window.scrollBy(0,-((th?th.getBoundingClientRect().height:0)+8));hh.focus({preventScroll:true})}catch(x){}},30);return}
+  if(el.id==="hospGo"){goHash("hosp");return}
   if(el.id==="amapGo"){var hm=$("hospMsg"),done=false;
     function openM(g){if(done)return;done=true;if(hm)hm.textContent=g?"":t("hospNoLoc");location.href=mUrl(g)}
     if(!navigator.geolocation){openM(null);return}
@@ -4405,7 +4394,6 @@ function openAlone(){var c=cc(),ck=function(k,src,extra){return '<li><label clas
 function silentBody(c){if(c!=="GB")return '<section class="card"><p style="margin:0">'+esc(t("siX").replace("{N}",C[c].amb))+'</p></section>';
   return '<section class="card">'+pgList([t("siGB1"),t("siGB2")])+'<div class="src">'+srcFold([171,172])+'</div></section>'+
     '<section class="card">'+pgList([t("siGB3"),t("siGB4")])+'<div class="src">'+srcFold([173,174])+'</div></section>'}
-function silentCard(c){if(c!=="GB")return "";return '<h2 class="secH"><b>'+t("siT")+'</b></h2>'+silentBody(c)}
 function openSilent(){var c=cc();pgOpen(t("siT"),silentBody(c)+lean('<p class="muted">'+t("siMid")+'</p>')+'<button class="link" data-h="medid">'+I("watch","s")+t("hm2b")+'</button>')}
 
 function openEntry(){var c=cc(),b='<section class="card crit"><p style="margin:0">'+t("enAll")+'</p>'+(c==="GB"?'<div class="src">'+srcFold([167])+'</div>':'')+'</section>';

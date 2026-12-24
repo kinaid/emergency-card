@@ -1,5 +1,5 @@
 /* Emergency Card offline cache. The version comes from package.json at build time. */
-var V = "ec-v0.23.0";
+var V = "ec-v0.24.0";
 var FILES = ["./", "notes.html", "config.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "qr-wechat.png", "qr-share.png", "borders.js"];
 /* v0.20.0: one file per local language, all cached so the page changes language offline too. A missing one must not block installation. */
 var LANGS = "zht ja ko th km ms vi id fil hi ar fr de it es".split(" ").map(function (k) { return "l-" + k + ".js"; });
