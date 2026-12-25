@@ -1728,7 +1728,7 @@ var _CFG=window.EC_CFG||{};
 var FEEDBACK_GOOGLE = _CFG.google||"";    
 var FEEDBACK_TENCENT = _CFG.tencent||"";  
 var GOOGLE_PREFILL_ENTRY = _CFG.googleEntry||"";
-var VERSION = "MVP v0.25.0";
+var VERSION = "MVP v0.25.1";
 var VERIFIED_ON = "2026-11-17";   
 var SITE_URL = "https://sos.kinaid.org/";
 var CONTENT_VER = "C5";
@@ -2780,6 +2780,10 @@ function lgList(){var l=localOf(cc()),au=UIL==="auto",ln=LGS[l]?LGS[l][0]:l==="z
 function setUI(k){UIL=(k===localOf(cc())||k==="auto")?"auto":k;LGQ=null;store("ec_ui",UIL==="auto"?null:UIL);PICK=k==="auto"?null:k;store("ec_pick",PICK);if(k!=="auto"&&k!=="en")store("ec_own",null);fromNotes(null);try{sessionStorage.removeItem("ec_nl")}catch(e){}
   if(/[?&]lang=/.test(location.search))try{history.replaceState(null,"",location.pathname+location.search.replace(/([?&])lang=[a-z]+&?/,"$1").replace(/[?&]$/,"")+location.hash)}catch(e){}
   if(onGuide())redrawKeep();else render()}
+/* v0.25.1: a country picked by hand brings its language with it, even if another language was chosen before. A country change by location does not: a traveller who chose 中文 keeps it.
+   The setup guides keep the last language button tapped (PICK); phones that chose in an old version have no PICK yet, so it is filled in first. */
+function followCountry(){if(UIL!=="auto"&&!LGQ&&!isLang(PICK)){PICK=UIL;store("ec_pick",PICK)}
+  UIL="auto";LGQ=null;store("ec_ui",null)}
 function navHtml(){return TABS.map(function(x){
   return '<button class="tab" data-tab="'+x[1]+'"'+(tab===x[0]?' aria-current="page"':'')+'>'+I(x[2])+'<span>'+t(x[3])+'</span></button>'}).join("")}
 
@@ -4074,6 +4078,7 @@ document.addEventListener("click",function(e){
   if(el.hasAttribute("data-pick")){manual=el.dataset.pick||null;if(manual===autoC())manual=null;
     /* v0.19.0: a manual pick overrides the location result; remember which result so a later identical run only hints */
     KEEP=(manual&&GPSR)?rkey(GPSR):"";fromLink=false;userPicked=true;GEO.ok=false;GEO.sw=null;GEO.hint=null;saveGeo();
+    followCountry();
     tab="home";history.replaceState(null,"",location.pathname);closeSheet();render();window.scrollTo(0,0);return}
   if(el.id==="helpGo"){prime();goHash("help");return}
   if(el.id==="lsGo"){prime();goHash("help");return}
