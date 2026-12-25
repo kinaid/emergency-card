@@ -1382,6 +1382,7 @@ html.cmp .acts:not(.fit1) .act .sg .ic{width:21px;height:21px}
 html.cmp .acts+.helpbtn{margin-top:10px}
 html.cmp .pickh+.card.hosp{margin-top:14px}
 .hosp .hs:empty{display:none}
+.shead>.lsw{margin-inline-start:auto}
 }
 .nlife{margin:0 0 12px;font-weight:700}
 .nlife.sep{margin-top:14px;padding-top:14px;border-top:1px solid var(--hair)}
@@ -1416,7 +1417,7 @@ var _CFG=window.EC_CFG||{};
 var FEEDBACK_GOOGLE = _CFG.google||"";    
 var FEEDBACK_TENCENT = _CFG.tencent||"";  
 var GOOGLE_PREFILL_ENTRY = _CFG.googleEntry||"";
-var VERSION = "MVP v0.24.0";
+var VERSION = "MVP v0.24.1";
 var VERIFIED_ON = "2026-11-17";   
 var SITE_URL = "https://sos.kinaid.org/";
 var CONTENT_VER = "C5";
@@ -1943,16 +1944,28 @@ function localOf(c){var l=LCC[c]||(c==="EU"&&!manual&&LTZ[TZNAME])||["en"];if(l.
   var nl=[];try{nl=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||""])}catch(e){}
   for(var i=0;i<nl.length;i++){var b=String(nl[i]).toLowerCase().split("-")[0];if(l.indexOf(b)>=0)return b}
   return l[0]}
-/* v0.23.0: the person's own language = chosen on the notes page, else chosen by hand in the app (EN is a way out of the local language, so it does not count), else the phone's language.
-   Used for the notes page, the setup guides and the third language button. Every other screen keeps the language of the country + English. */
+/* Three questions, three answers (v0.24.1):
+   phoneLang  what the phone is set to. Used for the third language button.
+   guideLang  the setup guides (GUIDE). Opened from the notes page: the language of the notes page. A language button was tapped in the app (the local one counts too): the same language as every other screen.
+              Never tapped: the phone's language; but an English phone says little about its owner, so a screen that is Chinese only (Mainland China) stays Chinese. Elsewhere the screens carry an English line, and the guide is in English.
+   notesOwn   the notes page, handed over by notesLang(). As guideLang, except that EN does not count: it is a way out of the local language. A language chosen on the notes page itself is kept there (ec_own) and changes nothing in the app. */
 function phoneLang(){var nl=[];try{nl=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||""])}catch(e){}
   for(var i=0;i<nl.length;i++){var x=String(nl[i]).toLowerCase(),b=x.split("-")[0];b={tl:"fil",in:"id"}[b]||b;
     if(b==="zh")return /hant|-(tw|hk|mo)\b/.test(x)?"zht":"zh";if(b==="en"||LGS[b])return b}
   return "en"}
-function ownLang(){var o=load("ec_own");if(o==="zh"||o==="en"||LGS[o])return o;if(UIL!=="auto"&&UIL!=="en")return UIL;
-  try{o=sessionStorage.getItem("ec_nl")}catch(e){o=null}return o==="zh"||o==="en"||LGS[o]?o:phoneLang()}/* ec_nl: the language the notes page was shown in, for this browser tab only */
+function isLang(k){return k==="zh"||k==="en"||!!LGS[k]}
+function pageUI(){return UIL==="auto"?localOf(cc()):UIL}
+var PICK=load("ec_pick");/* the language button tapped last, by its own code: the local button is stored as "auto" in UIL, which would forget it when the country changes */
+function picked(){return LGQ||(isLang(PICK)?PICK:UIL!=="auto"?UIL:"")}
+function defLang(){var p=phoneLang();return p==="en"&&pageUI()==="zh"?"zh":p}
+function appLang(){return picked()||defLang()}
+function fromNotes(k){try{if(k===null)sessionStorage.removeItem("ec_gl");else return sessionStorage.getItem("ec_gl")}catch(e){}return null}/* set by the notes page when one of its links to a guide is tapped; cleared on the way back to one of the three main pages, or when a language button is tapped */
+function guideLang(){var n=fromNotes();return isLang(n)?n:appLang()}
+function notesOwn(){var k=picked();return !k?defLang():k==="en"?phoneLang():k}
+if(LGQ)fromNotes(null);/* a link that names a language wins */
 var GUIDE={prep:1,athome:1,alone:1,entry:1,medid:1};
-function applyLang(){var k=GUIDE[location.hash.slice(1)]?ownLang():UIL==="auto"?localOf(cc()):UIL;
+function onGuide(){return !!GUIDE[location.hash.slice(1)]}
+function applyLang(){var k=onGuide()?guideLang():pageUI();
   if(k==="zh"||k==="en"){lang=k;loc=""}else{lang=k==="zht"?"zh":"en";loc=k;langLoad(k)}}
 var LGW={};
 function langLoad(k){if((self.EC_L&&self.EC_L[k])||LGW[k])return;LGW[k]=1;
@@ -1960,7 +1973,10 @@ function langLoad(k){if((self.EC_L&&self.EC_L[k])||LGW[k])return;LGW[k]=1;
     x.onload=function(){if(loc===k)langRefresh()};x.onerror=function(){LGW[k]=0;x.remove()};document.head.appendChild(x)}catch(e){LGW[k]=0}}
 /* the file arrived: redraw, but never while something is being typed */
 function langRefresh(){var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.nodeName)){GEO.dirty=true;return}
-  var y=$("sheet").scrollTop;render();$("sheet").scrollTop=y}
+  redrawKeep()}
+/* draws again in another language; ticks, opened sections and the place on the page stay */
+function redrawKeep(){var s=$("sheet"),y=s.scrollTop,g=onGuide(),q=function(x){return [].slice.call(s.querySelectorAll(x))},c=g?q("input[type=checkbox]").map(function(e){return e.checked}):[],d=g?q("details").map(function(e){return e.open}):[];
+  render();if(g){q("input[type=checkbox]").forEach(function(e,i){if(c[i])e.checked=true});q("details").forEach(function(e,i){if(d[i])e.open=true})}s.scrollTop=y}
 window.addEventListener("online",function(){if(loc&&!(self.EC_L&&self.EC_L[loc]))langLoad(loc)});
 var HSC={};
 function hs(x){var h=HSC[x];if(h)return h;h=2166136261;for(var i=0;i<x.length;i++){h^=x.charCodeAt(i);h=Math.imul(h,16777619)}return HSC[x]=(h>>>0).toString(36)}
@@ -1998,7 +2014,7 @@ function lean(s){return COMPACT?"":s}
 function pnx(s){return COMPACT?'<span class="pnx">'+s+'</span>':s}
 /* the only way in to the notes page (last item under More). The language is handed over inside this browser tab only. */
 function notesBtn(){return '<a class="btn ghost" id="notesGo" href="notes.html#'+lang+'-top">'+t("nlink")+'</a>'}
-function notesLang(){try{sessionStorage.setItem("ec_nl",ownLang())}catch(e){}}
+function notesLang(){try{sessionStorage.setItem("ec_nl",notesOwn())}catch(e){}}
 function CO(){return lang==="zh"?"：":": "}
 function SEP(){return lang==="zh"?"，":", "}
 function PL(n){return lang==="zh"?"（"+n+"）":" ("+n+")"}
@@ -2364,8 +2380,8 @@ function geoRefresh(f){
     if(fid){try{var fe=$(fid);if(fe)fe.focus({preventScroll:true})}catch(x){}}
     if(f)geoShow();return}
   /* v0.24.0: these pages show the number in their text and hold nothing the person typed, so they are drawn again when the country changed while they were open */
-  if(/^(hosp|helper|help|after)$/.test(h)&&sheetC!==cc()){render();return}
-  GEO.dirty=true;try{$("dock").innerHTML=callBtn(cc())}catch(e){}}
+  if(/^(hosp|helper|help|after|entry|silent)$/.test(h)&&sheetC!==cc()){render();return}
+  GEO.dirty=true;try{$("dock").innerHTML=callBtn(cc());var w=$("sheet").querySelector(".shead>.lsw");if(w)w.innerHTML=lswHtml()}catch(e){}}
 /* after a location run the person tapped: bring the result block into view and move focus to it (never for automatic runs) */
 function geoShow(){try{var e=$("geoRes");if(e&&e.firstChild){var y=e.getBoundingClientRect().top+(window.pageYOffset||0)-90;window.scrollTo(0,y>0?y:0);e.focus({preventScroll:true})}}catch(x){}}
 function geoStart(auto){
@@ -2499,17 +2515,17 @@ var TABS=[["home","","aid","tabHome"],["me","me","user","tabMe"],["more","more",
 var TABN={"":"home",sos:"home",me:"me",more:"more"};
 var tab=TABN[location.hash.slice(1)]||"home";
 /* three buttons at most: local language, English, and (v0.23.0) the person's own language; Chinese when the phone is in English, in the local language or in one we do not have */
-function lswHtml(){var l=localOf(cc()),now=UIL==="auto"?l:UIL,a=[];
-  var o=now!==l&&(now==="zh"||LGS[now])?now:ownLang(),b=function(k){a.push(k==="en"?["en","EN","en"]:k==="zh"?["zh",l==="zht"?"简体":"中文","zh-CN"]:[k,LGS[k][2]||LGS[k][0],LGS[k][1]])};
+function lswHtml(){var l=localOf(cc()),now=onGuide()?loc||lang:pageUI(),a=[];
+  var o=now!==l&&(now==="zh"||LGS[now])?now:phoneLang(),b=function(k){a.push(k==="en"?["en","EN","en"]:k==="zh"?["zh",l==="zht"?"简体":"中文","zh-CN"]:[k,LGS[k][2]||LGS[k][0],LGS[k][1]])};
   if(!LGS[o]||o===l)o="zh";
   if(LGS[l]||(l==="zh"&&o!=="zh"))b(l);b("en");b(o);
   return a.map(function(x){return '<button data-ui="'+x[0]+'" lang="'+x[2]+'" aria-pressed="'+(x[0]===now)+'">'+x[1]+'</button>'}).join("")}
 function lgList(){var l=localOf(cc()),au=UIL==="auto",ln=LGS[l]?LGS[l][0]:l==="zh"?"简体中文":"English";
   return '<div class="chips" role="group" aria-label="'+esc(t("lgT"))+'"><button class="chip2" data-ui="auto" aria-pressed="'+au+'">'+t("lgAuto")+' · '+ln+'</button>'+
     [["en","English","en"],["zh","简体中文","zh-CN"]].concat(LGO.map(function(k){return [k,LGS[k][0],LGS[k][1]]})).map(function(x){return '<button class="chip2" data-ui="'+x[0]+'" lang="'+x[2]+'" aria-pressed="'+(UIL===x[0])+'">'+x[1]+'</button>'}).join("")+'</div>'}
-function setUI(k){UIL=(k===localOf(cc())||k==="auto")?"auto":k;LGQ=null;store("ec_ui",UIL==="auto"?null:UIL);if(UIL!=="auto"&&UIL!=="en")store("ec_own",null);try{sessionStorage.removeItem("ec_nl")}catch(e){}
+function setUI(k){UIL=(k===localOf(cc())||k==="auto")?"auto":k;LGQ=null;store("ec_ui",UIL==="auto"?null:UIL);PICK=k==="auto"?null:k;store("ec_pick",PICK);if(k!=="auto"&&k!=="en")store("ec_own",null);fromNotes(null);try{sessionStorage.removeItem("ec_nl")}catch(e){}
   if(/[?&]lang=/.test(location.search))try{history.replaceState(null,"",location.pathname+location.search.replace(/([?&])lang=[a-z]+&?/,"$1").replace(/[?&]$/,"")+location.hash)}catch(e){}
-  render()}
+  if(onGuide())redrawKeep();else render()}
 function navHtml(){return TABS.map(function(x){
   return '<button class="tab" data-tab="'+x[1]+'"'+(tab===x[0]?' aria-current="page"':'')+'>'+I(x[2])+'<span>'+t(x[3])+'</span></button>'}).join("")}
 
@@ -2748,6 +2764,8 @@ function showSheet(html,dockHtml,keepScroll){
   var s=$("sheet");sheetC=cc();
   if(!s.classList.contains("on"))lastFocus=document.activeElement;
   $("sheetBody").innerHTML=html;$("dock").innerHTML=dockHtml;
+  /* v0.24.1: a setup guide can be in another language than the page before it, so it has the language buttons too */
+  var sd=onGuide()&&s.querySelector(".shead");if(sd)sd.insertAdjacentHTML("beforeend",'<div class="lsw" role="group" aria-label="Language / 语言">'+lswHtml()+'</div>');
   s.classList.add("on");if(!keepScroll)s.scrollTop=0;document.body.style.overflow="hidden";document.body.classList.add("sheet-on");dockVis();
   $("app").setAttribute("aria-hidden","true");$("nav").setAttribute("aria-hidden","true");
   var h1=$("sheetT");if(h1&&!keepScroll)try{h1.focus({preventScroll:true})}catch(e){}
@@ -3002,7 +3020,7 @@ function drawWall(c){
 
 function route(){var h=location.hash.slice(1);
   /* v0.23.0: setup guides are in the person's own language; when that starts or ends, the page underneath is redrawn on the way back */
-  var was=lang+loc;applyLang();if(lang+loc!==was){pageLang();GEO.dirty=true}
+  if(h in TABN)fromNotes(null);var was=lang+loc;applyLang();if(lang+loc!==was){pageLang();GEO.dirty=true}
   if(h==="pick"){openPicker();return}
   if(h==="cf"){openConfirm();return}
   if(h==="help"){openHelp();return}
@@ -3811,7 +3829,7 @@ document.addEventListener("click",function(e){
     document.querySelectorAll("[data-fs]").forEach(function(x){x.setAttribute("aria-pressed",x.dataset.fs===fsMode?"true":"false")});return}
   if(el.id==="clrBtn"){
     if(el.dataset.armed!=="1"){el.dataset.armed="1";el.textContent=t("clrArm");setTimeout(function(){if(document.contains(el)){el.dataset.armed="";el.textContent=t("clrBtn")}},6000);return}
-    ["ec_id","ec_prof","ec_tm","ec_geo","ec_lang","ec_ui","ec_own","ec_theme","ec_mode","ec_voice","ec_snd","ec_fs","ec_mlang","ec_look","ec_prhint","ec_vg","ec_bm"].forEach(function(k){store(k,null)});
+    ["ec_id","ec_prof","ec_tm","ec_geo","ec_lang","ec_ui","ec_pick","ec_own","ec_theme","ec_mode","ec_voice","ec_snd","ec_fs","ec_mlang","ec_look","ec_prhint","ec_vg","ec_bm"].forEach(function(k){store(k,null)});
     hush();location.replace(location.pathname);return}
   if(el.id==="pv"){go(-1);return}
   if(el.id==="nx"){go(1);return}
@@ -4109,7 +4127,7 @@ document.addEventListener("click",function(e){var el=e.target.closest&&e.target.
 document.addEventListener("keydown",function(e){if(BC.on&&e.key==="Escape"){e.stopImmediatePropagation();e.preventDefault();bcStop()}},true);
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&BC.on){audio();if(!wl)awake(true)}});
 
-var BK_KEYS=["ec_prof","ec_id","ec_tm","ec_lang","ec_ui","ec_own","ec_theme","ec_mode","ec_voice","ec_snd","ec_fs","ec_mlang","ec_vg","ec_bm"],BK_SET=["ec_lang","ec_ui","ec_own","ec_theme","ec_mode","ec_voice","ec_snd","ec_fs","ec_mlang","ec_vg","ec_bm"],BK_IT=600000,BK_MAX=2000000;
+var BK_KEYS=["ec_prof","ec_id","ec_tm","ec_lang","ec_ui","ec_pick","ec_own","ec_theme","ec_mode","ec_voice","ec_snd","ec_fs","ec_mlang","ec_vg","ec_bm"],BK_SET=["ec_lang","ec_ui","ec_own","ec_theme","ec_mode","ec_voice","ec_snd","ec_fs","ec_mlang","ec_vg","ec_bm"],BK_IT=600000,BK_MAX=2000000;
 var BK={enc:false,file:null,pend:null};
 function bkHtml(){var w=inWx();
   return '<h2 class="secH" id="bkH" tabindex="-1"><b>'+t("bkT")+'</b></h2><section class="card bk">'+lean('<div>'+t("bkS")+'</div><div class="note" role="note" style="margin:12px 0 0">'+I("info","s")+'<div>'+t("bkEasy")+'</div></div>')+
