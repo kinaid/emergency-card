@@ -11,8 +11,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F4F6F9" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0B0F17" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#C4122F" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#A50F27" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://sos.kinaid.org/">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1391,6 +1391,317 @@ html.cmp .pickh+.card.hosp{margin-top:14px}
 /* the room at the end of the page is the same with and without the call bar; otherwise the bar covers the last numbers when a person first reaches the end */
 body.bigseen{padding-bottom:calc(max(var(--nav-real,0px),calc(var(--navin-real,var(--nav-h)) + 1px + env(safe-area-inset-bottom))) + var(--dock-real,96px) + 16px)}
 </style>
+<style id="d25">
+/* ===== v0.25.0: road-sign look. Red = call. Yellow = first aid. White = everything else. Flat colour fields, black outlines, no shadows.
+   Font: Overpass (OFL 1.1), Latin letters and digits only, served from this site; all other scripts use the phone's own font. ===== */
+@font-face{font-family:"KinAid Sign";src:url(sign.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0020-007E,U+00A0-00B6,U+00B8-00FF,U+0131,U+0152-0153,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026}
+@font-face{font-family:"KinAid Digits";src:url(sign.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0020-007E}
+@media screen{
+:root{
+  --c-red:#C4122F; --c-red2:#A50F27; --c-yel:#FFCB05; --c-yel2:#FFE27A; --c-yel3:#FFF0B3; --c-wht:#FFFFFF; --c-ink:#1D1D1B; --c-tab:#EFEDE6;
+  --font-sans:"KinAid Sign",-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC","Segoe UI",Roboto,"Noto Sans Khmer","Khmer Sangam MN",sans-serif;
+  --font-num:"KinAid Digits","DIN Alternate",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --k-canvas:#FFFFFF; --k-card:#FFFFFF; --k-sub:#F3F1EA; --k-line:#D9D5C9; --k-line2:#8A867A;
+  --k-text:#1D1D1B; --k-text2:#3A3934; --k-mute:#5C5A52;
+  --k-brand:#1D1D1B; --k-brand-press:#3A3934; --k-brand-tint:#FFF0B3; --k-brand-text:#1D1D1B; --k-on-brand:#FFFFFF;
+  --k-red:#C4122F; --k-red-press:#A50F27; --k-red-text:#A50F27; --k-red-tint:#FBEAED; --k-red-line:#E3A3AE;
+  --k-amb-text:#1D1D1B; --k-amb-tint:#FFF0B3; --k-amb-line:#FFCB05;
+  --k-grn-text:#00693A; --k-grn-tint:#E6F3EB; --k-grn-line:#9CCDB1;
+  --k-ink:#1D1D1B; --k-on-ink:#FFFFFF; --k-sh1:none; --k-sh-red:none; --k-hdr:#FFFFFF;
+  --t-rose:#1D1D1B; --t-rose-bg:#FFE27A; --t-sky:#1D1D1B; --t-sky-bg:#FFE27A; --t-vio:#1D1D1B; --t-vio-bg:#FFE27A;
+  --t-red:#1D1D1B; --t-red-bg:#FFE27A; --t-amb:#1D1D1B; --t-amb-bg:#FFE27A; --t-org:#1D1D1B; --t-org-bg:#FFE27A; --t-teal:#1D1D1B; --t-teal-bg:#FFE27A;
+  --r:6px; --radius-lg:8px; --radius-md:6px; --radius-sm:4px;
+}
+html:lang(zh),html:lang(ja),html:lang(ko),html:lang(vi),html:lang(ar){--font-sans:"KinAid Digits",-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC","Segoe UI",Roboto,sans-serif}
+html:lang(vi){--font-sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+}
+@media screen{
+/* ---------- shared parts ---------- */
+.card,.list,.extra,.metro,details.dd,.steps li,.stepcard,.card.crit,details.pp{border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
+.card{padding:0;margin-top:12px}
+.secH{margin-top:30px;padding-inline:0;color:var(--k-text)}
+.secH b{font-size:calc(22px * var(--fs));font-weight:800}
+.card.crit{border:0!important}
+.lsw{background:transparent;gap:6px}
+.lsw button{border-radius:6px!important}
+.lsw button[aria-pressed="true"]{background:var(--k-ink)!important;color:var(--k-on-ink)!important;box-shadow:none!important}
+.btn,.snav .nx,.bchoice,.rkc,.chip,.back,.n,.loc,.urlbox,.brbox,.prv,.seg,.seg3 button,.seg2 button,.seg4 button,.ibtn,.note,.when,.mrun,.ucf,.rblock,.big,.opt,.tile,.qa,.helpbtn{border-radius:6px!important}
+.btn{font-weight:800!important}
+.btn.ghost{border:2px solid var(--k-text)!important}
+.btn:not(.ghost):not(.warn):not(.red):not(.grn),.snav .nx,.bchoice[aria-pressed="true"],.chip2[aria-pressed="true"]{color:var(--k-on-brand)!important}
+.btn.grn,#cfYes{background:var(--k-brand)!important;color:var(--k-on-brand)!important}
+.btn.grn[data-nfs]{background:#00843D!important;color:#FFFFFF!important}
+.helpbtn,.qa,.tile:not(.top){border:0!important;border-top:2px solid var(--k-line)!important;border-radius:0!important;background:transparent!important;padding-inline:0}
+.note,.when{border:0!important;background:var(--k-amb-tint)!important}
+.kick.red,.secH .red{color:var(--k-red-text)}
+.tab .ic{border-radius:6px}
+nav.bnav,header.top,.shead{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+nav.bnav{border-top:2px solid var(--k-text)!important;box-shadow:none}
+header.top{border-bottom:0!important}
+.sheet h1,.pickh,.afh{font-weight:900}
+.shead{border-bottom:0!important;min-height:60px}
+.shead .back{background:transparent!important;padding-inline:0 10px;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px;font-size:calc(19px * var(--fs));font-weight:800}
+.shead .back .ic{display:none}
+.shead .chip:not([aria-pressed="true"]){background:transparent!important}
+.shead .chip[aria-pressed="true"]{background:var(--k-ink)!important;color:var(--k-on-ink)!important}
+.pend{border-radius:3px;border:0;background:var(--c-yel3);color:var(--c-ink)}
+.sro{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.pic{display:block;flex:none}
+/* ---------- call bar: one flat red field at the bottom ---------- */
+.dock{padding:0!important;background:var(--c-red)!important}
+body.sheet-on .dock,body.athome .dock{bottom:0;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)!important}
+.dock>*{max-width:600px}
+.call,.call:active{background:var(--c-red)!important;border-radius:0!important;box-shadow:none!important;transform:none!important}
+.call{min-height:76px;padding:8px 22px}
+.call:active{background:var(--c-red2)!important}
+.call .ico{display:none}
+.call>span:first-child{justify-content:space-between;align-items:center;gap:16px}
+.call .num,html.bigtext .call .num{font-size:52px;font-weight:900;letter-spacing:-1.5px;line-height:1}
+.call .lbl{font-size:calc(21px * var(--fs));font-weight:800;text-align:end;opacity:1}
+.call.stk>span:first-child{flex-direction:row!important;align-items:center!important}
+.call.stk .num{font-size:42px}
+.call.stk .lbl{font-size:calc(17px * var(--fs));-webkit-line-clamp:3}
+.call.stk2 .lbl{font-size:calc(14px * var(--fs))}
+.callrow{gap:0}
+.callrow .ucf{margin:10px 12px 10px 0;background:var(--c-yel3)!important;color:var(--c-ink)!important;border:0!important}
+.dock>.snav{display:block;margin:0;max-width:none;background:var(--c-ink)}
+.snav .nx{display:flex;width:100%;max-width:600px;margin:0 auto;min-height:68px;border-radius:0!important;background:var(--c-ink)!important;color:#FFFFFF!important;font-size:calc(30px * var(--fs));font-weight:900;align-items:center;justify-content:flex-start;padding:6px 22px;text-align:start}
+.snav .nx:active{background:#3A3934!important;transform:none!important}
+body:not(.sheet-on) .dock .ucf{background:var(--c-yel3)!important}
+/* yellow fields: every derived colour is ink, in dark mode too */
+.hmsg,.pgy,body[data-pg="menu"] :is(.secH,#nums),body[data-pg="steps"]{--text-primary:var(--c-ink);--text-secondary:var(--c-ink);--text-muted:#3A3934;--border-card:var(--c-ink);--hair:var(--c-ink);--link:var(--c-ink);--crimson:var(--c-ink);--emerald:var(--c-ink);--brand-text:var(--c-ink)}
+/* ---------- home ---------- */
+body.athome{padding:0}
+body.athome.hmlong{padding-bottom:calc(var(--dock-real,80px))}
+body.athome:not(.sheet-on) header.top,body.athome nav.bnav{display:none}
+body.athome #app{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);background:var(--c-wht)}
+body.athome{background:var(--k-canvas)!important}
+.hm{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
+.hred{flex:1 0 auto;display:flex;flex-direction:column;background:var(--c-red);color:#FFFFFF;padding:calc(8px + env(safe-area-inset-top)) 24px 20px}
+.cty{display:flex;align-items:baseline;gap:4px 14px;flex-wrap:wrap;min-height:48px;padding:8px 0;color:#FFFFFF;text-align:start;max-width:100%}
+.cty .lname{font-size:calc(21px * var(--fs));font-weight:800;line-height:1.3;letter-spacing:0;min-width:0;overflow-wrap:anywhere}
+.cty .lname .e2{display:inline;font-size:.86em;font-weight:700;color:inherit}
+.cty .chw{font-size:calc(17px * var(--fs));font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.bigcall,.bigcall:active{background:transparent;box-shadow:none;border-radius:0;transform:none}
+.bigcall{flex:1 0 auto;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:0;padding:0;text-align:start}
+.bigcall:active{opacity:.75}
+.bigcall .bn{font-family:var(--font-num);font-size:min(196px,49vw,29vh);font-weight:900;line-height:.92;letter-spacing:-.035em;margin-inline-start:-.03em}
+.bigcall .bn.l4{font-size:min(140px,34vw,29vh)}
+/* the glyph box of the large digits is taller than its line; without this a tap on the country name would dial */
+.bigcall>*,.call>*{pointer-events:none}
+.bigcall .bl{margin-top:4px;font-size:calc(32px * var(--fs));line-height:1.2;justify-content:flex-start}
+.bigcall .bl b{font-weight:800}
+.bigcall .e2{font-size:calc(21px * var(--fs));font-weight:700}
+.hred .note,.hred .keyn{background:transparent!important;color:#FFFFFF!important;border:0!important;padding:0;margin:12px 0 0!important;font-size:calc(16px * var(--fs));line-height:1.4;font-weight:600}
+.hred .keyn .ic{display:none}
+.hred .note .ic,.hred :is(.note,.keyn) .e2{color:#FFFFFF}
+.hmsg{background:var(--c-yel3);color:var(--c-ink);padding:14px 24px 16px;--k-text:var(--c-ink);--k-text2:var(--c-ink);--k-mute:#4A483F;--k-card:transparent;--k-line2:var(--c-ink);--k-amb-text:var(--c-ink);--k-brand:var(--c-ink);--k-on-brand:#FFFFFF;--k-brand-text:var(--c-ink)}
+.hmsg>*+*,.hmsg #geoRes>*+*{margin-top:12px!important}
+.hmsg #geoRes,.hmsg .note{margin:0;padding:0;background:transparent!important;color:var(--c-ink)}
+.hmsg .link{color:var(--c-ink);text-decoration:underline}
+.ucbox{background:transparent!important;border:0!important;padding:0!important;margin:0!important;color:var(--c-ink)!important;box-shadow:none!important}
+.ucbox .uct{color:var(--c-ink)!important;font-size:calc(16px * var(--fs));line-height:1.35}
+.ucbox .uct .ic{color:var(--c-ink)!important}
+.ucb{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.ucb .btn{flex:1 1 140px;width:auto;margin:0;min-height:48px;padding:6px 12px;font-size:calc(16px * var(--fs))}
+.fld{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;flex:0 0 auto;min-height:max(120px,24svh);padding:16px 18px 16px 24px;text-align:start;color:var(--c-ink)}
+.fld.bsay{background:var(--c-wht);padding-bottom:0}
+.fld.baid{background:var(--c-yel)}
+.fld:active,.prow:active,.mrow:active,.bmore:active{opacity:.7}
+.fld .bt{flex:1 1 0;min-width:0}
+.bsay .bt{padding-bottom:16px}
+.fld b{display:block;font-size:calc(28px * var(--fs));font-weight:900;line-height:1.12}
+.fld .e2{display:block;font-size:calc(18px * var(--fs));font-weight:700;line-height:1.25;margin-top:4px;color:inherit}
+.bsay .pic{width:min(184px,43vw);align-self:flex-end}
+.baid .pic{width:min(176px,42vw)}
+.bmore{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:0 8px;width:100%;flex:none;min-height:64px;padding:14px 24px calc(14px + env(safe-area-inset-bottom));background:var(--c-wht);color:var(--c-ink);text-align:center;font-size:calc(21px * var(--fs));font-weight:800}
+.bmore .e2{font-size:.9em;font-weight:700;margin:0;color:inherit}
+.hm.msg .fld{min-height:max(104px,17.5svh)}
+.hm.msg .bigcall .bn{font-size:min(170px,43vw,24vh)}
+.hm.msg .bigcall .bn.l4{font-size:min(130px,33vw,24vh)}
+.hm.msg .bigcall .bl{font-size:calc(28px * var(--fs))}
+.hm.msg .baid .pic{width:min(150px,36vw)}
+.hm.msg .bsay .pic{width:min(160px,38vw)}
+.hm.msg .bmore{min-height:54px;padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+@media (max-height:600px){.hm .hred{padding-bottom:10px}.hm .cty{min-height:44px;padding:4px 0}.hm .bigcall .bl{font-size:calc(22px * var(--fs))}.hm .fld{min-height:92px}.hm .bigcall .e2{font-size:calc(16px * var(--fs))}}
+html:is(:lang(km),:lang(th),:lang(hi),:lang(ar)) :is(.fld b,.prow b,.mrow b,.bigcall .bl){line-height:1.45;font-size:calc(23px * var(--fs))}
+html:not(:lang(en)):not(:lang(zh)):not(:lang(km)):not(:lang(th)):not(:lang(hi)):not(:lang(ar)) .fld b{font-size:calc(23px * var(--fs))}
+html.bigtext .fld .pic{width:min(120px,30vw)}
+/* ---------- full-width pages: first aid list, steps, what to say, More ---------- */
+body:is([data-pg="card"],[data-pg="steps"],[data-pg="menu"],[data-pg="helper"]) #sheetBody{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);min-height:100%;display:flex;flex-direction:column}
+body:is([data-pg="card"],[data-pg="steps"],[data-pg="menu"],[data-pg="helper"]) .shead{margin:0;padding-inline:22px 12px}
+body:is([data-pg="card"],[data-pg="steps"],[data-pg="menu"],[data-pg="helper"]) .sheet{padding-bottom:var(--dock-real,190px)}
+.mh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.mrow{display:block;width:100%;min-height:62px;padding:12px 22px;text-align:start}
+.mrow b{display:block;font-size:calc(25px * var(--fs));font-weight:800;line-height:1.2}
+.mrow,.secH{overflow-wrap:anywhere}
+.mrow .e2{display:block;font-size:calc(17px * var(--fs));font-weight:600;color:var(--k-text2);margin-top:2px}
+body[data-pg="menu"] .mlist{padding:6px 0 18px}
+body[data-pg="menu"] .secH{background:var(--c-yel3);color:var(--c-ink);margin:auto 0 0;padding:18px 22px 0}
+body[data-pg="menu"] .secH b{color:var(--c-ink)}
+body[data-pg="menu"] #nums{background:var(--c-yel3)!important;color:var(--c-ink);margin:-1px 0 0;padding:11px 22px 20px;--k-text:var(--c-ink);--k-text2:var(--c-ink);--k-mute:#4A483F;--k-brand-text:var(--c-ink);--k-sub:transparent;--k-grn-text:var(--c-ink)}
+body[data-pg="menu"] #nums .n{padding-inline:0!important}
+#nums .n b{white-space:normal;overflow-wrap:anywhere;max-width:100%;font-family:var(--font-num);font-weight:900;color:inherit;font-size:calc(28px * var(--fs))}
+/* what to say */
+.mh2{padding:4px 22px 0;font-size:calc(22px * var(--fs))!important;font-weight:800!important}
+.mh2 .e2{font-size:.78em}
+body[data-pg="helper"] .hlc{margin:6px 22px 0;padding:0;background:none;border:0;font-size:calc(17px * var(--fs));font-weight:600;color:var(--k-text)}
+body[data-pg="helper"] .note{margin:12px 22px 0}
+.srs{padding:26px 22px 26px;display:flex;flex-direction:column;gap:28px}
+.sr{display:flex;gap:18px;align-items:flex-start}
+.sr>div{flex:1;min-width:0}
+.sr .pic{width:60px;height:60px}
+.sr h2{margin:0;font-size:calc(29px * var(--fs));font-weight:900;line-height:1.15;overflow-wrap:break-word}
+.sr h2 .e2{font-size:.62em;font-weight:700;margin-top:2px}
+.sr p{margin:4px 0 0;font-size:calc(19px * var(--fs));font-weight:600;line-height:1.32}
+.srl{margin:-14px 0 0 78px}
+[dir="rtl"] .srl{margin:-14px 78px 0 0}
+.srl .btn{margin-top:0;min-height:48px;font-size:calc(17px * var(--fs))}
+.noh{margin:auto 0 0;padding:18px 22px;background:var(--c-yel);color:var(--c-ink);font-size:calc(24px * var(--fs));font-weight:900;line-height:1.25}
+.noh .e2{font-size:.72em;font-weight:700;color:inherit}
+.pm{border-top:2px solid var(--k-text)}
+.pm>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:58px;padding:10px 0;font-size:calc(20px * var(--fs));font-weight:800;cursor:pointer;list-style:none;overflow-wrap:anywhere}
+.pm>summary::-webkit-details-marker{display:none}
+.pm>summary .chev{transition:transform .15s}
+.pm[open]>summary .chev{transform:rotate(90deg)}
+.pmb{padding:0 0 20px}
+.pmh{display:block;font-size:calc(19px * var(--fs));font-weight:800}
+body[data-pg="helper"] .pm>summary{padding-inline:22px}
+body[data-pg="helper"] .pm{border-top:0}
+body[data-pg="helper"] .pmb{padding:0 22px 24px}
+body[data-pg="helper"] .pmb>.secH:first-child{margin-top:4px}
+.sayb{display:flex;justify-content:flex-end}
+/* first-aid list */
+body[data-pg="steps"] :is(.sheet,#sheetBody,.shead){background:var(--c-yel)!important;color:var(--c-ink)!important}
+body[data-pg="steps"]{--k-text:var(--c-ink);--k-text2:var(--c-ink);--k-mute:#3A3934;--k-line:var(--c-ink);--k-canvas:var(--c-yel)}
+body[data-pg="steps"] .shead .back{color:var(--c-ink)!important}
+body[data-pg="steps"] h1.afh{margin:0;padding:0 22px 14px;font-size:calc(30px * var(--fs))}
+.plist{flex:1 0 auto;display:flex;flex-direction:column}
+.prow{display:flex;align-items:center;gap:18px;flex:1 0 auto;width:100%;min-height:94px;padding:0 22px 0 16px;border-top:2px solid var(--c-ink);text-align:start;color:var(--c-ink)}
+.prow .pic{width:104px;height:88px;align-self:flex-end}
+.prow .pt{flex:1;min-width:0;padding:8px 0}
+.prow b{display:block;font-size:calc(24px * var(--fs));font-weight:800;line-height:1.18}
+.prow .e2{display:block;font-size:calc(17px * var(--fs));font-weight:600;line-height:1.25;margin-top:3px;color:inherit}
+.prest{border-top:2px solid var(--c-ink)}
+.prest>summary{padding:10px 22px}
+.prest .pmb{padding:0 22px 20px}
+.prest .grid{grid-template-columns:minmax(0,1fr);gap:0;margin:0}
+.prest .tile{min-height:64px;padding:12px 0;border-top:2px solid var(--c-ink)!important}
+.prest .tile .sg{display:none}
+.prest .tile b{font-size:calc(21px * var(--fs));font-weight:800}
+.prest .tile small{color:var(--c-ink)!important;font-size:calc(16px * var(--fs))}
+body[data-pg="steps"] .afh .e2{color:var(--c-ink)}
+body[data-pg="pick"] .lsw{margin:12px 0 4px}
+/* one step per page, page numbers at the edge like the tabs of an emergency handbook */
+body[data-pg="card"] .shead .dot{width:14px;height:14px;border-radius:50%;background:var(--c-red);border:0;box-shadow:none;flex:none}
+body[data-pg="card"] .ttl{margin:0;padding:0 22px 10px;gap:4px 10px;flex-wrap:wrap;align-items:center}
+body[data-pg="card"] .ttl h1{font-size:calc(18px * var(--fs));font-weight:800;line-height:1.25}
+body[data-pg="card"] .ttl h1 .e2{font-size:.9em;margin:0}
+body[data-pg="card"] .ttl :is(.pendN,.trc){margin:0;padding:0;border:0!important;background:none!important;width:auto}
+.pgs{flex:1 0 auto;display:flex;min-height:0}
+.pgy{flex:1 1 0;min-width:0;background:var(--c-yel);color:var(--c-ink);--k-text:var(--c-ink);--k-text2:var(--c-ink);--k-mute:#3A3934;--k-card:transparent;--k-line:var(--c-ink);--k-line2:var(--c-ink);--k-canvas:var(--c-yel);--k-red-text:var(--c-ink);--k-brand-text:var(--c-ink)}
+.pgy .fig{display:block;width:100%;height:auto;max-height:min(340px,42vh);margin:0;border:0;border-radius:0;background:#FFF6D2}
+.pgy .fig.fl{background:#FFF0B3}
+.pgt{padding:20px 16px 0 22px}
+.stepTxt{margin:0;font-weight:900!important;letter-spacing:-.005em;overflow-wrap:break-word;color:inherit}
+.stepTxt.s1{font-size:calc(44px * var(--fs));line-height:1.06}
+.stepTxt.s2{font-size:calc(33px * var(--fs));line-height:1.13}
+.stepTxt.s3{font-size:calc(28px * var(--fs));line-height:1.18}
+.stepTxt.s4{font-size:calc(24px * var(--fs));line-height:1.27;font-weight:800!important}
+.stepTxt .eq{display:block;margin-top:.45em}
+.stepTxt .st2{display:block;margin-top:10px;font-size:calc(22px * var(--fs));line-height:1.32;font-weight:600;letter-spacing:0}
+.stepTxt b{color:inherit!important;font-size:inherit!important}
+.stepTxt .st2 b{font-weight:800}
+body[data-pg="card"] .ttl .pend{font-size:calc(13px * var(--fs));padding:2px 8px;line-height:1.3}
+.stepTxt .e2{display:block;margin-top:14px;padding-top:12px;border-top:2px solid var(--c-ink);font-size:calc(18px * var(--fs));line-height:1.35;font-weight:600;letter-spacing:0;color:inherit}
+html:is(:lang(km),:lang(th),:lang(hi),:lang(ar)) .stepTxt{line-height:1.42}
+html:is(:lang(km),:lang(th),:lang(hi),:lang(ar)) .stepTxt.s1{font-size:calc(36px * var(--fs))}
+html:is(:lang(km),:lang(th),:lang(hi),:lang(ar)) .stepTxt.s2{font-size:calc(28px * var(--fs))}
+html:is(:lang(km),:lang(th),:lang(hi),:lang(ar)) .stepTxt :is(.st2){line-height:1.5}
+.pgw{margin:16px 16px 0 22px;font-size:calc(18px * var(--fs));font-weight:600;line-height:1.35}
+.pgw .e2{font-size:.88em}
+.pgy>.btn{margin:16px 16px 0 22px;width:calc(100% - 38px)}
+.pgy .pm{margin:22px 16px 0 22px}
+.pgy ul{margin:8px 0 0;padding-inline-start:20px;font-size:calc(18px * var(--fs));font-weight:600;line-height:1.35}
+.pgy li{margin-top:8px}
+.pgy .metro,.pgd .metro{margin:16px 0 0;padding:0;font-size:calc(17px * var(--fs))}
+.ptabs{flex:none;width:52px;display:flex;flex-direction:column;gap:5px;background:var(--k-canvas)}
+.ptabs button{flex:1 1 44px;min-height:44px;width:42px;background:var(--c-tab);color:var(--c-ink);font-family:var(--font-num);font-size:20px;font-weight:800;text-align:center;border-radius:0 8px 8px 0}
+.ptabs button[aria-current]{width:50px;background:var(--c-yel);font-size:32px;font-weight:900}
+[dir="rtl"] .ptabs button{border-radius:8px 0 0 8px}
+.pgd{padding:6px 22px 28px;flex:1 1 0;min-width:0}
+.pgd .dont,.pgd .dont.in-r,.pgd .dont.in-l{border:0!important;background:transparent!important;padding:0;margin:14px 0 0;box-shadow:none!important}
+.pgd .dont>b{display:block;font-size:calc(34px * var(--fs));font-weight:900;color:var(--k-red-text)}
+.pgd .dont ul{margin:10px 0 0;padding-inline-start:20px;font-size:calc(21px * var(--fs));font-weight:600;line-height:1.35}
+.pgd .dont li{margin-top:12px}
+.pgd .when{margin-top:18px}
+.steps li:before,.say li:before{background:var(--k-ink)!important;color:var(--k-on-ink)!important;box-shadow:none!important}
+.pgd .steps{margin-top:18px}
+.pb{border-radius:6px;border-color:var(--c-red)}
+html.bigtext .prow{gap:12px;padding-inline:10px 16px}
+html.bigtext .prow .pic{width:76px;height:68px}
+.pgd .steps li{border-top:2px solid var(--k-line)!important;padding-inline:0}
+.pgd .steps .fig{display:block;width:100%;max-width:338px;height:auto;margin-top:12px;border:0;border-radius:0;background:#FFF6D2}
+.pgd .steps .fig.fl{background:#FFF0B3}
+.extra{padding:0;margin-top:18px}
+@media (orientation:landscape) and (max-height:500px){.pgy .fig{max-height:none;width:42%;float:inline-end}.stepTxt.s1{font-size:calc(32px * var(--fs))}.snav .nx{min-height:52px;font-size:calc(22px * var(--fs))}.call{min-height:56px;padding-block:4px}.call .num,html.bigtext .call .num{font-size:38px}.ptabs button{min-height:32px}
+  .hm .bigcall .bn,.hm .bigcall .bn.l4{font-size:min(110px,29vh)}}
+@media (max-height:740px){.pgy .fig{max-height:27vh}}
+@media (max-height:600px){.pgy .fig{max-height:25vh}.snav .nx{min-height:56px;font-size:calc(24px * var(--fs))}.call{min-height:62px}.call .num,html.bigtext .call .num{font-size:42px}}
+/* ---------- after the call ---------- */
+.aopt,.aopt.crit{border-radius:6px;box-shadow:none;border:2px solid var(--k-text)}
+.aopt{background:transparent}
+.aopt.crit{background:var(--c-yel);border-color:var(--c-yel);color:var(--c-ink)}
+.aopt.crit .e2,.aopt.crit small{color:var(--c-ink)}
+.aopt b{font-weight:900}
+body[data-pg="after"] .pm{margin-top:20px}
+body[data-pg="after"] .mlist{border-top:2px solid var(--k-text);padding-top:6px}
+body[data-pg="after"] .mrow{padding-inline:0}
+body[data-pg="after"] .mrow b{font-size:calc(21px * var(--fs))}
+.nfs{display:flex;align-items:stretch;background:var(--c-yel);color:var(--c-ink);max-width:none!important}
+.nfs .nfg{flex:1;min-width:0;min-height:62px;padding:8px 22px;text-align:start;font-size:calc(22px * var(--fs));font-weight:900}
+.nfs .nfg .e2{font-size:.76em;font-weight:700;color:inherit}
+.nfs .nfx{width:62px;flex:none;display:grid;place-items:center}
+}
+/* dark: the same signs with the light turned down */
+@media screen{:root[data-theme="dark"]{
+  --c-red:#A50F27; --c-red2:#850A1D; --c-yel:#DDB110; --c-yel2:#C9A52E; --c-yel3:#E6D79A; --c-wht:#D6D2C7; --c-ink:#1D1D1B; --c-tab:#45443F;
+  --k-canvas:#1D1D1B; --k-card:#1D1D1B; --k-sub:#2D2C29; --k-line:#45443F; --k-line2:#8E8A7E;
+  --k-text:#F2EFE6; --k-text2:#DAD6CA; --k-mute:#B5B1A4;
+  --k-brand:#F2EFE6; --k-brand-press:#DAD6CA; --k-brand-tint:#45402A; --k-brand-text:#F2EFE6; --k-on-brand:#1D1D1B;
+  --k-red:#C4122F; --k-red-press:#A50F27; --k-red-text:#FF9BA8; --k-red-tint:#3A1E22; --k-red-line:#8C3A46;
+  --k-amb-text:#F5D97A; --k-amb-tint:#3A3522; --k-amb-line:#7D6A1E;
+  --k-grn-text:#7FD3A4; --k-grn-tint:#1E3227; --k-grn-line:#3D6B52;
+  --k-ink:#F2EFE6; --k-on-ink:#1D1D1B; --k-sh1:none; --k-sh-red:none; --k-hdr:#1D1D1B;
+  --t-rose:#F2EFE6; --t-rose-bg:#45402A; --t-sky:#F2EFE6; --t-sky-bg:#45402A; --t-vio:#F2EFE6; --t-vio-bg:#45402A;
+  --t-red:#F2EFE6; --t-red-bg:#45402A; --t-amb:#F2EFE6; --t-amb-bg:#45402A; --t-org:#F2EFE6; --t-org-bg:#45402A; --t-teal:#F2EFE6; --t-teal-bg:#45402A;
+}
+:root[data-theme="dark"] .fig{filter:brightness(.86)}
+:root[data-theme="dark"] .sr .pic{background:#D6D2C7;border-radius:6px;padding:4px}
+:root[data-theme="dark"] .ptabs button:not([aria-current]){color:#F2EFE6}
+:root[data-theme="dark"] .dock>.snav{background:#F2EFE6}
+:root[data-theme="dark"] .snav .nx{background:#F2EFE6!important;color:#1D1D1B!important}
+}
+@media screen and (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --c-red:#A50F27; --c-red2:#850A1D; --c-yel:#DDB110; --c-yel2:#C9A52E; --c-yel3:#E6D79A; --c-wht:#D6D2C7; --c-ink:#1D1D1B; --c-tab:#45443F;
+  --k-canvas:#1D1D1B; --k-card:#1D1D1B; --k-sub:#2D2C29; --k-line:#45443F; --k-line2:#8E8A7E;
+  --k-text:#F2EFE6; --k-text2:#DAD6CA; --k-mute:#B5B1A4;
+  --k-brand:#F2EFE6; --k-brand-press:#DAD6CA; --k-brand-tint:#45402A; --k-brand-text:#F2EFE6; --k-on-brand:#1D1D1B;
+  --k-red:#C4122F; --k-red-press:#A50F27; --k-red-text:#FF9BA8; --k-red-tint:#3A1E22; --k-red-line:#8C3A46;
+  --k-amb-text:#F5D97A; --k-amb-tint:#3A3522; --k-amb-line:#7D6A1E;
+  --k-grn-text:#7FD3A4; --k-grn-tint:#1E3227; --k-grn-line:#3D6B52;
+  --k-ink:#F2EFE6; --k-on-ink:#1D1D1B; --k-sh1:none; --k-sh-red:none; --k-hdr:#1D1D1B;
+  --t-rose:#F2EFE6; --t-rose-bg:#45402A; --t-sky:#F2EFE6; --t-sky-bg:#45402A; --t-vio:#F2EFE6; --t-vio-bg:#45402A;
+  --t-red:#F2EFE6; --t-red-bg:#45402A; --t-amb:#F2EFE6; --t-amb-bg:#45402A; --t-org:#F2EFE6; --t-org-bg:#45402A; --t-teal:#F2EFE6; --t-teal-bg:#45402A;
+}
+:root:not([data-theme="light"]) .fig{filter:brightness(.86)}
+:root:not([data-theme="light"]) .sr .pic{background:#D6D2C7;border-radius:6px;padding:4px}
+:root:not([data-theme="light"]) .ptabs button:not([aria-current]){color:#F2EFE6}
+:root:not([data-theme="light"]) .dock>.snav{background:#F2EFE6}
+:root:not([data-theme="light"]) .snav .nx{background:#F2EFE6!important;color:#1D1D1B!important}
+}
+@media print{#sheet .fig{max-width:60mm}}
+</style>
 </head>
 <body>
 <noscript><div class="nojs" lang="zh-CN">
@@ -1417,7 +1728,7 @@ var _CFG=window.EC_CFG||{};
 var FEEDBACK_GOOGLE = _CFG.google||"";    
 var FEEDBACK_TENCENT = _CFG.tencent||"";  
 var GOOGLE_PREFILL_ENTRY = _CFG.googleEntry||"";
-var VERSION = "MVP v0.24.1";
+var VERSION = "MVP v0.25.0";
 var VERIFIED_ON = "2026-11-17";   
 var SITE_URL = "https://sos.kinaid.org/";
 var CONTENT_VER = "C5";
@@ -2057,98 +2368,6 @@ idc:'<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><circle cx="9" cy="11"
 var CICO={cpr:"cpr",choke:"choke",icpr:"cpr",ichoke:"choke",heart:"heart",stroke:"stroke",bleed:"bleed",ana:"ana",seiz:"seiz",burn:"burn",heat:"heat",poison:"poison",unc:"unc"};
 function I(n,c){return '<svg class="ic'+(c?" "+c:"")+'" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+(ICO[n]||"")+'</svg>'}
 function sign(id,cls){return '<span class="sg'+(cls?" "+cls:"")+'" aria-hidden="true">'+I(CICO[id]||"info")+'</span>'}
-
-var SK="#E9BC98",SKD="#CF9A74",HR="#3B2A21",RS="#2F5DA8",RSD="#244A88",RT="#2C313C",PS="#5E8F86",PSD="#4B7770",PT="#4A5B78",PTD="#3C4B64",SH="#2A2622",GL="#9FD0F2",GLD="#6FA9D6",AR="#C8281C",OL="rgba(30,25,20,.35)";
-function bg(){return '<rect width="320" height="190" rx="14" fill="#E6ECEA"/><rect y="168" width="320" height="22" fill="#D3DCD9"/><path d="M0 168H320" stroke="#D3CBBC" stroke-width="2"/>'}
-function arrow(x,y1,y2){return '<path d="M'+x+' '+y1+'V'+(y2-12)+'" stroke="'+AR+'" stroke-width="6" stroke-linecap="round"/><path d="M'+(x-11)+' '+(y2-14)+'L'+x+' '+y2+'L'+(x+11)+' '+(y2-14)+'Z" fill="'+AR+'" stroke="'+AR+'" stroke-width="3" stroke-linejoin="round"/>'}
-function P(d,f){return '<path d="'+d+'" fill="'+f+'" stroke="'+OL+'" stroke-width="1.2" stroke-linejoin="round"/>'}
-function E(cx,cy,rx,ry,f,rot){return '<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" fill="'+f+'" stroke="'+OL+'" stroke-width="1.2"'+(rot?' transform="rotate('+rot+' '+cx+' '+cy+')"':'')+'/>'}
-function limb(x1,y1,x2,y2,w,f){return '<path d="M'+x1+' '+y1+'L'+x2+' '+y2+'" stroke="'+OL+'" stroke-width="'+(w+2)+'" stroke-linecap="round"/><path d="M'+x1+' '+y1+'L'+x2+' '+y2+'" stroke="'+f+'" stroke-width="'+w+'" stroke-linecap="round"/>'}
-function eye(x,y){return '<circle cx="'+x+'" cy="'+y+'" r="1.8" fill="'+SH+'"/>'}
-function shut(x,y){return '<path d="M'+(x-3)+' '+y+'q3 2 6 0" stroke="'+SH+'" stroke-width="1.6" fill="none" stroke-linecap="round"/>'}
-
-function kneeler(dx,hand,front){var g='<g transform="translate('+dx+' 0)">';if(!front)return g+
-  limb(150,116,147,154,20,RT)+                                   
-  limb(110,58,107,128,11,RSD)+                                   
-  P("M137 124 L96 72 C91 62 99 50 111 48 C116 48 120 50 123 54 L163 104 C167 114 160 125 149 127 C144 127 140 126 137 124 Z",RS)+
-  P("M140 118 C150 120 158 114 160 106 L163 104 C167 114 160 125 149 127 C144 127 140 126 137 124 Z",RT)+
-  P("M101 52 L97 40 L105 37 L110 49 Z",SKD)+                     
-  E(95,31,12,13.5,SK)+
-  P("M83 27 C84 16 100 13 107 22 C109 27 108 33 104 34 C101 27 93 25 88 30 C86 32 84 31 83 27 Z",HR)+
-  P("M84 35 L79 38 L84 39 Z",SK)+eye(88,30)+
-  '</g>';
-  return g+limb(108,56,106,96,13,RS)+limb(106,96,106,128,11,SK)+        
-  P("M93 130 C93 125 119 125 120 130 L120 139 C108 141 98 141 93 139 Z",hand||SK)+
-  P("M95 128 C101 124 113 124 118 128 L116 132 C110 130 102 130 96 132 Z",hand?GLD:SKD)+
-  '</g>'}
-
-function supine(dir){var g='<g'+(dir<0?' transform="translate(320 0) scale(-1 1)"':'')+'>'+
-  E(46,152,15,14,SK)+
-  P("M33 158 C30 146 36 138 46 138 C40 142 38 150 40 162 C37 164 34 162 33 158 Z",HR)+
-  P("M52 139 L55 133 L58 139 Z",SK)+shut(50,146)+
-  P("M60 150 H70 V166 H60 Z",SKD)+
-  P("M68 146 C80 138 100 136 120 138 L166 142 C172 144 172 166 166 168 L70 168 C64 166 64 150 68 146 Z",PS)+
-  P("M74 160 L150 162 C154 162 154 168 150 168 L74 168 Z",PSD)+
-  P("M164 144 L276 150 C282 151 282 166 276 167 L164 168 Z",PT)+
-  P("M166 160 L276 162 L276 167 L166 168 Z",PTD)+
-  P("M276 136 C282 134 290 136 290 142 L292 168 L276 168 Z",SH)+'</g>';return g}
-
-var FIGS={
-cpr: bg()+kneeler(0)+supine(1)+kneeler(0,0,1)+arrow(60,64,112),
-
-back: bg()+
-  limb(206,68,178,98,11,RSD)+limb(178,98,130,106,10,SKD)+          
-  limb(206,116,200,162,16,RT)+limb(220,116,228,162,16,RT)+
-  P("M188 158 H206 V168 H182 Q182 160 188 158 Z",SH)+P("M222 158 H238 Q244 160 244 168 H222 Z",SH)+
-  P("M196 64 C204 56 226 56 230 66 L228 118 C222 124 202 124 196 118 Z",RS)+
-  P("M199 106 L228 106 L228 118 C222 124 202 124 198 118 Z",RT)+
-  P("M207 54 H217 V64 H207 Z",SKD)+
-  E(210,38,12,13.5,SK)+
-  P("M199 33 C200 22 216 19 222 28 C224 33 223 38 220 40 C217 33 210 31 204 37 C202 38 199 37 199 33 Z",HR)+
-  P("M199 42 L194 45 L199 46 Z",SK)+eye(203,37)+
-  limb(150,116,142,162,17,PT)+limb(160,116,166,162,17,PT)+
-  P("M128 158 H146 V168 H122 Q122 160 128 158 Z",SH)+P("M160 158 H176 Q182 160 182 168 H160 Z",SH)+
-  P("M162 120 C170 112 168 100 160 96 L104 72 C94 68 82 76 84 86 C86 94 96 100 104 104 L144 124 C150 126 158 124 162 120 Z",PS)+
-  P("M150 110 C156 112 160 116 158 120 C152 124 146 124 140 120 L118 108 C124 106 140 106 150 110 Z",PSD)+
-  P("M84 86 L76 90 L80 98 L88 94 Z",SKD)+
-  E(70,98,12,13.5,SK,25)+
-  P("M64 86 C74 80 86 86 84 96 C80 94 74 92 70 94 C66 92 62 90 64 86 Z",HR)+
-  '<path d="M62 104 q3 2 6 0" stroke="'+SH+'" stroke-width="1.6" fill="none" stroke-linecap="round" transform="rotate(25 65 105)"/>'+
-  limb(98,84,92,116,10,PS)+limb(92,116,90,136,9,SK)+
-  limb(200,68,172,92,12,RS)+limb(172,92,132,82,10,SK)+             
-  P("M114 74 C120 70 132 72 134 78 L132 86 C124 88 116 86 114 80 Z",SK)+
-  '<g stroke="'+AR+'" stroke-width="4" stroke-linecap="round"><path d="M108 62 L102 50"/><path d="M122 58 L122 44"/><path d="M136 62 L144 50"/></g>',
-
-press: bg()+kneeler(23,GL)+supine(-1)+
-  '<ellipse cx="130" cy="147" rx="18" ry="4" fill="#B3261E" opacity=".85"/>'+
-  P("M106 138 H152 A3 3 0 0 1 155 141 V147 H103 V141 A3 3 0 0 1 106 138 Z","#FFFFFF")+
-  '<path d="M112 142 H146" stroke="#E0DAD0" stroke-width="2"/>'+
-  kneeler(23,GL,1)+arrow(70,64,112),
-
-rec: '<rect width="320" height="190" rx="14" fill="#E6ECEA"/><rect x="12" y="14" width="296" height="162" rx="10" fill="#D3DCD9"/>'+
-  '<g fill="#000" opacity=".08"><path d="M70 78 C100 66 160 66 196 80 L298 90 L298 108 L196 114 C160 122 104 120 76 110 Z"/><path d="M180 100 L220 152 L276 152 L276 136 L226 140 L198 96 Z"/><ellipse cx="54" cy="96" rx="22" ry="18"/><path d="M96 108 L110 152 L74 160 L72 150 L98 144 Z"/></g>'+
-  P("M178 76 L288 82 C294 83 294 96 288 97 L178 98 Z",PTD)+                                    
-  P("M286 78 C294 78 298 82 298 88 L298 98 L286 98 Z",SH)+
-  P("M76 64 C100 54 150 56 182 68 C190 72 190 98 182 102 C150 110 104 108 80 98 C70 92 68 70 76 64 Z",PS)+    
-  P("M82 96 C110 104 150 104 180 98 L182 102 C150 110 104 108 80 98 Z",PSD)+
-  limb(92,98,104,140,11,PS)+limb(104,140,72,148,10,SK)+                                         
-  P("M60 72 H76 V90 H60 Z",SKD)+
-  E(50,86,17,15,SK)+                                                                                  
-  P("M36 80 C38 66 56 64 66 74 C64 78 60 78 56 76 C48 74 42 78 40 88 C36 88 35 84 36 80 Z",HR)+
-  P("M38 96 L33 100 L39 100 Z",SK)+shut(44,88)+
-  limb(96,74,98,106,11,PS)+limb(98,106,60,102,10,SK)+                                           
-  P("M44 96 C48 92 60 94 62 100 C58 106 48 106 44 102 Z",SK)+
-  P("M170 70 C180 66 192 70 194 78 L214 134 C216 142 204 148 196 144 L172 90 C166 84 164 74 170 70 Z",PT)+    
-  limb(204,138,262,134,17,PT)+
-  P("M258 124 C266 122 274 124 276 130 L276 144 L258 144 Z",SH)+
-  '<text x="300" y="168" text-anchor="end" font-size="13" font-weight="600" fill="#7A7468" font-family="-apple-system,PingFang SC,Noto Sans SC,sans-serif">{TOP}</text>'
-};
-var FIGMAP={cpr:{2:"cpr",3:"cpr"},choke:{1:"back"},bleed:{0:"press"},unc:{1:"rec"},seiz:{2:"rec"},heat:{5:"rec"},poison:{4:"rec"}};
-var FIGLBL={cpr:"figCpr",back:"figBack",press:"figPress",rec:"figRec"};
-function fig(cardId,i){var f=(FIGMAP[cardId]||{})[i];if(!f)return "";
-  return '<svg class="fig" viewBox="0 0 320 190" role="img" aria-label="'+esc(t(FIGLBL[f]))+'">'+FIGS[f].replace("{TOP}",esc(t("figTop")))+'</svg>'}
-
-
 var T2={
 tabHome:["急救","First aid"],tabSos:["呼救","Call"],tabMe:["我的卡","My card"],tabMore:["更多","More"],navA:["主导航","Main navigation"],
 thT:["显示模式","Display"],thAuto:["跟随系统","System"],thLight:["日间","Light"],thDark:["夜间","Dark"],
@@ -2294,6 +2513,38 @@ T.mlT=["多语种医疗卡（测试版）","Multilingual medical card (beta)"];
 T.mlS=["出国时，把你的急救信息配上当地语言字段名给医护看（日、韩、泰、越、印尼、阿拉伯、印地、西班牙、德、法语；其他国家显示英文）。你写的内容不会被翻译。","Abroad, show your medical ID with local-language labels (Japanese, Korean, Thai, Vietnamese, Indonesian, Arabic, Hindi, Spanish, German, French; English elsewhere). What you write is not translated."];
 T.mlGo=["好不好用？去反馈","Is it useful? Give feedback"];
 
+/* v0.25.0: hand-drawn pictures. Yellow clothes = the helper (you), white shirt = the person who needs help, green = AED and ambulance crew.
+   They show what the step text says; the text is the reference. Pictures are pending clinician review. {NUM} = local ambulance number. */
+var ART={
+cpr0:['<path d="M-300 32h1100M-300 108h1100M-300 184h1100M80 0v32M240 0v32M36 32v76M200 32v76M320 32v76M96 108v76M260 108v76M36 184v80M200 184v80M320 184v80" stroke="#F2D66E" stroke-width="3"/><g transform="translate(0 0)"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M172 60C230 36 290 36 420 42H700" stroke="#1D1D1B" stroke-width="45.0"/><path d="M172 60C230 36 290 36 420 42H700" stroke="#FFFFFF" stroke-width="38"/><path d="M172 184c58 24 118 24 248 18H700" stroke="#1D1D1B" stroke-width="45.0"/><path d="M172 184c58 24 118 24 248 18H700" stroke="#FFFFFF" stroke-width="38"/></g><g stroke="#1D1D1B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M124 98h40v48h-40z" fill="#D9A077"/><path d="M158 44c44-4 140 6 262 4v148c-110-2-218 8-262 4-10-18-6-38 0-52 4-12 4-40 0-52-6-14-10-34 0-52z" fill="#FFFFFF"/> <path d="M156 92c14 10 14 50 0 60" fill="none"/><path d="M74 70c4-10 16-10 20 2M74 174c4 10 16 10 20-2" fill="#F0C7A2"/> <path d="M30 122c0-32 22-52 56-52 30 0 58 20 58 52s-28 52-58 52c-34 0-56-20-56-52z" fill="#F0C7A2"/> <path d="M82 68c-38-6-62 18-62 54s24 60 62 54c-8-8-12-16-14-24 6-8 2-20-4-30 8-8 8-22 4-30 2-8 6-16 14-24z" fill="#5B3420"/> <path d="M90 92c5 5 5 13 0 18M90 134c5 5 5 13 0 18M100 116c10 0 14 4 14 7s-4 6-10 5M126 113c3 6 3 12 0 18" fill="none"/></g><path d="M412 48h260v148H412z" fill="#FFFFFF"/><path d="M412 48h260M412 196h260" stroke="#1D1D1B" stroke-width="3.5"/></g><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M282 300L200 112" stroke="#1D1D1B" stroke-width="37.0"/><path d="M282 300L200 112" stroke="#8C5A3A" stroke-width="30"/><path d="M300 330L252 222" stroke="#1D1D1B" stroke-width="57.0"/><path d="M300 330L252 222" stroke="#FFCB05" stroke-width="50"/><path d="M112 300L148 236" stroke="#1D1D1B" stroke-width="37.0"/><path d="M112 300L148 236" stroke="#8C5A3A" stroke-width="30"/><path d="M96 330L116 292" stroke="#1D1D1B" stroke-width="57.0"/><path d="M96 330L116 292" stroke="#FFCB05" stroke-width="50"/></g><g transform="translate(184 68) rotate(-20) scale(1 1)" stroke="#1D1D1B" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" fill="#8C5A3A"><path d="M-22 46C-28 28-27 12-26 0c0-10 11-10 12 0v-14c0-10 12-10 12 0v-4c0-10 12-10 12 0v6c0-9 11-9 11 1v26c4-6 9-10 13-7 5 3 3 8 0 13L22 46z"/><path d="M-14 0v14M-2-10v22M10-8v20" fill="none"/></g><g transform="translate(162 206) rotate(24) scale(-1 1)" stroke="#1D1D1B" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" fill="#8C5A3A"><path d="M-22 46C-28 28-27 12-26 0c0-10 11-10 12 0v-14c0-10 12-10 12 0v-4c0-10 12-10 12 0v6c0-9 11-9 11 1v26c4-6 9-10 13-7 5 3 3 8 0 13L22 46z"/><path d="M-14 0v14M-2-10v22M10-8v20" fill="none"/></g><path d="M166 24l-8-13M190 17l-2-14M216 22l6-13" stroke="#C4122F" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 250l11-18M46 254l8-15M30 28l-8-12M52 22l-3-13" stroke="#C4122F" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',1],
+cpr1:['<path d="M-300 214h940v60h-940z" fill="#FFE27A"/><g stroke="#1D1D1B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 264c0-52 16-84 54-84s56 32 56 84z" fill="#FFCB05"/><path d="M60 160h24v22c-7 7-17 7-24 0z" fill="#8C5A3A"/><path d="M42 116c0-24 14-38 34-38s32 14 32 34l9 14-10 4c0 20-9 32-25 32-24 0-40-18-40-46z" fill="#8C5A3A"/><path d="M40 126C30 92 52 72 80 74c18 1 28 10 30 22-18 6-34 2-44-4 0 14-8 22-12 38z" fill="#1D1D1B"/><path d="M92 114v.1" stroke-width="7"/><path d="M94 140c4 6 12 4 12-3-1-5-10-4-12 3z" fill="#FFFFFF"/></g><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M44 226L120 236L146 206" stroke="#1D1D1B" stroke-width="27.0"/><path d="M44 226L120 236L146 206" stroke="#FFCB05" stroke-width="20"/><path d="M140 214L154 184" stroke="#1D1D1B" stroke-width="20.0"/><path d="M140 214L154 184" stroke="#8C5A3A" stroke-width="13"/></g><g stroke="#1D1D1B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="134" y="104" width="48" height="84" rx="7" fill="#1D1D1B"/><rect x="140" y="112" width="36" height="66" rx="2" fill="#FFFFFF"/><path d="M146 176c10-6 24-2 26 6s-8 14-18 12-14-14-8-18z" fill="#8C5A3A"/></g><text x="158" y="138" font-family="Overpass,sans-serif" font-weight="900" font-size="18" text-anchor="middle" fill="#1D1D1B">{NUM}</text><circle cx="158" cy="159" r="9" fill="#C4122F"/><path d="M192 116c6 9 6 22 0 31" stroke="#C4122F" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(10 4)"><g stroke="#1D1D1B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="262" y="4" width="58" height="76" rx="6" fill="#00843D"/></g><g transform="translate(-6 -30)"><path d="M297 88c-22-14-20-32-10-32 5 0 8 3 10 7 2-4 5-7 10-7 10 0 12 18-10 32z" fill="#fff"/><path d="M299 60l-8 13h6l-3 10 10-14h-6z" fill="#00843D"/><text x="297" y="105" font-family="Overpass,sans-serif" font-weight="900" font-size="14" text-anchor="middle" fill="#fff">AED</text></g><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M236 184L216 206L196 200" stroke="#1D1D1B" stroke-width="16.0"/><path d="M236 184L216 206L196 200" stroke="#1D1D1B" stroke-width="13"/><path d="M244 138L228 156L214 144" stroke="#1D1D1B" stroke-width="18.0"/><path d="M244 138L228 156L214 144" stroke="#F0C7A2" stroke-width="11"/><path d="M250 140L238 180" stroke="#1D1D1B" stroke-width="33.0"/><path d="M250 140L238 180" stroke="#CFCBC0" stroke-width="26"/><path d="M240 184L264 202L258 234" stroke="#1D1D1B" stroke-width="16.0"/><path d="M240 184L264 202L258 234" stroke="#1D1D1B" stroke-width="13"/><path d="M252 140L272 152L286 134" stroke="#1D1D1B" stroke-width="18.0"/><path d="M252 140L272 152L286 134" stroke="#F0C7A2" stroke-width="11"/></g><g stroke="#1D1D1B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="260" cy="110" r="14" fill="#F0C7A2"/><path d="M262 95c-12-4-20 6-17 17 5-1 8-5 9-9 6 1 13 0 17-2-2-3-5-5-9-6z" fill="#5B3420"/></g></g>',0],
+cpr2:['<path d="M-300 32h1100M-300 108h1100M-300 184h1100M80 0v32M240 0v32M36 32v76M200 32v76M320 32v76M96 108v76M260 108v76M36 184v80M200 184v80M320 184v80" stroke="#F2D66E" stroke-width="3"/><g transform="translate(-66 0)"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M172 60C230 36 290 36 420 42H700" stroke="#1D1D1B" stroke-width="45.0"/><path d="M172 60C230 36 290 36 420 42H700" stroke="#FFFFFF" stroke-width="38"/><path d="M172 184c58 24 118 24 248 18H700" stroke="#1D1D1B" stroke-width="45.0"/><path d="M172 184c58 24 118 24 248 18H700" stroke="#FFFFFF" stroke-width="38"/></g><g stroke="#1D1D1B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M124 98h40v48h-40z" fill="#D9A077"/><path d="M158 44c44-4 140 6 262 4v148c-110-2-218 8-262 4-10-18-6-38 0-52 4-12 4-40 0-52-6-14-10-34 0-52z" fill="#FFFFFF"/> <path d="M156 92c14 10 14 50 0 60" fill="none"/><path d="M74 70c4-10 16-10 20 2M74 174c4 10 16 10 20-2" fill="#F0C7A2"/> <path d="M30 122c0-32 22-52 56-52 30 0 58 20 58 52s-28 52-58 52c-34 0-56-20-56-52z" fill="#F0C7A2"/> <path d="M82 68c-38-6-62 18-62 54s24 60 62 54c-8-8-12-16-14-24 6-8 2-20-4-30 8-8 8-22 4-30 2-8 6-16 14-24z" fill="#5B3420"/> <path d="M90 92c5 5 5 13 0 18M90 134c5 5 5 13 0 18M100 116c10 0 14 4 14 7s-4 6-10 5M126 113c3 6 3 12 0 18" fill="none"/></g><path d="M412 48h260v148H412z" fill="#FFFFFF"/><path d="M412 48h260M412 196h260" stroke="#1D1D1B" stroke-width="3.5"/></g><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M262 316L200 138" stroke="#1D1D1B" stroke-width="37.0"/><path d="M262 316L200 138" stroke="#8C5A3A" stroke-width="30"/><path d="M286 350L238 244" stroke="#1D1D1B" stroke-width="57.0"/><path d="M286 350L238 244" stroke="#FFCB05" stroke-width="50"/></g><g transform="translate(188 128) scale(1.15)"><g transform="rotate(-42) translate(0 -46)"><g transform="translate(0 0) rotate(0) scale(-1 1)" stroke="#1D1D1B" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" fill="#8C5A3A"><path d="M-22 46C-28 28-27 12-26 0c0-10 11-10 12 0v-14c0-10 12-10 12 0v-4c0-10 12-10 12 0v6c0-9 11-9 11 1v26c4-6 9-10 13-7 5 3 3 8 0 13L22 46z"/><path d="M-14 0v14M-2-10v22M10-8v20" fill="none"/></g></g></g><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M96 316L168 138" stroke="#1D1D1B" stroke-width="37.0"/><path d="M96 316L168 138" stroke="#8C5A3A" stroke-width="30"/><path d="M74 350L126 244" stroke="#1D1D1B" stroke-width="57.0"/><path d="M74 350L126 244" stroke="#FFCB05" stroke-width="50"/></g><g transform="translate(182 130) scale(1.15)"><g transform="rotate(20) translate(0 -46)"><g transform="translate(0 0) rotate(0) scale(1 1)" stroke="#1D1D1B" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" fill="#8C5A3A"><path d="M-22 46C-28 28-27 12-26 0c0-10 11-10 12 0v-14c0-10 12-10 12 0v-4c0-10 12-10 12 0v6c0-9 11-9 11 1v26c4-6 9-10 13-7 5 3 3 8 0 13L22 46z"/><path d="M-14 0v14M-2-10v22M10-8v20" fill="none"/></g></g></g>',1],
+cpr3:['<path d="M-300 206h940v60h-940z" fill="#FFE27A"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M214 118L186 196L262 200" stroke="#1D1D1B" stroke-width="30"/><path d="M214 118L186 196L262 200" stroke="#1D1D1B" stroke-width="26"/></g><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M182 188L306 192" stroke="#1D1D1B" stroke-width="29.0"/><path d="M182 188L306 192" stroke="#CFCBC0" stroke-width="22"/><path d="M312 192v-14" stroke="#1D1D1B" stroke-width="15"/><path d="M312 192v-14" stroke="#1D1D1B" stroke-width="13"/></g><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M58 186H84" stroke="#1D1D1B" stroke-width="21.0"/><path d="M58 186H84" stroke="#D9A077" stroke-width="14"/><path d="M90 184H182" stroke="#1D1D1B" stroke-width="45.0"/><path d="M90 184H182" stroke="#FFFFFF" stroke-width="38"/><path d="M170 194H206" stroke="#1D1D1B" stroke-width="16"/><path d="M170 194H206" stroke="#F0C7A2" stroke-width="10"/><path d="M104 194H168" stroke="#1D1D1B" stroke-width="21"/><path d="M104 194H168" stroke="#FFFFFF" stroke-width="15"/></g><g stroke="#1D1D1B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="44" cy="182" r="21" fill="#F0C7A2"/><path d="M36 163c-14 4-19 16-15 28 3 8 10 13 18 13 2-7-2-12 0-19 4-6 2-14-3-22z" fill="#5B3420"/><path d="M40 162l5-8 6 8" fill="#F0C7A2"/><path d="M50 177h7" fill="none"/></g><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M210 114L152 74" stroke="#1D1D1B" stroke-width="49.0"/><path d="M210 114L152 74" stroke="#FFCB05" stroke-width="42"/></g><g stroke="#1D1D1B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M140 50l-14 8 10 14z" fill="#8C5A3A"/><circle cx="120" cy="38" r="22" fill="#8C5A3A"/><path d="M128 16c-18-6-34 4-33 14 8 5 18 2 24 2 1 8 6 14 12 24 14-6 18-30-3-40z" fill="#1D1D1B"/><path d="M106 45v.1" stroke-width="6"/><path d="M104 56l6 1" fill="none"/></g><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M146 80L133 118" stroke="#1D1D1B" stroke-width="27.0"/><path d="M146 80L133 118" stroke="#FFCB05" stroke-width="20"/><path d="M133 120L128 162" stroke="#1D1D1B" stroke-width="21.0"/><path d="M133 120L128 162" stroke="#8C5A3A" stroke-width="14"/></g><g stroke="#1D1D1B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M108 160c10-6 32-6 40 0 5 6 2 13-5 13h-30c-8 0-10-8-5-13z" fill="#8C5A3A"/><path d="M112 167h32" fill="none"/></g><path d="M100 100v40m-13-13l13 15 13-15" stroke="#C4122F" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',0],
+cpr4:['<path d="M-300 206h940v60h-940z" fill="#FFE27A"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M20 188H160" stroke="#1D1D1B" stroke-width="45.0"/><path d="M20 188H160" stroke="#FFFFFF" stroke-width="38"/><path d="M66 60L84 150" stroke="#1D1D1B" stroke-width="37.0"/><path d="M66 60L84 150" stroke="#8C5A3A" stroke-width="30"/><path d="M50 20L60 60" stroke="#1D1D1B" stroke-width="51.0"/><path d="M50 20L60 60" stroke="#FFCB05" stroke-width="44"/><path d="M116 60L96 150" stroke="#1D1D1B" stroke-width="37.0"/><path d="M116 60L96 150" stroke="#8C5A3A" stroke-width="30"/><path d="M132 20L122 60" stroke="#1D1D1B" stroke-width="51.0"/><path d="M132 20L122 60" stroke="#FFCB05" stroke-width="44"/></g><g stroke="#1D1D1B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M62 146c14-8 46-8 58 0 6 8 3 20-6 20H68c-10 0-12-12-6-20z" fill="#8C5A3A"/><path d="M66 157h50" fill="none"/></g><path d="M34 104v36m-12-12l12 14 12-14" stroke="#C4122F" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M168 0h470v266H168z" fill="#FFFFFF"/><path d="M168 206h470v60H168z" fill="#FFE27A"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M316 214L390 214" stroke="#1D1D1B" stroke-width="45.0"/><path d="M316 214L390 214" stroke="#FFFFFF" stroke-width="38"/><path d="M262 206L304 212" stroke="#1D1D1B" stroke-width="27.0"/><path d="M262 206L304 212" stroke="#D9A077" stroke-width="20"/></g><g stroke="#1D1D1B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(228 196) rotate(-104) scale(.82) translate(-76 -120)"><path d="M42 116c0-24 14-38 34-38s32 14 32 34l9 14-10 4c0 20-9 32-25 32-24 0-40-18-40-46z" fill="#F0C7A2"/><path d="M40 126C30 92 52 72 80 74c18 1 28 10 30 22-18 6-34 2-44-4 0 14-8 22-12 38z" fill="#5B3420"/><path d="M58 122c-8-3-13 3-10 10 2 5 7 6 10 4" fill="#F0C7A2"/><path d="M86 112h8" fill="none"/></g></g><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M360 92L326 104" stroke="#1D1D1B" stroke-width="57.0"/><path d="M360 92L326 104" stroke="#FFCB05" stroke-width="50"/><path d="M282 118L312 112" stroke="#1D1D1B" stroke-width="27.0"/><path d="M282 118L312 112" stroke="#8C5A3A" stroke-width="20"/></g><g stroke="#1D1D1B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(250 122) rotate(-92) scale(-.82 .82) translate(-76 -120)"><path d="M42 116c0-24 14-38 34-38s32 14 32 34l9 14-10 4c0 20-9 32-25 32-24 0-40-18-40-46z" fill="#8C5A3A"/><path d="M40 126C30 92 52 72 80 74c18 1 28 10 30 22-18 6-34 2-44-4 0 14-8 22-12 38z" fill="#1D1D1B"/><path d="M58 122c-8-3-13 3-10 10 2 5 7 6 10 4" fill="#8C5A3A"/><path d="M86 112h8" fill="none"/></g></g><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M332 122L326 160" stroke="#1D1D1B" stroke-width="25.0"/><path d="M332 122L326 160" stroke="#FFCB05" stroke-width="18"/><path d="M326 164L278 204" stroke="#1D1D1B" stroke-width="19.0"/><path d="M326 164L278 204" stroke="#8C5A3A" stroke-width="12"/></g><path d="M168 0v266" stroke="#1D1D1B" stroke-width="3.5"/><rect x="8" y="8" width="54" height="44" fill="#1D1D1B"/><text x="35.0" y="44" font-family="Overpass,sans-serif" font-weight="900" font-size="36" text-anchor="middle" fill="#FFCB05">30</text><rect x="176" y="8" width="38" height="44" fill="#1D1D1B"/><text x="195.0" y="44" font-family="Overpass,sans-serif" font-weight="900" font-size="36" text-anchor="middle" fill="#FFCB05">2</text>',0],
+cpr5:['<path d="M-300 206h940v60h-940z" fill="#FFE27A"/><g stroke="#1D1D1B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M92 48c0-24 92-24 92 0" fill="none" stroke-width="12"/><rect x="40" y="48" width="196" height="166" rx="16" fill="#00843D"/><rect x="58" y="66" width="160" height="58" rx="6" fill="#FFFFFF"/><circle cx="96" cy="168" r="27" fill="#FFFFFF"/></g><text x="170" y="106" font-family="Overpass,sans-serif" font-weight="900" font-size="32" text-anchor="middle" fill="#1D1D1B">AED</text><path d="M100 114c-26-16-24-38-12-38 6 0 10 4 12 9 2-5 6-9 12-9 12 0 14 22-12 38z" fill="#C4122F"/><path d="M103 80l-10 16h8l-4 13 13-18h-8z" fill="#fff"/><path d="M96 154v12M86 159a14 14 0 1 0 20 0" stroke="#00843D" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M154 156h50M154 168h50M154 180h50" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M250 142c8 12 8 30 0 42M266 130c14 20 14 46 0 66M282 118c20 28 20 62 0 90" stroke="#C4122F" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M30 330L56 262" stroke="#1D1D1B" stroke-width="57.0"/><path d="M30 330L56 262" stroke="#FFCB05" stroke-width="50"/></g><g stroke="#1D1D1B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M40 262c-10-18-6-34 6-40l26-34c7-9 19-1 13 9l-13 22c12-2 24 2 26 12 2 14-6 26-18 38z" fill="#8C5A3A"/><path d="M72 219c-4 6-6 8-10 12M84 236c-6-2-12 0-16 4" fill="none"/></g>',0],
+cpr6:['<path d="M-300 206h940v60h-940z" fill="#FFE27A"/><g stroke="#1D1D1B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M214 82h110a10 10 0 0 1 10 10v104H206V120z" fill="#FFFFFF"/><path d="M212 118l12-26h26v26z" fill="#FFF0B3"/><path d="M206 146h128v16H206z" fill="#C4122F"/><rect x="262" y="70" width="28" height="12" rx="4" fill="#C4122F"/><circle cx="236" cy="198" r="15" fill="#1D1D1B"/><circle cx="304" cy="198" r="15" fill="#1D1D1B"/><circle cx="236" cy="198" r="5" fill="#FFFFFF"/><circle cx="304" cy="198" r="5" fill="#FFFFFF"/></g><path d="M262 58l-8-11M276 54V40M290 58l8-11" stroke="#C4122F" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-6 62) scale(.74)"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M214 118L186 196L262 200" stroke="#1D1D1B" stroke-width="30"/><path d="M214 118L186 196L262 200" stroke="#1D1D1B" stroke-width="26"/></g><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M182 188L306 192" stroke="#1D1D1B" stroke-width="29.0"/><path d="M182 188L306 192" stroke="#CFCBC0" stroke-width="22"/><path d="M312 192v-14" stroke="#1D1D1B" stroke-width="15"/><path d="M312 192v-14" stroke="#1D1D1B" stroke-width="13"/></g><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M58 186H84" stroke="#1D1D1B" stroke-width="21.0"/><path d="M58 186H84" stroke="#D9A077" stroke-width="14"/><path d="M90 184H182" stroke="#1D1D1B" stroke-width="45.0"/><path d="M90 184H182" stroke="#FFFFFF" stroke-width="38"/><path d="M170 194H206" stroke="#1D1D1B" stroke-width="16"/><path d="M170 194H206" stroke="#F0C7A2" stroke-width="10"/><path d="M104 194H168" stroke="#1D1D1B" stroke-width="21"/><path d="M104 194H168" stroke="#FFFFFF" stroke-width="15"/></g><g stroke="#1D1D1B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="44" cy="182" r="21" fill="#F0C7A2"/><path d="M36 163c-14 4-19 16-15 28 3 8 10 13 18 13 2-7-2-12 0-19 4-6 2-14-3-22z" fill="#5B3420"/><path d="M40 162l5-8 6 8" fill="#F0C7A2"/><path d="M50 177h7" fill="none"/></g><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M210 114L152 74" stroke="#1D1D1B" stroke-width="49.0"/><path d="M210 114L152 74" stroke="#FFCB05" stroke-width="42"/></g><g stroke="#1D1D1B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M140 50l-14 8 10 14z" fill="#8C5A3A"/><circle cx="120" cy="38" r="22" fill="#8C5A3A"/><path d="M128 16c-18-6-34 4-33 14 8 5 18 2 24 2 1 8 6 14 12 24 14-6 18-30-3-40z" fill="#1D1D1B"/><path d="M106 45v.1" stroke-width="6"/><path d="M104 56l6 1" fill="none"/></g><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M146 80L133 118" stroke="#1D1D1B" stroke-width="27.0"/><path d="M146 80L133 118" stroke="#FFCB05" stroke-width="20"/><path d="M133 120L128 162" stroke="#1D1D1B" stroke-width="21.0"/><path d="M133 120L128 162" stroke="#8C5A3A" stroke-width="14"/></g><g stroke="#1D1D1B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M108 160c10-6 32-6 40 0 5 6 2 13-5 13h-30c-8 0-10-8-5-13z" fill="#8C5A3A"/><path d="M112 167h32" fill="none"/></g></g><g transform="translate(22 0)"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M196 176L188 236" stroke="#1D1D1B" stroke-width="16.0"/><path d="M196 176L188 236" stroke="#1D1D1B" stroke-width="13"/><path d="M202 176L216 234" stroke="#1D1D1B" stroke-width="16.0"/><path d="M202 176L216 234" stroke="#1D1D1B" stroke-width="13"/><path d="M200 122V170" stroke="#1D1D1B" stroke-width="33.0"/><path d="M200 122V170" stroke="#00843D" stroke-width="26"/><path d="M206 124L222 150" stroke="#1D1D1B" stroke-width="16.0"/><path d="M206 124L222 150" stroke="#00843D" stroke-width="9"/><path d="M192 124L176 146" stroke="#1D1D1B" stroke-width="16.0"/><path d="M192 124L176 146" stroke="#00843D" stroke-width="9"/></g><g stroke="#1D1D1B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="198" cy="94" r="14" fill="#F0C7A2"/><path d="M186 94c-4-16 10-22 20-17 5 3 6 8 5 11-8 1-14-1-17-3-1 4-4 7-8 9z" fill="#1D1D1B"/><rect x="210" y="154" width="30" height="24" rx="4" fill="#C4122F"/></g></g>',0],
+back:['<path d="M-300 214h940v60h-940z" fill="#FFE27A"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M262 222V280" stroke="#1D1D1B" stroke-width="32"/><path d="M262 222V280" stroke="#1D1D1B" stroke-width="30"/><path d="M206 224V280" stroke="#1D1D1B" stroke-width="34"/><path d="M206 224V280" stroke="#CFCBC0" stroke-width="28"/></g><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M246 128L190 176L132 186" stroke="#1D1D1B" stroke-width="23"/><path d="M246 128L190 176L132 186" stroke="#FFCB05" stroke-width="17"/></g><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M204 218L142 146" stroke="#1D1D1B" stroke-width="61.0"/><path d="M204 218L142 146" stroke="#FFFFFF" stroke-width="54"/></g><g stroke="#1D1D1B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M124 130l-16-10 16-20 18 14z" fill="#D9A077"/><circle cx="98" cy="102" r="24" fill="#F0C7A2"/><path d="M78 92c0-18 18-24 32-16 12 6 14 22 6 34-6-2-9-8-8-15-10 2-20 1-30-3z" fill="#5B3420"/><path d="M74 104l-6 6 8 2" fill="#F0C7A2"/><path d="M84 103v.1" stroke-width="6"/><ellipse cx="82" cy="118" rx="4" ry="5" fill="#C4122F"/></g><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M146 160L128 214" stroke="#1D1D1B" stroke-width="21"/><path d="M146 160L128 214" stroke="#FFFFFF" stroke-width="15"/><path d="M128 214L112 236" stroke="#1D1D1B" stroke-width="17"/><path d="M128 214L112 236" stroke="#F0C7A2" stroke-width="11"/></g><g stroke="#1D1D1B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M112 176c-7 1-10 8-6 13s12 7 20 5l4-18z" fill="#8C5A3A"/></g><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M262 214L254 128" stroke="#1D1D1B" stroke-width="57.0"/><path d="M262 214L254 128" stroke="#FFCB05" stroke-width="50"/></g><g stroke="#1D1D1B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M242 98h22v18h-22z" fill="#8C5A3A"/><circle cx="252" cy="72" r="25" fill="#8C5A3A"/><path d="M228 60c2-22 34-30 48-12 8 12 4 30-4 42-7-5-9-14-9-23-12 1-24-1-35-7z" fill="#1D1D1B"/><path d="M228 74l-8 7 8 3" fill="#8C5A3A"/><path d="M238 74v.1" stroke-width="6"/></g><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M250 128L214 108" stroke="#1D1D1B" stroke-width="25.0"/><path d="M250 128L214 108" stroke="#FFCB05" stroke-width="18"/><path d="M212 107L190 128" stroke="#1D1D1B" stroke-width="19.0"/><path d="M212 107L190 128" stroke="#8C5A3A" stroke-width="12"/></g><g stroke="#1D1D1B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M196 118c8 6 8 14 2 20l-22 20c-6 5-13-2-9-8l16-28c3-5 8-7 13-4z" fill="#8C5A3A"/></g><path d="M150 112l-10-14M168 98l-4-17M190 92l4-16" stroke="#C4122F" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',0],
+press:['<path d="M-300 32h940" stroke="#F2D66E" stroke-width="3"/><path d="M-300 108h940" stroke="#F2D66E" stroke-width="3"/><path d="M-300 184h940" stroke="#F2D66E" stroke-width="3"/><path d="M96 32v76" stroke="#F2D66E" stroke-width="3"/><path d="M256 32v76" stroke="#F2D66E" stroke-width="3"/><path d="M36 108v76" stroke="#F2D66E" stroke-width="3"/><path d="M200 184v80" stroke="#F2D66E" stroke-width="3"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-200 139L560 88" stroke="#1D1D1B" stroke-width="79.0"/><path d="M-200 139L560 88" stroke="#F0C7A2" stroke-width="72"/></g><path d="M108 88c-16 18-12 50 6 62 26 12 86 8 104-6 14-14 10-50-6-60-26-12-88-10-104 4z" fill="#C4122F"/><g stroke="#1D1D1B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M118 82l92-8 8 66-94 10z" fill="#FFFFFF"/><path d="M130 96l70-6M134 134l72-8" fill="none" stroke="#CFCBC0"/></g><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M250 316L190 184" stroke="#1D1D1B" stroke-width="37.0"/><path d="M250 316L190 184" stroke="#8C5A3A" stroke-width="30"/><path d="M276 350L232 268" stroke="#1D1D1B" stroke-width="57.0"/><path d="M276 350L232 268" stroke="#FFCB05" stroke-width="50"/></g><g transform="translate(182 170) scale(1.1)"><g transform="rotate(-40) translate(0 -46)"><g transform="translate(0 0) rotate(0) scale(-1 1)" stroke="#1D1D1B" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" fill="#8C5A3A"><path d="M-22 46C-28 28-27 12-26 0c0-10 11-10 12 0v-14c0-10 12-10 12 0v-4c0-10 12-10 12 0v6c0-9 11-9 11 1v26c4-6 9-10 13-7 5 3 3 8 0 13L22 46z"/><path d="M-14 0v14M-2-10v22M10-8v20" fill="none"/></g></g></g><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M92 316L158 184" stroke="#1D1D1B" stroke-width="37.0"/><path d="M92 316L158 184" stroke="#8C5A3A" stroke-width="30"/><path d="M70 350L116 268" stroke="#1D1D1B" stroke-width="57.0"/><path d="M70 350L116 268" stroke="#FFCB05" stroke-width="50"/></g><g transform="translate(172 172) scale(1.1)"><g transform="rotate(18) translate(0 -46)"><g transform="translate(0 0) rotate(0) scale(1 1)" stroke="#1D1D1B" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" fill="#8C5A3A"><path d="M-22 46C-28 28-27 12-26 0c0-10 11-10 12 0v-14c0-10 12-10 12 0v-4c0-10 12-10 12 0v6c0-9 11-9 11 1v26c4-6 9-10 13-7 5 3 3 8 0 13L22 46z"/><path d="M-14 0v14M-2-10v22M10-8v20" fill="none"/></g></g></g>',1],
+rec:['<path d="M-300 206h940v60h-940z" fill="#FFE27A"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M206 182L306 190" stroke="#1D1D1B" stroke-width="29.0"/><path d="M206 182L306 190" stroke="#CFCBC0" stroke-width="22"/><path d="M312 190v-13" stroke="#1D1D1B" stroke-width="15"/><path d="M312 190v-13" stroke="#1D1D1B" stroke-width="13"/></g><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M100 168L200 172" stroke="#1D1D1B" stroke-width="59.0"/><path d="M100 168L200 172" stroke="#FFFFFF" stroke-width="52"/></g><g stroke="#1D1D1B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M60 150h26v26H60z" fill="#D9A077"/><circle cx="48" cy="158" r="25" fill="#F0C7A2"/><path d="M34 138c-14 6-16 28-8 42-14-6-20-26-10-38 10-14 38-16 50-2 5 6 5 12 4 16-12 0-24-6-36-18z" fill="#5B3420"/><path d="M34 160c4 3 8 3 11 0M55 160c4 3 8 3 11 0M46 172h9" fill="none"/></g><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M112 160L130 204" stroke="#1D1D1B" stroke-width="23"/><path d="M112 160L130 204" stroke="#FFFFFF" stroke-width="17"/><path d="M130 206L74 192" stroke="#1D1D1B" stroke-width="18"/><path d="M130 206L74 192" stroke="#F0C7A2" stroke-width="12"/></g><g stroke="#1D1D1B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M78 184c-8-4-22-4-28 2-5 5 0 11 7 11h20z" fill="#F0C7A2"/></g><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M200 176L250 214L286 210" stroke="#1D1D1B" stroke-width="31.0"/><path d="M200 176L250 214L286 210" stroke="#CFCBC0" stroke-width="24"/><path d="M294 212v-12" stroke="#1D1D1B" stroke-width="15"/><path d="M294 212v-12" stroke="#1D1D1B" stroke-width="13"/></g>',0]
+};
+var PIC={
+hSay:['6 0 186 92','<g stroke="#1D1D1B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 96c0-20 12-28 32-28s34 8 34 28z" fill="#FFCB05"/><path d="M36 58h16v14c-4 4-12 4-16 0z" fill="#F0C7A2"/><path d="M26 34c0-14 9-22 21-22s20 9 20 21l6 9-7 2c0 13-5 20-15 20-15 0-25-11-25-30z" fill="#F0C7A2"/><path d="M25 40C20 17 33 5 50 6c11 0 18 6 19 14-11 3-22 1-26-3-1 9-5 13-8 23z" fill="#5B3420"/><rect x="28" y="28" width="11" height="32" rx="3" fill="#1D1D1B"/><path d="M20 96c-4-16 0-34 9-42 5-4 11 0 9 5l-1 16 5 21z" fill="#F0C7A2"/><path d="M97 10h86v58h-64l-20 13 5-15c-4-1-7-3-7-7z" fill="#FFFFFF"/><path d="M122 21c-8 0-13 6-13 12 0 9 13 21 13 21s13-12 13-21c0-6-5-12-13-12z" fill="#C4122F"/></g><circle cx="57" cy="32" r="2.60" fill="#1D1D1B"/><circle cx="122" cy="33" r="4" fill="#FFFFFF"/><path d="M146 26h25M146 38h25M146 50h15" stroke="#1D1D1B" stroke-width="4.50" stroke-linecap="round"/>'],
+hAid:['14 8 322 204','<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M214 118L186 196L262 200" stroke="#1D1D1B" stroke-width="30"/><path d="M214 118L186 196L262 200" stroke="#1D1D1B" stroke-width="26"/></g><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M182 188L306 192" stroke="#1D1D1B" stroke-width="29.0"/><path d="M182 188L306 192" stroke="#CFCBC0" stroke-width="22"/><path d="M312 192v-14" stroke="#1D1D1B" stroke-width="15"/><path d="M312 192v-14" stroke="#1D1D1B" stroke-width="13"/></g><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M58 186H84" stroke="#1D1D1B" stroke-width="21.0"/><path d="M58 186H84" stroke="#D9A077" stroke-width="14"/><path d="M90 184H182" stroke="#1D1D1B" stroke-width="45.0"/><path d="M90 184H182" stroke="#FFFFFF" stroke-width="38"/><path d="M170 194H206" stroke="#1D1D1B" stroke-width="16"/><path d="M170 194H206" stroke="#F0C7A2" stroke-width="10"/><path d="M104 194H168" stroke="#1D1D1B" stroke-width="21"/><path d="M104 194H168" stroke="#FFFFFF" stroke-width="15"/></g><g stroke="#1D1D1B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="44" cy="182" r="21" fill="#F0C7A2"/><path d="M36 163c-14 4-19 16-15 28 3 8 10 13 18 13 2-7-2-12 0-19 4-6 2-14-3-22z" fill="#5B3420"/><path d="M40 162l5-8 6 8" fill="#F0C7A2"/><path d="M50 177h7" fill="none"/></g><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M210 114L152 74" stroke="#1D1D1B" stroke-width="49.0"/><path d="M210 114L152 74" stroke="#FFCB05" stroke-width="42"/></g><g stroke="#1D1D1B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M140 50l-14 8 10 14z" fill="#8C5A3A"/><circle cx="120" cy="38" r="22" fill="#8C5A3A"/><path d="M128 16c-18-6-34 4-33 14 8 5 18 2 24 2 1 8 6 14 12 24 14-6 18-30-3-40z" fill="#1D1D1B"/><path d="M106 45v.1" stroke-width="6"/><path d="M104 56l6 1" fill="none"/></g><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M146 80L133 118" stroke="#1D1D1B" stroke-width="27.0"/><path d="M146 80L133 118" stroke="#FFCB05" stroke-width="20"/><path d="M133 120L128 162" stroke="#1D1D1B" stroke-width="21.0"/><path d="M133 120L128 162" stroke="#8C5A3A" stroke-width="14"/></g><g stroke="#1D1D1B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M108 160c10-6 32-6 40 0 5 6 2 13-5 13h-30c-8 0-10-8-5-13z" fill="#8C5A3A"/><path d="M112 167h32" fill="none"/></g><path d="M100 100v40m-13-13l13 15 13-15" stroke="#C4122F" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'],
+cpr:['0 0 108 96','<g transform="translate(-4 16) scale(.355)"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M214 118L186 196L262 200" stroke="#1D1D1B" stroke-width="30"/><path d="M214 118L186 196L262 200" stroke="#1D1D1B" stroke-width="26"/></g><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M182 188L306 192" stroke="#1D1D1B" stroke-width="29.0"/><path d="M182 188L306 192" stroke="#CFCBC0" stroke-width="22"/><path d="M312 192v-14" stroke="#1D1D1B" stroke-width="15"/><path d="M312 192v-14" stroke="#1D1D1B" stroke-width="13"/></g><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M58 186H84" stroke="#1D1D1B" stroke-width="21.0"/><path d="M58 186H84" stroke="#D9A077" stroke-width="14"/><path d="M90 184H182" stroke="#1D1D1B" stroke-width="45.0"/><path d="M90 184H182" stroke="#FFFFFF" stroke-width="38"/><path d="M170 194H206" stroke="#1D1D1B" stroke-width="16"/><path d="M170 194H206" stroke="#F0C7A2" stroke-width="10"/><path d="M104 194H168" stroke="#1D1D1B" stroke-width="21"/><path d="M104 194H168" stroke="#FFFFFF" stroke-width="15"/></g><g stroke="#1D1D1B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="44" cy="182" r="21" fill="#F0C7A2"/><path d="M36 163c-14 4-19 16-15 28 3 8 10 13 18 13 2-7-2-12 0-19 4-6 2-14-3-22z" fill="#5B3420"/><path d="M40 162l5-8 6 8" fill="#F0C7A2"/><path d="M50 177h7" fill="none"/></g><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M210 114L152 74" stroke="#1D1D1B" stroke-width="49.0"/><path d="M210 114L152 74" stroke="#FFCB05" stroke-width="42"/></g><g stroke="#1D1D1B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M140 50l-14 8 10 14z" fill="#8C5A3A"/><circle cx="120" cy="38" r="22" fill="#8C5A3A"/><path d="M128 16c-18-6-34 4-33 14 8 5 18 2 24 2 1 8 6 14 12 24 14-6 18-30-3-40z" fill="#1D1D1B"/><path d="M106 45v.1" stroke-width="6"/><path d="M104 56l6 1" fill="none"/></g><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M146 80L133 118" stroke="#1D1D1B" stroke-width="27.0"/><path d="M146 80L133 118" stroke="#FFCB05" stroke-width="20"/><path d="M133 120L128 162" stroke="#1D1D1B" stroke-width="21.0"/><path d="M133 120L128 162" stroke="#8C5A3A" stroke-width="14"/></g><g stroke="#1D1D1B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M108 160c10-6 32-6 40 0 5 6 2 13-5 13h-30c-8 0-10-8-5-13z" fill="#8C5A3A"/><path d="M112 167h32" fill="none"/></g><path d="M100 100v40m-13-13l13 15 13-15" stroke="#C4122F" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>'],
+choke:['0 0 108 96','<g stroke="#1D1D1B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 100c0-24 14-34 40-34s40 10 40 34z" fill="#FFFFFF"/><circle cx="54" cy="38" r="26" fill="#F0C7A2"/><path d="M28 38C26 16 38 7 54 7s28 9 26 31c-6-3-9-8-11-14-12 5-21 4-29 1-2 6-6 10-12 13z" fill="#5B3420"/></g><path d="M41 36l8 3M67 36l-8 3" stroke="#1D1D1B" stroke-width="3" stroke-linecap="round"/><g stroke="#1D1D1B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="54" cy="53" rx="5" ry="6" fill="#C4122F"/><path d="M20 96c4-14 12-24 24-28l12 6-4 10-16 6-4 10z" fill="#F0C7A2"/><path d="M88 96c-4-14-12-24-24-28l-12 6 4 10 16 6 4 10z" fill="#F0C7A2"/></g>'],
+heart:['0 0 108 96','<g stroke="#1D1D1B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 100c0-24 14-34 40-34s40 10 40 34z" fill="#FFFFFF"/><circle cx="54" cy="38" r="26" fill="#8C5A3A"/><path d="M28 38C26 16 38 7 54 7s28 9 26 31c-6-3-9-8-11-14-12 5-21 4-29 1-2 6-6 10-12 13z" fill="#1D1D1B"/></g><path d="M41 39l8 2M67 39l-8 2M47 53c4-4 10-4 14 0" stroke="#1D1D1B" stroke-width="3" fill="none" stroke-linecap="round"/><g stroke="#1D1D1B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M92 100c-2-10-10-16-20-18l-16-4c-6-1-8 7-2 10l4 3-6 1c-4 2-2 8 2 8z" fill="#8C5A3A"/></g><path d="M40 78l-9-7M38 90H27" stroke="#C4122F" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'],
+stroke:['0 0 108 96','<g stroke="#1D1D1B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 100c0-24 14-34 40-34s40 10 40 34z" fill="#FFFFFF"/><circle cx="54" cy="38" r="26" fill="#D9A077"/><path d="M28 38C26 16 38 7 54 7s28 9 26 31c-6-3-9-8-11-14-12 5-21 4-29 1-2 6-6 10-12 13z" fill="#EDEBE4"/></g><circle cx="45" cy="39" r="2.80" fill="#1D1D1B"/><path d="M58 42l10 3" stroke="#1D1D1B" stroke-width="3.50" stroke-linecap="round"/><path d="M43 52c6 1 12 2 19 7" stroke="#1D1D1B" stroke-width="3.50" fill="none" stroke-linecap="round"/><path d="M88 40v20m-7-8l7 9 7-9" stroke="#C4122F" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'],
+bleed:['0 0 108 96','<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-6 34L70 62" stroke="#1D1D1B" stroke-width="32"/><path d="M-6 34L70 62" stroke="#F0C7A2" stroke-width="26"/><path d="M120 104L84 82" stroke="#1D1D1B" stroke-width="20"/><path d="M120 104L84 82" stroke="#8C5A3A" stroke-width="14"/></g><g stroke="#1D1D1B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M50 38l34 12-8 26-34-12z" fill="#FFFFFF"/><path d="M96 92L82 62c-3-6-11-4-11 2l1 6-16-7c-7-2-10 6-4 10l-2 1c-5 2-2 9 3 10l22 10z" fill="#8C5A3A"/></g><path d="M34 60c-6 9-9 13-9 18a9 9 0 0 0 18 0c0-5-3-9-9-18z" fill="#C4122F"/><circle cx="62" cy="52" r="0"/>'],
+where:['0 0 64 64','<g stroke="#1D1D1B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M32 5c-13 0-22 9-22 21 0 15 22 33 22 33s22-18 22-33C54 14 45 5 32 5z" fill="#C4122F"/><circle cx="32" cy="26" r="8" fill="#fff"/></g>'],
+what:['0 0 64 64','<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M24 46H40" stroke="#1D1D1B" stroke-width="21"/><path d="M24 46H40" stroke="#FFFFFF" stroke-width="15"/><path d="M42 48H58" stroke="#1D1D1B" stroke-width="14"/><path d="M42 48H58" stroke="#CFCBC0" stroke-width="8"/></g><g stroke="#1D1D1B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="45" r="8" fill="#F0C7A2"/></g><path d="M32 6v16" stroke="#C4122F" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="32" r="0" fill="#C4122F"/><path d="M32 31v.1" stroke="#C4122F" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'],
+awake:['0 0 64 64','<g stroke="#1D1D1B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="26" cy="32" r="21" fill="#8C5A3A"/><path d="M6 30C6 14 16 8 27 9s20 8 20 20c-10-1-18-5-22-10-3 7-10 11-19 11z" fill="#1D1D1B"/><circle cx="33" cy="42" r="4" fill="#fff"/></g><path d="M24 32v.1M38 32v.1" stroke="#1D1D1B" stroke-width="5" stroke-linecap="round"/><path d="M52 36c5-3 5 3 10 0M52 46c5-3 5 3 10 0" stroke="#C4122F" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>']
+};
+function pic(k,cls){var p=PIC[k];return p?'<svg class="pic '+(cls||"")+'" viewBox="'+p[0]+'" aria-hidden="true" focusable="false">'+p[1]+'</svg>':""}
+/* card id -> step number -> picture */
+var FIGMAP={cpr:{0:"cpr0",1:"cpr1",2:"cpr2",3:"cpr3",4:"cpr4",5:"cpr5",6:"cpr6"},choke:{1:"back"},bleed:{0:"press"},unc:{1:"rec"},seiz:{2:"rec"},heat:{5:"rec"},poison:{4:"rec"}};
+var FIGLBL={cpr2:"figCpr",cpr3:"figCpr",back:"figBack",press:"figPress"};
+function fig(cardId,i){var f=(FIGMAP[cardId]||{})[i],a=f&&ART[f],n=C[cc()].amb;if(!a)return "";
+  return '<svg class="fig'+(a[1]?" fl":"")+'" viewBox="0 0 338 250" '+(FIGLBL[f]?'role="img" aria-label="'+esc(t(FIGLBL[f]))+'"':'aria-hidden="true"')+'>'+a[0].replace('font-size="18"','font-size="'+(n.length>3?13:18)+'"').replace("{NUM}",esc(n))+'</svg>'}
 function verOf(c){return C[c].v||VERIFIED_ON}
 function staleDays(c){var ms=Date.parse(verOf(c)+"T00:00:00Z");if(isNaN(ms))return 0;var d=Math.floor((Date.now()-ms)/86400000);return d>STALE_DAYS?d:0}
 function staleNote(c){return staleDays(c)?'<div class="note" role="note">'+I("alert")+'<div>'+esc(t("stale").replace("{d}",verOf(c)).replace("{n}",STALE_DAYS))+'</div></div>':""}
@@ -2380,8 +2631,9 @@ function geoRefresh(f){
     if(fid){try{var fe=$(fid);if(fe)fe.focus({preventScroll:true})}catch(x){}}
     if(f)geoShow();return}
   /* v0.24.0: these pages show the number in their text and hold nothing the person typed, so they are drawn again when the country changed while they were open */
-  if(/^(hosp|helper|help|after|entry|silent)$/.test(h)&&sheetC!==cc()){render();return}
-  GEO.dirty=true;try{$("dock").innerHTML=callBtn(cc());var w=$("sheet").querySelector(".shead>.lsw");if(w)w.innerHTML=lswHtml()}catch(e){}}
+  if((/^(hosp|helper|help|after|entry|silent|menu)$/.test(h)||cur)&&sheetC!==cc()){render();return}/* v0.25.0: also More, and a first-aid card, which stays on the same step */
+  if(h==="pick"){applyLang();pageLang();GEO.dirty=true;openPicker(true);return}/* v0.25.0: the location button must not stay on "Locating…" */
+  GEO.dirty=true;try{var db=$("dock").querySelector(".callrow,.call");if(db)db.outerHTML=callBtn(cc());else $("dock").innerHTML=callBtn(cc());/* only the call bar: Next and the family offer stay */var w=$("sheet").querySelector(".shead>.lsw");if(w)w.innerHTML=lswHtml()}catch(e){}}
 /* after a location run the person tapped: bring the result block into view and move focus to it (never for automatic runs) */
 function geoShow(){try{var e=$("geoRes");if(e&&e.firstChild){var y=e.getBoundingClientRect().top+(window.pageYOffset||0)-90;window.scrollTo(0,y>0?y:0);e.focus({preventScroll:true})}}catch(x){}}
 function geoStart(auto){
@@ -2472,11 +2724,12 @@ ICO.globe='<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 1
 var theme=(function(){var m=load("ec_theme");return m==="light"||m==="dark"?m:"auto"})();
 var mq=null;try{mq=window.matchMedia("(prefers-color-scheme: dark)")}catch(e){}
 function isDark(){return theme==="dark"||(theme==="auto"&&!!(mq&&mq.matches))}
+/* the strip above the page (phone status bar) continues the colour at the top of the page */
+function barCol(){var on=document.body.classList.contains("sheet-on"),pg=document.body.getAttribute("data-pg"),h=!on&&tab==="home",f=function(d){return h?(d?"#A50F27":"#C4122F"):on&&pg==="steps"?(d?"#DDB110":"#FFCB05"):d?"#1D1D1B":"#FFFFFF"};
+  document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",f(theme==="auto"?/dark/.test(m.getAttribute("media")||""):theme==="dark"))})}
 function applyTheme(){
   var r=document.documentElement;if(theme==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",theme);
-  var col=isDark()?"#0B0F17":"#F4F6F9";
-  document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){
-    if(theme==="auto")m.setAttribute("content",/dark/.test(m.getAttribute("media")||"")?"#0B0F17":"#F4F6F9");else m.setAttribute("content",col)});
+  barCol();
   var b=$("thBtn");if(b){b.innerHTML=I(isDark()?"sun":"moon");b.setAttribute("aria-label",isDark()?t("thToL"):t("thToD"))}
   document.querySelectorAll("[data-th]").forEach(function(x){x.setAttribute("aria-pressed",x.dataset.th===theme?"true":"false")});
 }
@@ -2500,7 +2753,8 @@ function fitText(){try{var w=probeEl().getBoundingClientRect().width/100;
     TZOOM=Math.round(w*100)/100;var r=document.documentElement;
     r.classList.toggle("bigtext",TZOOM>=1.12);r.classList.toggle("hugetext",TZOOM>=1.4);r.classList.toggle("maxtext",TZOOM>=1.7)}catch(e){}
   try{fitCall()}catch(e){}fitChrome()}
-function fitChrome(){try{var r=document.documentElement.style,h=document.querySelector("header.top"),n=$("nav"),d=$("dock");
+function fitChrome(){try{var hm=document.querySelector("#app>.hm");document.body.classList.toggle("hmlong",!!hm&&hm.offsetHeight>window.innerHeight+1);}catch(e){}
+  try{var r=document.documentElement.style,h=document.querySelector("header.top"),n=$("nav"),d=$("dock");
   if(h)r.setProperty("--top-real",h.offsetHeight+"px");
   if(n&&n.offsetHeight)r.setProperty("--nav-real",n.offsetHeight+"px");var ni=$("navIn");if(ni&&ni.offsetHeight)r.setProperty("--navin-real",ni.offsetHeight+"px");
   if(d&&d.offsetHeight>40)r.setProperty("--dock-real",d.offsetHeight+"px")/* v0.24.0: a hidden or still empty bar is not measured, so the page end does not jump */}catch(e){}}
@@ -2540,41 +2794,39 @@ function triHtml(){
   return '<div class="kick red">'+t("triK")+' <em>1/2</em></div><h1 id="triQ" tabindex="-1">'+t("tq1")+'</h1><p>'+t("tq1s")+'</p>'+
     '<div class="tri-b"><button class="big no" data-tri="1">'+t("t1n")+'</button><button class="big yes" data-tri="2">'+t("t1y")+'</button></div>';
 }
-/* v0.20.0 home: country row, one very large call button, then what to check */
-function heroHtml(c){var d=C[c],hn=heroName(c),
-  gsh=!(GPSR&&GPSR.fresh&&!manual),wt=GEO.st==="wait",glab=t(wt?"geoWait":GPSR?"geoAgain":"geoBtn"),gat=wt?' disabled aria-busy="true"':'',
-  gIcon=(gsh&&confirmed)?'<button class="tbtn gps" id="gpsBtn" aria-label="'+esc(glab)+'" title="'+esc(glab)+'"'+gat+'>'+I("pin")+'</button>':'';
-  return '<section class="hrow" aria-label="'+esc(t("youAre")+CO()+hn)+'"><span class="lflag" aria-hidden="true">'+d.f+'</span>'+
-    '<div class="hin"><div class="lname">'+esc(hn)+'</div>'+(loc&&c!=="XX"&&hn!==d.en?'<span class="e2" lang="en" dir="ltr">'+esc(d.en)+'</span>':'')+'</div>'+gIcon+
-    '<button class="tbtn" id="chg" aria-label="'+esc(t("change")+CO()+t("pick"))+'">'+t("change")+I("chevR","s")+'</button></section>'}
-function bigCall(c){var d=C[c];return '<a class="bigcall" id="bigCall" href="'+tel(d.amb)+'" aria-label="'+esc(t("callAmb")+SEP()+nm(c)+SEP()+digits(d.amb))+'"><span class="bn'+(d.amb.length>3?' l4':'')+'" aria-hidden="true">'+esc(d.amb)+'</span><span class="bl" aria-hidden="true">'+phoneIco()+'<b>'+t("callShort")+'</b></span>'+E2k("callShort")+'</a>'}
+/* v0.25.0 home: three colour fields, one action each. Red = call, white = what to say, yellow = first aid; everything else is under More. */
+function ctyHtml(c){var d=C[c],hn=heroName(c);
+  return '<button class="cty" id="chg" aria-label="'+esc(t("youAre")+CO()+hn+SEP()+t("change")+CO()+t("pick"))+'"><span class="lname">'+esc(hn)+(loc&&c!=="XX"&&hn!==d.en?' <span class="e2" lang="en" dir="ltr">'+esc(d.en)+'</span>':'')+'</span><span class="chw">'+t("change")+'</span></button>'}
+function bigCall(c){var d=C[c];return '<a class="bigcall" id="bigCall" href="'+tel(d.amb)+'" aria-label="'+esc(t("callAmb")+SEP()+nm(c)+SEP()+digits(d.amb))+'"><span class="bn'+(d.amb.length>3?' l4':'')+'" aria-hidden="true">'+esc(d.amb)+'</span><span class="bl" aria-hidden="true"><b>'+t("callShort")+'</b></span>'+E2k("callShort")+'</a>'}
+function gpsHtml(full){if(GPSR&&GPSR.fresh&&!manual)return "";var wt=GEO.st==="wait",k=wt?"geoWait":GPSR?"geoAgain":full?"geoBtn":"geoS";
+  return '<button class="btn ghost gbt" id="gpsBtn"'+(wt?' disabled aria-busy="true"':'')+'>'+I("pin","s")+'<span>'+t(k)+E2k(k)+'</span></button>'}
+function fieldHtml(id,cls,k,p){return '<button class="fld '+cls+'" id="'+id+'"><span class="bt"><b>'+t(k)+'</b>'+E2k(k)+'</span>'+pic(p)+'</button>'}
 function confHtml(c){if(confirmed)return lean('<div class="mut srcl">'+(C[c].lvl==="A"?I("check","s")+t("lvlA")+' · ':'')+esc(geoSrc())+(manual?' <button class="link" data-pick="">'+t("backAuto")+'</button>':'')+'</div>');
-  var wt=GEO.st==="wait",x=c==="XX",k=x?"ucfHeroX":"ucfH",gsh=!(GPSR&&GPSR.fresh&&!manual);
+  var x=c==="XX",k=x?"ucfHeroX":"ucfH";
   return '<section class="ucbox" role="note"><div class="uct">'+I("alert","s")+'<div>'+t(k)+E2k(k)+'</div></div><div class="ucb">'+
     (x||GEO.st==="amb"?'':'<button class="btn" id="cfYes"><span>'+t("ucfYes")+E2k("ucfYes")+'</span></button>')+
-    (gsh?'<button class="btn ghost gbt" id="gpsBtn"'+(wt?' disabled aria-busy="true"':'')+'>'+I("pin","s")+'<span>'+t(wt?"geoWait":GPSR?"geoAgain":"geoS")+E2k(wt?"geoWait":GPSR?"geoAgain":"geoS")+'</span></button>':'')+'</div></section>'}
+    gpsHtml()+'</div></section>'}
 /* the one thing about this country's number that must be seen before calling (shortened from the country notes below it) */
 var KEYN={KH:["119 用于金边。在金边以外（例如暹粒），要直接联系医院。","119 is for Phnom Penh. Outside Phnom Penh (e.g. Siem Reap), contact a hospital directly."],
   ID:["119 打不通或没人接时，可再试 112。","If 119 fails or nobody answers, try 112."],
   IT:["没有开通统一 112 的地区，医疗急救拨 118。","In regions without the single 112 number, call 118 for medical emergencies."],
   JP:["接通后先说明是「急救」而不是「火灾」。","First say it is a medical emergency, not a fire."]};
-function actHtml(id,ic,k,ks){var two=has2(T[k]);
-  return '<button class="act" id="'+id+'"><span class="sg" aria-hidden="true">'+I(ic)+'</span><b>'+t(k)+'</b>'+(two?E2k(k):lean('<small>'+t(ks)+'</small>'))+'</button>'}
 function inWx(){return /MicroMessenger/i.test(navigator.userAgent||"")}
 function standalone(){try{return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true}catch(e){return false}}
 var dip=null;
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dip=e;var b=$("instBtn");if(b)b.hidden=false});
 window.addEventListener("appinstalled",function(){dip=null;var s=$("instSec");if(s)s.hidden=true});
 
-function viewHome(c){var h=heroHtml(c)+bigCall(c)+confHtml(c),gr=geoTop()+geoCand(c);
-  h+=gr?'<div id="geoRes" tabindex="-1">'+gr+'</div>':'';
-  h+=numNote(c)+staleNote(c);
-  /* v0.24.0: every action once. "What to say on the call" opens the page that was called "Call for someone else" */
-  h+='<div class="acts">'+actHtml("stGo","aid","hStep","hStepS")+actHtml("helperGo","phone","say","helpOS")+actHtml("helpGo","users","hPass","hPassS")+actHtml("nfGo","msg","nfBtn","hFamS")+actHtml("hospGo","pin","qaHosp","hospH")+actHtml("bcGo","siren",COMPACT?"hNoSigS":"hNoSig","hNoSigS")+'</div>';
-  if(c==="GB")h+=hbtn("silent","mute2","siT","hm2s");
-  h+=numsHtml(c);
-  if(!COMPACT)h+='<div class="note slim" role="note">'+I("info","s")+'<div>'+t("betaS")+(c==="GB"?'<br>'+t("indep"):'')+'</div></div>';
-  return h}
+function viewHome(c){var gr=geoTop()+geoCand(c),m=confHtml(c)+(confirmed&&GEO.st==="wait"?'<div class="note" role="status">'+I("pin")+'<div>'+t("geoWait")+E2k("geoWait")+'</div></div>':'')+(gr?'<div id="geoRes" tabindex="-1">'+gr+'</div>':'')+staleNote(c);
+  return '<div class="hm'+(m?' msg':'')+'"><section class="hred">'+ctyHtml(c)+bigCall(c)+numNote(c)+'</section>'+(m?'<div class="hmsg">'+m+'</div>':'')+
+    fieldHtml("helperGo","bsay","say","hSay")+fieldHtml("stGo","baid","hStep","hAid")+'<button class="bmore" id="moreGo"><b>'+t("tabMore")+'</b>'+E2k("tabMore")+'</button></div>'+
+    (COMPACT?'':'<div class="note slim" role="note">'+I("info","s")+'<div>'+t("betaS")+(c==="GB"?'<br>'+t("indep"):'')+'</div></div>')}
+/* everything that is not needed in the first minute, one line each, then the other local numbers */
+function rowHtml(a,k){return '<button class="mrow" '+a+'><b>'+t(k)+'</b>'+E2k(k)+'</button>'}
+function openMenu(){metroStop();hush();cur=null;var c=cc();
+  showSheet('<div class="shead"><button class="back" id="bk">'+I("chevL")+t("back")+'</button></div><h1 id="sheetT" tabindex="-1" class="mh">'+t("tabMore")+'</h1><div class="mlist">'+
+    rowHtml('id="helpGo"',"hPass")+rowHtml('id="nfGo"',"nfBtn")+rowHtml('id="hospGo"',"qaHosp")+rowHtml('id="bcGo"',"hNoSigS")+(c==="GB"?rowHtml('data-h="silent"',"siT"):'')+
+    rowHtml('data-tab="me"',"tabMe")+'<button class="mrow" data-tab="more"><b>'+["lgT","thT","shareT"].map(function(k){return t(k)}).join(" · ")+'</b>'+(has2(T.lgT)?'<span class="e2" lang="en" dir="ltr">'+["lgT","thT","shareT"].map(function(k){return T[k][1]}).join(" · ")+'</span>':'')+'</button>'+'</div>'+numsHtml(c),callBtn(c));awake(false)}
 /* notes that change which number to dial: NOTETOP is shown under the big number, NOTEKEEP next to the other numbers. All other notes are on the notes page. */
 var NOTETOP={CA:1},NOTEKEEP={TH:[1]};
 /* whether the number works here: shown under the number on the main page and on the hospital page */
@@ -2603,14 +2855,28 @@ function openAfter(){
     '<p class="afs">'+I("vol","s")+'<span>'+t("aftS")+E2k("aftS")+'</span></p><h1 id="sheetT" tabindex="-1" class="afh">'+t("aftT")+E2k("aftT")+'</h1>'+
     o("cpr","crit","a1","a1s")+o("unc","","a2","a2s")+
     '<button class="aopt" data-h="steps"><b>'+t("a3")+'</b>'+E2k("a3")+lean('<small>'+t("a3s")+'</small>')+'</button>'+
-    '<h2 class="secH"><b>'+t("say")+'</b></h2><section class="card">'+sayListHtml()+
-    '<div id="locOut" aria-live="polite"></div><button class="btn ghost" id="locBtn">'+I("pin")+t("locBtn")+'</button></section>'+
-    '<div class="acts">'+actHtml("nfGo","msg","nfBtn","hFamS")+actHtml("helpGo","users","hPass","hPassS")+'</div>';
+    '<details class="pm"><summary>'+t("say")+I("chevR","s chev")+'</summary><div class="pmb">'+sayListHtml()+
+    '<div id="locOut" aria-live="polite"></div><button class="btn ghost" id="locBtn">'+I("pin")+t("locBtn")+'</button></div></details>'+
+    '<div class="mlist">'+rowHtml('id="nfGo"',"nfBtn")+rowHtml('id="helpGo"',"hPass")+'</div>';
   showSheet(h,callBtn(c));awake(true)}
+/* v0.25.0: after a call, when the person comes back to the page, "Notify family" is offered once above the call bar. Never on a first-aid card; not later than 20 minutes after the call. */
+var nfArm=0,nfPop=false,nfAt=0;
+function nfOk(){return /^#(after|helper|hosp|menu|steps)$/.test(location.hash)}
+function nfCall(){nfArm=1;nfPop=false;nfAt=Date.now()}
+function nfStrip(){return nfPop&&nfOk()?'<div class="nfs" role="status"><button class="nfg" data-h="notify"><b>'+t("nfBtn")+'</b>'+E2k("nfBtn")+'</button><button class="nfx" id="nfX" aria-label="'+esc(t("finish"))+'">'+I("x")+'</button></div>':""}
+function nfDraw(){var d=$("dock"),o=d.querySelector(".nfs");if(o)o.remove();d.insertAdjacentHTML("afterbegin",nfStrip())}
+function nfTry(){if(nfArm!==3||!nfOk())return;nfArm=0;if(Date.now()-nfAt<1200000){nfPop=true;nfDraw()}}
+function nfClose(){nfPop=false;nfDraw();var h=$("sheetT");if(h)try{h.focus({preventScroll:true})}catch(e){}}
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){if(nfArm===1)nfArm=2}else if(nfArm===2){nfArm=3;nfTry()}});
 function trNote(){return loc&&lang!=="zh"&&self.EC_L&&self.EC_L[loc]?'<div class="trn" role="note">'+I("info","s")+'<div>'+t("trP")+E2k("trP")+'</div></div>':""}
 function openSteps(){
   metroStop();hush();cur=null;
-  showSheet('<div class="shead"><button class="back" id="bk">'+I("chevL")+t("back")+'</button></div><h1 id="sheetT" tabindex="-1" class="afh">'+t("stT")+E2k("stT")+'</h1>'+catHtml()+gridHtml(),callBtn(cc()));awake(false)}
+  showSheet('<div class="shead"><button class="back" id="bk">'+I("chevL")+t("back")+'</button></div><h1 id="sheetT" tabindex="-1" class="afh">'+t("stT")+E2k("stT")+'</h1><div class="plist">'+TOP5.map(pickHtml).join("")+'</div>'+
+    '<details class="pm prest"><summary>'+t("catAll")+I("chevR","s chev")+'</summary><div class="pmb"><div class="grid" id="cardGrid">'+CARDS.filter(function(k){return (SHOW_PEDS||!PEDS_HIDE[k.id])&&!TOP5.some(function(x){return x[0]===k.id})}).map(function(k){return tileHtml(PV(k))}).join("")+'</div></div></details>',callBtn(cc()));awake(false)}
+/* the five where minutes count, named by what the person sees; 1 = use the line that describes it instead of the title */
+var TOP5=[["cpr",1],["choke",0],["heart",0],["stroke",1],["bleed",1]];
+function pickHtml(x){var k=PV(CARDS.filter(function(y){return y.id===x[0]})[0]),p=x[1]?[k.szh,k.sen]:[k.zh,k.en];
+  return '<button class="prow" data-card="'+k.id+'">'+pic(k.id)+'<span class="pt"><b>'+esc(L(p))+'</b>'+E2(p)+'</span></button>'}
 function tileHtml(k){return '<button class="tile'+(k.top?" top":"")+'" data-card="'+k.id+'">'+sign(k.id)+'<span><b>'+esc(L([k.zh,k.en]))+'</b>'+E2([k.zh,k.en])+'<small>'+esc(L([k.szh,k.sen]))+'</small>'+(k.pend&&!COMPACT?'<em class="pend">'+t("pendT")+'</em>':'')+'</span>'+(k.top?I("chevR","chev"):"")+'</button>'}
 
 var HOSP_Q={def:"emergency room hospital",GB:"A&E hospital",IE:"A&E hospital",AU:"emergency department hospital",NZ:"emergency department hospital"};
@@ -2709,7 +2975,7 @@ function viewMore(c){var h=aboutHtml(c);
 
 function renderMain(){
   var c=cc(),h=tab==="me"?viewMe():tab==="more"?viewMore(c):viewHome(c);
-  $("app").innerHTML=h;notesLang();
+  $("app").innerHTML=h;notesLang();document.body.classList.toggle("athome",tab==="home");barCol();
   $("navIn").innerHTML=navHtml();
   if(tab==="me")renderId(false);
   if(tab==="more")vgInfo();
@@ -2761,19 +3027,20 @@ function fval(v){return v?'<div class="fv">'+esc(v)+'</div>':'<div class="fv non
 var cur=null,lastFocus=null;
 var sheetC="";/* country the open page was drawn for */
 function showSheet(html,dockHtml,keepScroll){
-  var s=$("sheet");sheetC=cc();
+  var s=$("sheet");sheetC=cc();document.body.setAttribute("data-pg",cur?"card":location.hash.slice(1));/* the page name, for styling */
   if(!s.classList.contains("on"))lastFocus=document.activeElement;
-  $("sheetBody").innerHTML=html;$("dock").innerHTML=dockHtml;
+  $("sheetBody").innerHTML=html;$("dock").innerHTML=nfStrip()+dockHtml;
   /* v0.24.1: a setup guide can be in another language than the page before it, so it has the language buttons too */
   var sd=onGuide()&&s.querySelector(".shead");if(sd)sd.insertAdjacentHTML("beforeend",'<div class="lsw" role="group" aria-label="Language / 语言">'+lswHtml()+'</div>');
-  s.classList.add("on");if(!keepScroll)s.scrollTop=0;document.body.style.overflow="hidden";document.body.classList.add("sheet-on");dockVis();
+  s.classList.add("on");if(!keepScroll)s.scrollTop=0;document.body.style.overflow="hidden";document.body.classList.add("sheet-on");dockVis();barCol();
   $("app").setAttribute("aria-hidden","true");$("nav").setAttribute("aria-hidden","true");
   var h1=$("sheetT");if(h1&&!keepScroll)try{h1.focus({preventScroll:true})}catch(e){}
+  nfTry();
 }
 function closeSheet(){
   metroStop();awake(false);hush();cur=null;
   var s=$("sheet"),was=s.classList.contains("on");
-  s.classList.remove("on");$("sheetBody").innerHTML="";$("dock").innerHTML=callBtn(cc());document.body.style.overflow="";document.body.classList.remove("sheet-on");dockVis();
+  s.classList.remove("on");$("sheetBody").innerHTML="";$("dock").innerHTML=callBtn(cc());document.body.style.overflow="";document.body.classList.remove("sheet-on");document.body.removeAttribute("data-pg");dockVis();barCol();
   $("app").removeAttribute("aria-hidden");$("nav").removeAttribute("aria-hidden");
   if(was&&lastFocus&&document.contains(lastFocus))try{lastFocus.focus({preventScroll:true})}catch(e){}
 }
@@ -2787,6 +3054,7 @@ function PV(k){if(SHOW_PEDS||!k||!(PEDS_STEP[k.id]||PEDS_TITLE[k.id]))return k;v
 function openCard(id){
   if(!SHOW_PEDS&&PEDS_HIDE[id]){location.replace("#");return}
   var k=PV(CV(CARDS.filter(function(x){return x.id===id})[0]));if(!k){closeSheet();return}
+  if(cur&&cur.k!==k&&cur.k.id===k.id&&cur.k.steps.length===k.steps.length)cur.k=k;/* same card, other country */
   if(!cur||cur.k!==k){
     if(cardKeep&&cardKeep.k===k)cur=cardKeep;
     else{var v=load("ec_voice");
@@ -2804,40 +3072,41 @@ function renderCard(keep){
   function nb(x){return loc?x.replace(/(\d)–(?=\d)/g,"$1\u2060–\u2060"):x}/* keep 100–120 on one line */
   function f2(p){return nb(fill(L(p)))+E2(p,function(x){return nb(fill(x))})}/* v0.20.0: local line + English line */
   var dont='<ul>'+k.dont.map(function(s){return '<li>'+f2(s)+'</li>'}).join("")+'</ul>';
+  var tmB=/^(stroke|seiz|cpr|icpr)$/.test(k.id)?'<button class="btn ghost" id="'+(k.tm?"tmGoC":"tmGo")+'">'+I("clock")+t("tmShort")+'</button>':'',
+    mdB='<button class="btn ghost" id="modeBtn">'+t(step?"modeList":"modeStep")+'</button>',
+    whenH=f2(k.when)+(k.when2?'<br>'+f2(k.when2):'');
   var h='<div class="shead"><button class="back" id="bk">'+I("chevL")+t("back")+'</button><span class="sp"></span>'+
-    (/^(stroke|seiz|cpr|icpr)$/.test(k.id)?'<button class="chip" id="'+(k.tm?"tmGoC":"tmGo")+'">'+I("clock","s")+t("tmShort")+'</button>':'')+
-    '<button class="chip" id="modeBtn">'+t(step?"modeList":"modeStep")+'</button>'+
+    (k.metro?'<span class="dot" id="dot" aria-hidden="true"></span><button class="chip" id="sndBtn">'+sndLabel()+'</button>':'')+
     '<button class="chip" id="voiceBtn" aria-pressed="'+(cur.voice?"true":"false")+'" aria-label="'+esc(cur.voice?t("voiceOnA"):t("voiceOffA"))+'">'+I(cur.voice?"vol":"mute")+'</button>'+
     '</div>'+
-    '<div class="ttl">'+sign(k.id,k.top?"red":"")+'<h1 id="sheetT" tabindex="-1">'+esc(L([k.zh,k.en]))+E2([k.zh,k.en])+'</h1></div>'+(k.pend?(COMPACT?'<div class="pendN short" role="note"><span class="pend">'+t("pendT")+'</span></div>':'<div class="pendN" role="note">'+t(typeof k.pend==="string"?k.pend:"pendN")+'</div>'):'')+
-    (trNote()?'<div class="trc"><span class="pend">'+t("lpPend")+'</span></div>':'');
-  if(k.metro)h+='<div class="metro"><div class="dot" id="dot" aria-hidden="true">'+I("cpr")+'</div><div class="ml">'+t("beatLbl")+'<span class="ctime" role="timer" aria-label="'+esc(t("ctA"))+'">'+t("ctL")+' <b id="ctime">'+ctStr()+'</b></span></div><button class="chip" id="sndBtn">'+sndLabel()+'</button></div>';
+    '<div class="ttl"><h1 id="sheetT" tabindex="-1">'+esc(L([k.zh,k.en]))+E2([k.zh,k.en])+'</h1>'+(k.pend?(COMPACT?'<span class="pendN short" role="note"><span class="pend">'+t("pendT")+'</span></span>':'<div class="pendN" role="note">'+t(typeof k.pend==="string"?k.pend:"pendN")+'</div>'):'')+
+    (trNote()?'<span class="trc"><span class="pend">'+t("lpPend")+'</span></span>':'')+'</div>',
+    metH=k.metro?'<div class="metro"><div class="ml">'+t("beatLbl")+'<span class="ctime" role="timer" aria-label="'+esc(t("ctA"))+'">'+t("ctL")+' <b id="ctime">'+ctStr()+'</b></span></div></div>':'';
+  var tabH='<div class="ptabs" role="group" aria-label="'+esc(t("modeList"))+'">'+k.steps.map(function(x,j){return '<button data-st="'+j+'" aria-label="'+esc(t("stepOf").replace("{a}",j+1).replace("{b}",n))+'"'+(j===i?' aria-current="step"':'')+'>'+(j+1)+'</button>'}).join("")+'</div>';
   if(step){
-    h+='<div class="prog" aria-hidden="true">';
-    for(var j=0;j<=n;j++)h+='<i'+(j<=i?' class="d"':'')+'></i>';
-    h+='</div>';
     if(i<n){
-      h+='<div class="stepcard'+swCls()+'"><div aria-live="polite" aria-atomic="true"><div class="stepK"><span class="sn" aria-hidden="true">'+(i+1)+'</span>'+t("stepOf").replace("{a}",i+1).replace("{b}",n)+lean('<span class="swh" aria-hidden="true">'+t("swipeH")+'</span>')+'</div>'+
-         '<p class="stepTxt">'+f2(k.steps[i])+'</p></div>'+fig(k.id,i)+'</div>'+
+      var hd=stepHd(k,i);
+      h+='<div class="pgs"><div class="pgy'+swCls()+'">'+fig(k.id,i)+'<div class="pgt" aria-live="polite" aria-atomic="true"><span class="sro">'+t("stepOf").replace("{a}",i+1).replace("{b}",n)+'</span>'+
+         '<p class="stepTxt s'+hd[2]+'">'+nb(fill(hd[0]))+(hd[1]?' <span class="'+(hd[3]?'eq':'st2')+'">'+nb(fill(hd[1]))+'</span>':'')+E2(k.steps[i],function(x){return nb(fill(x))})+'</p></div>'+
          (k.tm&&/\{N\}/.test(L(k.steps[i]))?'<button class="btn ghost" id="tmGo">'+I("clock")+t("tmStrokeBtn")+'</button>':'')+
-         (i===0?'<div class="when" style="margin-top:16px">'+f2(k.when)+'</div>'+(k.when2?'<div class="when" style="margin-top:8px">'+f2(k.when2)+'</div>':''):'')+
-         '<details class="dd"><summary>'+I("xc")+t("dontT")+PL(k.dont.length)+I("chevR","s chev")+'</summary>'+dont+'</details>';
+         (i===0?'<div class="pgw">'+whenH+'</div>':'')+
+         '<details class="pm"><summary><span>'+t("dontT")+PL(k.dont.length)+' · '+t("tabMore")+'</span>'+I("chevR","s chev")+'</summary><div class="pmb"><b class="pmh">'+t("dontT")+'</b>'+dont+metH+mdB+tmB+'</div></details>'+
+         '</div>'+tabH+'</div>';
     }else{
-      h+='<div class="dont'+swCls()+'" aria-live="polite"><b>'+I("xc")+t("dontT")+'</b>'+dont+'</div>'+
-         (k.extra?'<div class="extra">'+f2(k.extra)+'</div>':'')+
-         '<div class="src">'+srcFold(k.src)+'</div>';
+      h+='<div class="pgs"><div class="pgd"><div class="dont'+swCls()+'" aria-live="polite"><b>'+t("dontT")+'</b>'+dont+'</div>'+
+         (k.extra?'<div class="extra">'+f2(k.extra)+'</div>':'')+metH+mdB+tmB+
+         '<div class="src">'+srcFold(k.src)+'</div></div>'+tabH+'</div>';
     }
   }else{
-    h+='<div class="when" style="margin-top:12px">'+f2(k.when)+'</div>'+(k.when2?'<div class="when" style="margin-top:8px">'+f2(k.when2)+'</div>':'')+
+    h+='<div class="pgd">'+metH+mdB+tmB+'<div class="when">'+whenH+'</div>'+
       (k.tm?'<button class="btn ghost" id="tmGo">'+I("clock")+t("tmStrokeBtn")+'</button>':'')+
       '<ol class="steps">'+k.steps.map(function(s,j){return '<li><span>'+f2(s)+fig(k.id,j)+'</span></li>'}).join("")+'</ol>'+
-      '<div class="dont"><b>'+I("xc")+t("dontT")+'</b>'+dont+'</div>'+
+      '<div class="dont"><b>'+t("dontT")+'</b>'+dont+'</div>'+
       (k.extra?'<div class="extra">'+f2(k.extra)+'</div>':'')+
-      '<div class="src">'+srcFold(k.src)+'</div>';
+      '<div class="src">'+srcFold(k.src)+'</div></div>';
   }
   h+=lean(trNote())+awkHtml();
-  var nav=step?'<div class="snav"><button class="pv" id="pv"'+(i===0?' disabled':'')+'>'+I("chevL")+t("prev")+'</button>'+
-    '<button class="nx" id="nx">'+(i<n?t("next")+I("chevR"):t("finish"))+'</button></div>':'';
+  var nav=step?'<div class="snav"><button class="nx" id="nx">'+t(i<n?"next":"finish")+'</button></div>':'';
   showSheet(h,nav+callBtn(c),keep);
   if(keep)$("sheet").scrollTop=0;
   if(step&&cur.voice){
@@ -2848,14 +3117,22 @@ function renderCard(keep){
 function go(d){if(!cur)return;var n=cur.k.steps.length,i=cur.i+d;
   if(i>n){location.hash="";return}
   if(i<0)return;cur.i=i;cur.dir=d;renderCard(true);cur.dir=0}
-
-function openPicker(){/* v0.19.0: auto label shows the location result when there is one */
+function goTo(j){if(!cur||j===cur.i||!(j>=0&&j<=cur.k.steps.length))return;cur.dir=j>cur.i?1:-1;cur.i=j;renderCard(true);cur.dir=0}
+/* v0.25.0: a step is shown one sentence per line, all the same size. Only in the steps listed here is the first part the action and the rest its detail (smaller). The words are never changed.
+   Do not add a step without checking the first sentence: on the bleeding card it is "Wear gloves if you can", not the pressure. */
+var BIGGER={cpr:[1],stroke:[3]},COLON={cpr:[3],icpr:[3]};
+function stepHd(k,i){var s=L(k.steps[i]),m=null,ev=(BIGGER[k.id]||[]).indexOf(i)<0&&(COLON[k.id]||[]).indexOf(i)<0;
+  if((COLON[k.id]||[]).indexOf(i)>=0){m=/^([^:：៖]+?)\s*[:：៖]\s*(\S[\s\S]*)$/.exec(s);if(m)m=[0,m[1],upc(m[2])]}
+  else{m=/^([^.!?]{6,}?[.!?])\s+(["“«¿¡]?[A-ZÀ-ÞĐỞỨ][\s\S]*)$/.exec(s)||/^([^。；।។؟.]{4,}?[。；।។؟])\s*(\S[\s\S]*)$/.exec(s);if(!m&&/^(ar|hi|km|ko)$/.test(loc||""))m=/^([^.]{8,}?\.)\s+([^\d\s][\s\S]*)$/.exec(s);if(m)m=[0,m[1].replace(/；$/,"。"),upc(m[2])]}
+  var a=ev||!m?s:m[1],w=0;for(var q=0;q<a.length;q++)w+=a.charCodeAt(q)>0x2E7F?2:1;
+  return [m?m[1]:s,m?m[2]:"",w<=22?1:w<=56?2:w<=96?3:4,ev]}
+function openPicker(keep){/* v0.19.0: auto label shows the location result when there is one */
   metroStop();hush();cur=null;
-  var h='<div class="shead"><button class="back" id="bk">'+I("chevL")+t("back")+'</button></div><h1 id="sheetT" class="pickh" tabindex="-1">'+t("pick")+'</h1>'+
+  var h='<div class="shead"><button class="back" id="bk">'+I("chevL")+t("back")+'</button></div><h1 id="sheetT" class="pickh" tabindex="-1">'+t("pick")+'</h1><div class="lsw" role="group" aria-label="Language / 语言">'+lswHtml()+'</div>'+gpsHtml(true)+
     '<button class="btn ghost" data-pick="">'+t("useAuto")+CO()+emo(C[autoC()].f)+' '+esc(autoName())+'</button>'+
     lean('<p class="muted">'+esc(t("pickTz").replace("{z}",tzLabel()).replace("{c}",autoName()))+'</p>')+'<div class="list">'+
     ORDER.map(function(c){return '<button class="opt" data-pick="'+c+'"><span>'+emo(C[c].f)+' '+esc(nm(c))+'</span><b>'+esc(C[c].amb)+'</b></button>'}).join("")+'</div>';
-  showSheet(h,callBtn(cc()));
+  showSheet(h,callBtn(cc()),keep===true);
 }
 function openConfirm(){
   var gx=(cc()==="XX"&&!manual&&GPSR&&GPSR.c==="XX"&&GPSR.name),/* v0.19.0: territory named by location: show the location-named text, not "could not detect" */
@@ -3021,6 +3298,8 @@ function drawWall(c){
 function route(){var h=location.hash.slice(1);
   /* v0.23.0: setup guides are in the person's own language; when that starts or ends, the page underneath is redrawn on the way back */
   if(h in TABN)fromNotes(null);var was=lang+loc;applyLang();if(lang+loc!==was){pageLang();GEO.dirty=true}
+  if(!nfOk())nfPop=false;
+  if(h==="menu"){openMenu();return}
   if(h==="pick"){openPicker();return}
   if(h==="cf"){openConfirm();return}
   if(h==="help"){openHelp();return}
@@ -3427,10 +3706,18 @@ rkOrdN:["排列顺序（抗凝药 → 植入装置 → 胰岛素 → 癫痫 → 
 };
 for(var _k7 in T7)T[_k7]=T7[_k7];
 var SAYK=["sy1","sy2","sy3","sy4","sy5","sy6","sy7"];
-function sayListHtml(){return '<div style="display:flex;justify-content:flex-end"><button class="chip" id="sayRead">'+I("vol","s")+t("sayRd")+'</button></div>'+
-  '<ol class="say">'+SAYK.map(function(k){return '<li><span>'+t(k)+E2k(k)+'</span></li>'}).join("")+'</ol>'+
+function sayBtn(){return '<button class="chip" id="sayRead">'+I("vol","s")+t("sayRd")+'</button>'}
+function sayOl(){return '<ol class="say">'+SAYK.map(function(k){return '<li><span>'+t(k)+E2k(k)+'</span></li>'}).join("")+'</ol>'+
   lean('<div class="mcs"><span class="pend">'+t("pendT")+'</span> '+t("sayPend")+'</div>')+
   '<div class="src">'+srcFold([105,106,197,200,202,219,198,199,201])+'</div>'}
+function sayListHtml(){return '<div class="sayb">'+sayBtn()+'</div>'+sayOl()}
+/* v0.25.0: a sentence such as "What happened: the main symptom or reason" is shown as a large word and a small line. Same sentence, same translation; the whole script stays under More. */
+function upc(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+function spl(s){var i=s.search(/[:：៖?？؟]/);if(i<0){i=loc==="th"?s.indexOf(" "):-1;return i>0?[s.slice(0,i),s.slice(i+1)]:[s,""]}
+  return [s.slice(0,/[?？؟]/.test(s.charAt(i))?i+1:i).trim(),upc(s.slice(i+1).trim())]}
+function brief(s){return s.replace(/\s*[（(][^)）]*[)）]/g,"").replace(/\s*(?:—|;|；|。|\.\s|,\s|،\s).*$/,"")}
+function sayRow(p,k){var a=spl(t(k)),b=k==="sy1"?brief(a[1]):a[1],two=has2(T[k]);
+  return '<div class="sr">'+pic(p)+'<div><h2>'+esc(a[0])+(two?'<span class="e2" lang="en" dir="ltr">'+esc(spl(T[k][1])[0])+'</span>':'')+'</h2>'+(b?'<p>'+esc(b)+'</p>':'')+'</div></div>'}
 var NONEM={GB:["111","neGB",[220,13]],JP:["#7119","neJP",[3,4]],AU:["1800 022 222","neAU",[195]],NZ:["0800 611 116","neNZ",[216]],DE:["116117","neDE",[217,215]]};
 var RK_ORD=["ana","drug","latex","anticoag","pm","insulin","epi","preg","steroid","dm","g6pd"];
 function rkSort(rk){return rk.slice().sort(function(a,b){return RK_ORD.indexOf(a.k)-RK_ORD.indexOf(b.k)})}
@@ -3618,18 +3905,18 @@ function openTimer(){
 function openHelper(){
   metroStop();hush();cur=null;
   var c=cc(),N=C[c].amb;
-  var h='<div class="shead"><button class="back" id="bk">'+I("chevL")+t("back")+'</button></div>'+
-    '<h1 id="sheetT" tabindex="-1" class="pickh" style="color:var(--crimson)">'+t("say")+'</h1>'+
-    '<p class="hlc">'+I("phone")+' '+esc(t("hlCall").replace("{N}",N))+'</p>'+
+  var h='<div class="shead"><button class="back" id="bk">'+I("chevL")+t("back")+'</button><span class="sp"></span>'+sayBtn()+'</div>'+
+    '<h1 id="sheetT" tabindex="-1" class="mh2">'+t("say")+E2k("say")+'</h1><p class="hlc">'+esc(t("hlCall").replace("{N}",N))+'</p>'+
     (c==="XX"?'<div class="note" role="note">'+I("alert")+'<div>'+esc(xxNoteTxt())+/* v0.19.0: note text may name the location-derived territory */'</div></div>':'')+
-    '<h2 class="secH"><b>'+t("hlSayT")+'</b></h2><section class="card crit">'+sayListHtml()+'</section>'+
-    '<h2 class="secH"><b>'+t("hlLoc")+'</b></h2><section class="card"><div id="hlocOut" aria-live="polite"></div>'+
-    '<button class="btn ghost" id="hlocBtn">'+I("pin")+t("locBtn")+'</button>'+info('<p>'+t("hlAml")+'</p><div class="src">'+t("srcT")+CO()+srcLine([108,109])+'</div>')+'</section>'+
+    '<div class="srs">'+sayRow("where","sy1")+'<div class="srl"><div id="hlocOut" aria-live="polite"></div><button class="btn ghost" id="hlocBtn">'+I("pin")+t("locBtn")+'</button></div>'+sayRow("what","sy2")+sayRow("awake","sy5")+'</div>'+
+    '<p class="noh">'+esc(spl(t("sy7"))[0])+(has2(T.sy7)?'<span class="e2" lang="en" dir="ltr">'+esc(spl(T.sy7[1])[0])+'</span>':'')+'</p>'+
+    '<details class="pm"><summary>'+t("tabMore")+I("chevR","s chev")+'</summary><div class="pmb">'+
+    '<h2 class="secH"><b>'+t("hlSayT")+'</b></h2><section class="card crit">'+sayOl()+info('<p>'+t("hlAml")+'</p><div class="src">'+t("srcT")+CO()+srcLine([108,109])+'</div>')+'</section>'+
     '<h2 class="secH"><b>'+t("hlAfterT")+'</b></h2><section class="card"><ul class="notes" style="margin-top:0">'+["hlA1","hlA2","hlA3"].map(function(k){return '<li>'+t(k)+'</li>'}).join("")+'</ul>'+
     '<div class="src">'+srcFold([106,107,105,200])+'</div></section>'+
     '<h2 class="secH"><b>'+t("hmT")+'</b></h2><section class="card"><div class="golist">'+[["alone","check","hm1"],["silent","mute2","hm2"],["entry","key","hm3"],["print","print","hm4"]].map(function(x){return '<button class="gorow" data-h="'+x[0]+'">'+I(x[1])+'<span>'+t(x[2])+'</span>'+I("chevR","chev")+'</button>'}).join("")+'</div>'+
     '<div class="src">'+srcFold([117,118])+'</div>'+info('<div class="mcs">'+I("alert","s")+' '+t("hmPriv")+'</div>')+'</section>'+
-    '<button class="btn" id="tmGo">'+I("clock")+t("hlTm")+'</button><button class="btn ghost" data-h="steps">'+t("hlCards")+'</button>'+awkHtml();
+    '<button class="btn" id="tmGo">'+I("clock")+t("hlTm")+'</button><button class="btn ghost" data-h="steps">'+t("hlCards")+'</button></div></details>'+awkHtml();
   showSheet(h,callBtn(c));awake(true);
 }
 
@@ -3730,12 +4017,6 @@ wNone:["not recorded · 未填写","not recorded · 未填写"],
 wSide:["IN CASE OF EMERGENCY · 紧急情况","IN CASE OF EMERGENCY · 紧急情况"]
 };
 for(var _k11 in T11)T[_k11]=T11[_k11];
-function qaBtn(id,ic,k){return '<button class="qa" id="'+id+'"><span class="sg" aria-hidden="true">'+I(ic)+'</span><b>'+t(k)+'</b></button>'}
-var CAT={cpr:"life",icpr:"life",choke:"life",ichoke:"life",bleed:"life",ana:"life",unc:"life",heart:"hb",stroke:"hb",seiz:"hb",burn:"env",heat:"env",poison:"env"};
-var catSel="all";
-function catHtml(){return '<div class="cats" role="group" aria-label="'+esc(t("catA"))+'">'+[["all","catAll"],["life","catLife"],["hb","catHb"],["env","catEnv"]].map(function(x){
-  return '<button class="cat" data-cat="'+x[0]+'" aria-pressed="'+(catSel===x[0])+'">'+t(x[1])+'</button>'}).join("")+'</div>'}
-function gridHtml(){return '<div class="grid" id="cardGrid">'+CARDS.filter(function(k){return (SHOW_PEDS||!PEDS_HIDE[k.id])&&(catSel==="all"||k.top||!CAT[k.id]||CAT[k.id]===catSel)}).map(function(k){return tileHtml(PV(k))}).join("")+'</div>'}
 var cardKeep=null;
 function ctCur(){return cur&&cur.t0?cur:(cardKeep&&cardKeep.t0?cardKeep:null)}
 function ctStr(){var c=ctCur();if(!c)return "00:00";var s=Math.max(0,Math.floor((Date.now()-c.t0)/1000));return p2(Math.floor(s/60))+":"+p2(s%60)}
@@ -3753,7 +4034,7 @@ function swCls(){return cur&&cur.dir?(cur.dir>0?" in-r":" in-l"):""}
   sh.addEventListener("touchcancel",function(){sw=null},{passive:true});
 })();
 
-document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a.bigcall,a.call");var hp=function(){return location.hash==="#hosp"||!document.body.classList.contains("sheet-on")};if(!a||!hp())return;
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a.bigcall,a.call");var hp=function(){return location.hash==="#hosp"||!document.body.classList.contains("sheet-on")};if(!a)return;nfCall();if(!hp())return;
   if(tab!=="home")return;prime();
   setTimeout(function(){if(hp())goHash("after")},700)});/* v0.20.0: delay lets the phone's own call prompt open first */
 function goTab(k){
@@ -3764,13 +4045,13 @@ function goTab(k){
 }
 document.addEventListener("click",function(e){
   var el=e.target.closest("button,[data-card]");if(!el)return;
-  if(el.dataset.ui){setUI(el.dataset.ui);return}
+  if(el.dataset.ui){var pk=location.hash==="#pick";if(pk){history.replaceState(null,"",location.pathname+location.search);tab="home";closeSheet()}setUI(el.dataset.ui);if(pk)window.scrollTo(0,0);return}
   if(el.id==="thBtn"){theme=isDark()?"light":"dark";store("ec_theme",theme);applyTheme();return}
   if(el.dataset.th){theme=el.dataset.th;store("ec_theme",theme==="auto"?null:theme);applyTheme();return}
   if(el.hasAttribute("data-tab")){goTab(el.dataset.tab);return}
   if(el.id==="chg"||el.id==="cfN"||el.id==="chg2"){location.hash="pick";return}
   /* v0.19.0: location buttons */
-  if(el.id==="gpsBtn"){geoStart(false);return}
+  if(el.id==="gpsBtn"){if(location.hash==="#pick"){history.replaceState(null,"",location.pathname+location.search);tab="home";closeSheet();window.scrollTo(0,0)}geoStart(false);return}
   if(el.id==="gpsBack"){if(GEO.sw){manual=GEO.sw.o;userPicked=true;if(GPSR)KEEP=rkey(GPSR);GEO.sw=null;GEO.hint=null;saveGeo();render()}return}
   if(el.id==="gpsSw"){manual=null;KEEP="";userPicked=true;GEO.hint=null;saveGeo();render();return}
   if(el.hasAttribute("data-gps")){var gk=el.dataset.gps,gp=gk.split(":");
@@ -3779,7 +4060,6 @@ document.addEventListener("click",function(e){
   if(el.id==="cfY"||el.id==="cfYes"){manual=null;userPicked=true;saveGeo();if(location.hash)history.replaceState(null,"",location.pathname+location.search);closeSheet();render();return}
   if(el.id==="ucfBtn"){goHash("cf");return}
   if(el.id==="mrBack"){var bb=$("bk");if(bb)bb.click();return}
-  if(el.dataset.cat){catSel=el.dataset.cat;var gw=$("cardGrid");if(gw)gw.outerHTML=gridHtml();document.querySelectorAll("[data-cat]").forEach(function(x){x.setAttribute("aria-pressed",x.dataset.cat===catSel?"true":"false")});return}
   if(el.id==="bk"){
     if(history.length>1)history.back();else location.hash="";return}
   if(el.dataset.tri&&$("tri")){tri=+el.dataset.tri;$("tri").innerHTML=triHtml();
@@ -3787,6 +4067,9 @@ document.addEventListener("click",function(e){
     else try{$("triQ").focus({preventScroll:true})}catch(x){}
     return}
   if(el.id==="stGo"){goHash("steps");return}
+  if(el.id==="moreGo"){goHash("menu");return}
+  if(el.id==="nfX"){nfClose();return}
+  if(el.dataset.st){goTo(+el.dataset.st);var nb=document.querySelector('[data-st="'+el.dataset.st+'"]');if(nb)try{nb.focus({preventScroll:true})}catch(x){}return}
   if(el.dataset.card){prime();goHash(el.dataset.card);return}
   if(el.hasAttribute("data-pick")){manual=el.dataset.pick||null;if(manual===autoC())manual=null;
     /* v0.19.0: a manual pick overrides the location result; remember which result so a later identical run only hints */
@@ -3831,7 +4114,6 @@ document.addEventListener("click",function(e){
     if(el.dataset.armed!=="1"){el.dataset.armed="1";el.textContent=t("clrArm");setTimeout(function(){if(document.contains(el)){el.dataset.armed="";el.textContent=t("clrBtn")}},6000);return}
     ["ec_id","ec_prof","ec_tm","ec_geo","ec_lang","ec_ui","ec_pick","ec_own","ec_theme","ec_mode","ec_voice","ec_snd","ec_fs","ec_mlang","ec_look","ec_prhint","ec_vg","ec_bm"].forEach(function(k){store(k,null)});
     hush();location.replace(location.pathname);return}
-  if(el.id==="pv"){go(-1);return}
   if(el.id==="nx"){go(1);return}
   if(el.id==="modeBtn"){cur.mode=cur.mode==="step"?"list":"step";store("ec_mode",cur.mode);renderCard(false);return}
   if(el.id==="voiceBtn"){cur.voice=!cur.voice;store("ec_voice",cur.voice?"1":"0");if(cur.voice)prime();renderCard(true);return}
@@ -4518,7 +4800,7 @@ SRC[231]=["柬埔寨旅游部 24 小时求助号码公告（2026-08-31，金边�
 
 /* The bottom call bar hides only while the big number on Home can be read in full (not under the header). It was laid out while hidden, so it is fitted again when it appears. */
 function dockVis(){try{var b=$("bigCall"),n=b&&b.querySelector(".bn"),h=document.querySelector("header.top"),c=document.body.classList,
-  on=!!n&&!c.contains("sheet-on")&&n.getBoundingClientRect().top>=(h?h.getBoundingClientRect().bottom:0)-6,was=c.contains("bigseen");
+  on=!!n&&!c.contains("sheet-on")&&n.getBoundingClientRect().top>=(h&&h.offsetHeight?h.getBoundingClientRect().bottom-6:0),was=c.contains("bigseen");
   c.toggle("bigseen",on);if(was&&!on){fitCall();fitChrome()}}catch(e){}}
 window.addEventListener("scroll",dockVis,{passive:true});window.addEventListener("resize",dockVis);
 render();
@@ -4553,26 +4835,20 @@ if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostn
   function fitFlex(f){
     if(f.hasAttribute("data-fitf")){f.style.flexWrap="";f.removeAttribute("data-fitf");[].forEach.call(f.children,function(ch){if(ch.hasAttribute("data-fitb")){ch.style.flexBasis="";ch.style.maxWidth="";ch.removeAttribute("data-fitb")}})}
     if(!f.offsetWidth||f.children.length<2)return;var cs=getComputedStyle(f);if(cs.flexDirection.indexOf("row")!==0)return;
-    var fr=f.getBoundingClientRect(),bad=[].filter.call(f.children,function(ch){var r=ch.getBoundingClientRect();return r.width>0&&((ch.nodeName!=='svg'&&broken(ch))||r.right>fr.right+1)});
+    var fr=f.getBoundingClientRect(),bad=[].filter.call(f.children,function(ch){var r=ch.getBoundingClientRect();return r.width>0&&ch.id!=='dot'/* the beating dot changes size */&&((ch.nodeName!=='svg'&&broken(ch))||r.right>fr.right+1)});
     if(!bad.length)return;f.style.flexWrap="wrap";f.setAttribute("data-fitf","1");
     bad.forEach(function(ch){if(ch.nodeName!=='svg'&&broken(ch)){ch.style.flexBasis="100%";ch.style.maxWidth="100%";ch.setAttribute("data-fitb","1")}})}
   /* Next: the word shrinks and drops its arrow before it is allowed to run out of the button */
   function fitNx(nx){if(!nx)return;nx.classList.remove("tight");nx.style.fontSize="";function over(){return nx.scrollWidth>nx.clientWidth+1}
     if(!over())return;nx.classList.add("tight");var f=parseFloat(getComputedStyle(nx).fontSize)||20,g=0;while(over()&&f>15&&g++<12){f-=1;nx.style.fontSize=f+"px"}}
-  function fitSnav(){fitPv();document.querySelectorAll("#dock .snav .nx").forEach(fitNx)}
-  function fitPv(){document.querySelectorAll("#dock .snav").forEach(function(sn){var pv=sn.querySelector(".pv");if(!pv)return;
-    sn.style.gridTemplateColumns="";pv.style.fontSize="";pv.classList.remove("ico1");
-    function over(){return pv.scrollWidth>pv.clientWidth+1}
-    if(!over())return;sn.style.gridTemplateColumns="1fr 1fr";if(!over())return;
-    var f=parseFloat(getComputedStyle(pv).fontSize)||20,g=0;while(over()&&f>15&&g++<10){f-=1;pv.style.fontSize=f+"px"}
-    if(over()){pv.classList.add("ico1");if(!pv.getAttribute("aria-label"))pv.setAttribute("aria-label",(pv.textContent||"").trim())}})}
+  function fitSnav(){document.querySelectorAll("#dock .snav .nx").forEach(fitNx)}
   function fitBrand(){var b=document.getElementById("brand");if(!b)return;b.style.fontSize="";
     var f=parseFloat(getComputedStyle(b).fontSize)||19,g=0;
     while((b.scrollWidth>b.clientWidth+1||broken(b.parentElement))&&f>12&&g++<12){f-=1;b.style.fontSize=f+"px"}}
   var q=null;
   function fitAll(){q=null;try{
     document.querySelectorAll(SEL).forEach(function(root){
-      root.querySelectorAll("*").forEach(function(g){if(g.children.length<2)return;var d=getComputedStyle(g).display;if(d==="grid")fitOne(g);else if(d==="flex"&&!g.closest(".call,.prv,.wcard,.fsheet .fr"))fitFlex(g)})});
+      root.querySelectorAll("*").forEach(function(g){if(g.children.length<2)return;var d=getComputedStyle(g).display;if(d==="grid")fitOne(g);else if(d==="flex"&&!g.closest(".call,.fld,.prow,.sr,.pgs,.cty,.bigcall,.nfs,.prv,.wcard,.fsheet .fr"))fitFlex(g)})});
     fitSnav();
     document.querySelectorAll("#app .btn,#sheetBody .btn").forEach(function(b){if(b.hasAttribute("data-fitw")){b.style.flexWrap="";b.removeAttribute("data-fitw")}
       if(b.offsetWidth&&b.scrollWidth>b.clientWidth+1){b.style.flexWrap="wrap";b.setAttribute("data-fitw","1")}});
